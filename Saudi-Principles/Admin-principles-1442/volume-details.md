@@ -1,6 +1,6 @@
 ---
-collection_name_ar: "مجموعة المبادئ التي قررتها المحكمة الإدارية العليا عام 1442"
-collection_name_en: "Principles Decided by the Supreme Administrative Court year 1442"
+collection_name_ar: "مجموعة المبادئ التي قررتها المحكمة الإدارية العليا"
+collection_name_en: "Principles Decided by the Supreme Administrative Court"
 volume_id: "Admin-principles-1442"
 year_hijri: "1442"
 publisher_ar: "ديوان المظالم"
@@ -11,7 +11,7 @@ source_files:
 
 <div dir="rtl">
 
-# مجموعة المبادئ التي قررتها المحكمة الإدارية العليا عام 1442: بيانات المجلد
+# مجموعة المبادئ التي قررتها المحكمة الإدارية العليا لعام 1442هـ: بيانات المجلد
 
 ## الغلاف
 

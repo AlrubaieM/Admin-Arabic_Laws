@@ -17,9 +17,12 @@ from __future__ import annotations
 import collections
 import concurrent.futures
 import hashlib
+import itertools
+import json
 import os
 import re
 import shutil
+import sqlite3
 import subprocess
 import tempfile
 import unicodedata
@@ -31,6 +34,7 @@ import pdf_source as ps
 import vault_emit as em
 import vault_index as vi
 import vault_model as vm
+import vault_sqlite as vs
 
 # volume_number is present only when the source prints a volume ordinal
 REQUIRED_PRINCIPLE_KEYS = ["collection_name_ar", "collection_name_en", "principle_id", "principle_number", "principle_title_ar",
@@ -76,6 +80,11 @@ def split_front(text: str) -> tuple[str, str]:
     end = text.index("\n---\n", 4)
     return text[4:end + 1], text[end + 5:]
 
+
+
+def load_front(text: str) -> dict:
+    """A file's YAML frontmatter, parsed with duplicate-key rejection."""
+    return em.load_yaml(split_front(text)[0]) or {}
 
 def _resolve(base: str, target: str) -> str:
     parts: list[str] = [] if not base else [seg for seg in base.split("/") if seg and seg != "."]
@@ -274,12 +283,15 @@ def check_citations_and_shared_with(vb, files: dict[str, str], rep: Report) -> N
         except Exception as exc:  # noqa: BLE001
             citation_problems.append(f"{rel}: frontmatter unreadable ({exc})")
     ids = {vm.principle_id(vb.vid, k): k for k in vb.principles}
+    joins = table_joins(vb)
     for key, front in fronts.items():
         p = vb.principles[key]
         rel = f"Principles/{vm.principle_filename(key)}"
         pid = str(front.get("principle_id", ""))
         own = " ".join(str(r.get("ref", "")) for r in front.get("ruling_references") or [] if isinstance(r, dict))
-        for name, expected, refs_sep in (("citation_ar", em.citation_ar(vb.cfg, p), "، "), ("citation_en", em.citation_en(vb.cfg, p), "ruling ref. ")):
+        rows = joins.ruling_index.get(key)  # revision 28/11/2026-b (3): the fallback names these rows' printed identity
+        for name, expected, refs_sep in (("citation_ar", em.citation_ar(vb.cfg, p, rows), "، "),
+                                         ("citation_en", em.citation_en(vb.cfg, p, rows), "ruling ref. ")):
             actual = front.get(name)
             if actual != expected:
                 citation_problems.append(f"{rel}: {name}")
@@ -475,10 +487,89 @@ def check_fixture(project, vb, rep: Report) -> None:
     rep.add("fixture expectations", not problems, "; ".join(problems[:5]) or f"{len([k for k in got if k in exp])} fixture keys compared")
 
 
+# ----------------------------------------------------------------------------
+# clean vault (revision 28/11/2026-b (6))
+# ----------------------------------------------------------------------------
+
+CLEAN_VAULT_CHECK = "clean vault (only the named file kinds, each file named by a generated list)"
+RE_VAULT_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")  # ASCII, no leading dot (§16)
+ROOT_OTHER_FILES = ("llms.txt", vs.SQLITE_NAME)  # the vault-root files that are not Markdown
+SWAP_SUFFIXES = (".incoming", ".replaced")
+VOLUME_SUBFOLDERS = ("Principles", em.TOPICS_DIR)
+
+
+def is_known_vault_folder(rel: str, volume_folders) -> bool:
+    """A folder kind the specification names: a configured volume folder, its Principles/ and topics/, and words/."""
+    parts = rel.split("/")
+    if len(parts) == 1:
+        return rel == em.WORDS_DIR or rel in volume_folders
+    return len(parts) == 2 and parts[0] in volume_folders and parts[1] in VOLUME_SUBFOLDERS
+
+
+def is_known_vault_file(rel: str) -> bool:
+    """A file kind the specification names, by its path relative to the vault root: Markdown at the root, in words/,
+    in a volume folder or in its Principles/ and topics/; llms.txt and principles.sqlite at the root only. Every
+    name is ASCII without a leading dot, so OS junk (desktop.ini, Thumbs.db, .DS_Store) and SQLite side files
+    (-journal, -wal, -shm) are no known kind."""
+    parts = rel.split("/")
+    if not all(RE_VAULT_NAME.fullmatch(p) for p in parts):
+        return False
+    name = parts[-1]
+    if len(parts) == 1:
+        return name.endswith(".md") or name in ROOT_OTHER_FILES
+    if not name.endswith(".md"):
+        return False
+    return len(parts) == 2 or (len(parts) == 3 and parts[1] in VOLUME_SUBFOLDERS)
+
+
+def clean_vault_problems(root: Path, named: set[str], volume_folders) -> list[str]:
+    """Every file or folder under the vault `root` that is not a known kind, that is a leftover swap folder
+    (.<volume>.incoming / .replaced), or that no generated list names: `named` holds the vault paths the lists name
+    (a folder is named when a named path lies inside it). A problem folder is reported once, not its contents."""
+    problems: list[str] = []
+    if not root.is_dir():
+        return problems
+    volume_folders = set(volume_folders)
+    named_dirs = {rel.rsplit("/", i)[0] for rel in named for i in range(1, rel.count("/") + 1)}
+
+    def walk(folder: Path, prefix: str) -> None:
+        for entry in sorted(folder.iterdir(), key=lambda p: p.name):
+            rel = prefix + entry.name
+            if entry.is_dir() and not entry.is_symlink():
+                if entry.name.endswith(SWAP_SUFFIXES):
+                    problems.append(f"leftover swap folder {rel}/")
+                elif not is_known_vault_folder(rel, volume_folders):
+                    problems.append(f"folder of no known kind {rel}/")
+                elif rel not in named_dirs:
+                    problems.append(f"folder that no generated list names {rel}/")
+                else:
+                    walk(entry, rel + "/")
+            elif not is_known_vault_file(rel):
+                problems.append(f"file of no known kind {rel}")
+            elif rel not in named:
+                problems.append(f"file that no generated list names {rel}")
+
+    walk(root, "")
+    return problems
+
+
+def check_clean_vault(root: Path, named: set[str], volume_folders, rep: Report) -> None:
+    """Revision 28/11/2026-b (6): the vault holds only the named file kinds, and every file is named by a generated list."""
+    problems = clean_vault_problems(root, named, volume_folders)
+    rep.add(CLEAN_VAULT_CHECK, not problems, "; ".join(problems[:5]) + (f" (+{len(problems) - 5} more)" if len(problems) > 5 else "")
+            if problems else f"{len(named)} named paths")
+
+
 def is_navigation(rel: str) -> bool:
     """A generated navigation file (revision 28/11/2026 (2)): a volume's topics/ files, the topic catalog and its
-    per-volume parts topics-<volume_id>.md."""
-    return rel == em.TOPIC_CATALOG or bool(re.fullmatch(r"topics-[^/]+\.md", rel)) or rel.startswith(em.TOPICS_DIR + "/") or f"/{em.TOPICS_DIR}/" in rel
+    per-volume parts topics-<volume_id>.md; and the word index words.md and words/ (revision 28/11/2026-b (1))."""
+    return (rel in (em.TOPIC_CATALOG, em.WORD_CATALOG) or bool(re.fullmatch(r"topics-[^/]+\.md", rel)) or rel.startswith(em.TOPICS_DIR + "/")
+            or f"/{em.TOPICS_DIR}/" in rel or is_word_file(rel))
+
+
+def is_word_file(rel: str) -> bool:
+    """A file of the word index: words.md or a file of words/ (revision 28/11/2026-b (1))."""
+    return rel == em.WORD_CATALOG or (rel.startswith(em.WORDS_DIR + "/") and rel.count("/") == 1)
 
 
 def check_navigation_size(files: dict[str, str], rep: Report, cap: int = em.NAV_MAX_BYTES) -> None:
@@ -488,11 +579,115 @@ def check_navigation_size(files: dict[str, str], rep: Report, cap: int = em.NAV_
             "; ".join(over[:3]) or (f"{len(sizes)} files, largest {max(sizes)} bytes" if sizes else "no navigation file"))
 
 
+def check_file_size(files: dict[str, str], rep: Report, cap: int = em.NAV_MAX_BYTES) -> None:
+    """Revision 28/11/2026-b (2): every file of the vault, generated or preserved, is at most `cap` bytes."""
+    sizes = {rel: len(t.encode("utf-8")) for rel, t in files.items()}
+    over = [f"{rel}: {n} bytes" for rel, n in sorted(sizes.items()) if n > cap]
+    rep.add(f"every vault file is at most {cap} bytes", not over,
+            "; ".join(over[:3]) or (f"{len(sizes)} files, largest {max(sizes.values())} bytes" if sizes else "no file"))
+
+
+def joined_view(files: dict[str, str]) -> dict[str, str]:
+    """The files with every split index file (index.md, rulings-index.md, instruments-index.md) replaced by its
+    parts joined, and the parts left out: the unsplit files that the content checks read. A base whose parts cannot
+    be joined stays as it is (check_split_files reports it)."""
+    out = dict(files)
+    for name in em.SPLIT_FILES:
+        parts = em.split_parts(files, name)
+        if not parts:
+            continue
+        joined = em.join_split_file(files, name)
+        if joined is not None:
+            out[name] = joined
+        for rel in parts:
+            out.pop(rel, None)
+    for rel in [r for r in out if em.RE_SPLIT_PART.fullmatch(r)]:
+        out.pop(rel)
+    return out
+
+
+def check_split_files(vb, files: dict[str, str], rep: Report, cap: int = em.NAV_MAX_BYTES) -> None:
+    """Revision 28/11/2026-b (2): a split index file's parts concatenated equal the unsplit rendering; every part is
+    listed by its base and exists; the base and parts equal the split of the unsplit rendering (cut only between
+    whole rows at printed page boundaries, the rows verbatim and in printed order)."""
+    held = {k: [] for k in getattr(vb, "held", set()) or set()}
+    anomalies = getattr(vb, "anomalies", None) or []
+    expected = em.volume_index_files(vb.cfg, vb.parse, vb.principles, anomalies, held, cap)
+    unsplit = {"index.md": em.volume_index(vb.cfg, vb.parse, vb.principles, anomalies, held)}
+    if getattr(vb.parse, "table_pages", None):
+        joins = table_joins(vb)
+        expected |= em.table_index_files(vb.cfg, vb.parse, joins.links, joins.page_links, cap)
+        unsplit |= em.table_indexes(vb.cfg, vb.parse, joins.links, joins.page_links)
+    problems: list[str] = []
+    listed: set[str] = set()
+    split_count = 0
+    for name in em.SPLIT_FILES:
+        if name not in files:
+            continue
+        parts = em.split_parts(files, name)
+        listed |= set(parts)
+        split_count += bool(parts)
+        problems += [f"{name}: part {rel} missing" for rel in parts if rel not in files]
+        joined = em.join_split_file(files, name)
+        if joined is None:
+            continue
+        if name in unsplit and joined != unsplit[name]:
+            problems.append(f"{name}: the parts joined differ from the unsplit rendering")
+    problems += [f"{rel}: a part no base lists" for rel in sorted(files) if em.RE_SPLIT_PART.fullmatch(rel) and rel not in listed]
+    problems += [f"{rel}: differs from the split rendering" for rel in sorted(expected)
+                 if rel in files and files[rel] != expected[rel] and not any(p.startswith(rel + ":") for p in problems)]
+    problems += [f"{rel}: expected and missing" for rel in sorted(set(expected) - set(files)) if em.RE_SPLIT_PART.fullmatch(rel)]
+    rep.add("parts concatenated equal the unsplit rendering", not problems,
+            "; ".join(problems[:3]) or f"{split_count} split files, {len(listed)} parts")
+
+
+def check_topic_index_links(vb, files: dict[str, str], rep: Report) -> None:
+    """Revision 28/11/2026-b (2): the «فهرس المجلد» link of every topic file goes to the index file (base or part) that
+    holds the topic's «###» heading, and that of every topic part to the index file holding the part's first row."""
+    index_files = {rel: t for rel, t in files.items() if rel == "index.md" or re.fullmatch(r"index-[0-9]{2}\.md", rel)}
+    heading_at, rows_at = em.index_part_targets(index_files) if "index.md" in index_files else ([], [])
+    topics = [T for L in vb.parse.letters for T in L.topics]
+    ordinal = {id(T): n for n, T in enumerate(topics)}
+    problems: list[str] = []
+    checked = 0
+
+    def index_links(text: str) -> list[str]:
+        return [t for t in (m.group(1).strip("<>") for m in LINK.finditer(text)) if re.fullmatch(r"\.\./index(-[0-9]{2})?\.md", t)]
+
+    for _L, T, code in vm.topic_codes(vb.parse.letters):
+        rel = f"{em.TOPICS_DIR}/{code}.md"
+        n = ordinal[id(T)]
+        if rel not in files or n >= len(heading_at):
+            continue  # a missing topic file or heading is reported by check_topic_files
+        heading = f"### {em.md_escape(T.title_ar)}"
+        links = index_links(split_front(files[rel])[1])
+        target = links[0][3:] if len(links) == 1 else None
+        if target != heading_at[n] or heading not in (files.get(target) or "").split("\n"):
+            problems.append(f"{rel}: links {links} for the topic held by {heading_at[n]}")
+        checked += 1
+        offset = 0
+        for part in em.load_yaml(split_front(files[rel])[0]).get("parts") or []:
+            prel = f"{em.TOPICS_DIR}/{part['file']}"
+            if prel not in files:
+                continue
+            prows = _index_table_rows(split_front(files[prel])[1])
+            links = index_links(split_front(files[prel])[1])
+            target = links[0][3:] if len(links) == 1 else None
+            holder = rows_at[n][offset] if offset < len(rows_at[n]) else heading_at[n]
+            first = prows[0].replace("](../Principles/", "](Principles/") if prows else None
+            if target != holder or (first is not None and first not in (files.get(target) or "").split("\n")):
+                problems.append(f"{prel}: links {links} for rows held by {holder}")
+            offset += len(prows)
+            checked += 1
+    rep.add("each topic file links the index part that holds its topic", not problems, "; ".join(problems[:3]) or f"{checked} topic files")
+
+
 def check_guide_files(coll: dict[str, str], rendered: dict[str, str], volume_paths: dict[str, list[str]], rep: Report,
-                      vault_root: Path | None, cap: int = em.NAV_MAX_BYTES) -> None:
+                      vault_root: Path | None, cap: int = em.NAV_MAX_BYTES, extra_paths: list[str] | tuple = ()) -> None:
     """Revision 28/11/2026 (1): AGENTS.md and the pointer files equal their template rendering (`rendered`), are clean
     text within the navigation cap, and their links resolve; AGENTS.md and README.md name every published file kind.
-    `coll` holds the collection files by vault-root path; `volume_paths` the published paths of each volume folder."""
+    `coll` holds the collection files by vault-root path; `volume_paths` the published paths of each volume folder;
+    `extra_paths` further vault-root files that are not text (principles.sqlite)."""
     unequal = [name for name in sorted(rendered) if coll.get(name) != rendered[name]]
     rep.add("guide and pointer files equal their template rendering", not unequal, "; ".join(unequal) or f"{len(rendered)} files")
     unclean = []
@@ -502,7 +697,7 @@ def check_guide_files(coll: dict[str, str], rendered: dict[str, str], volume_pat
                 or text.endswith("\n\n") or any(l != l.rstrip() for l in text.split("\n")) or len(text.encode("utf-8")) > cap):
             unclean.append(name)
     rep.add("guide files are NFC, LF, one trailing newline and at most the navigation cap", not unclean, "; ".join(unclean))
-    paths = set(coll) | {f"{folder}/{rel}" for folder, rels in volume_paths.items() for rel in rels}
+    paths = set(coll) | set(extra_paths) | {f"{folder}/{rel}" for folder, rels in volume_paths.items() for rel in rels}
     kinds = sorted({em.vault_file_kind(rel) for rel in paths})
     unnamed = [f"{name}: {kind}" for name in ("AGENTS.md", "README.md") for kind in kinds if f"`{kind}`" not in coll.get(name, "")]
     rep.add("AGENTS.md and README.md name every published file kind", not unnamed, "; ".join(unnamed[:3]) or f"{len(kinds)} kinds")
@@ -527,11 +722,315 @@ def check_collection_navigation(coll: dict[str, str], rep: Report, roots: list[P
     rep.add(f"every collection navigation file is at most {cap} bytes", not over, "; ".join(over[:3]) or f"{len(nav)} files")
     broken = []
     for rel in sorted(set(nav) | {r for r in COLLECTION_LINKED if r in coll}):
+        base = rel.rsplit("/", 1)[0] if "/" in rel else ""
         for m in LINK.finditer(coll[rel]):
             target = m.group(1).strip("<>").partition("#")[0]
-            if target.startswith(("http://", "https://")) or not (target in coll or any((root / target).exists() for root in roots)):
+            full = _resolve(base, target)  # relative to the linking file (words/ files link ../<volume>/...)
+            if target.startswith(("http://", "https://")) or not (full in coll or any((root / full).exists() for root in roots)):
                 broken.append(f"{rel}: {target}")
     rep.add("0 broken links in the collection navigation files", not broken, "; ".join(broken[:3]))
+
+
+RE_WORD_ID_LINK = re.compile(r"^- \[(?P<id>[^\]]+)\]\(\.\./(?P<folder>[^/)]+)/Principles/(?P<stem>[^/)]+)\.md\)$", re.MULTILINE)
+
+
+def check_word_files(coll: dict[str, str], volumes: list[tuple[str, list[tuple[str, str]]]], rep: Report, roots: list[Path],
+                     cap: int = em.NAV_MAX_BYTES) -> None:
+    """Revision 28/11/2026-b (1): the word index files (words.md and words/) equal their recomputation from the
+    volumes' index entries (no file missing, none extra), every principle_id they name is its link's file and that
+    file exists under one of `roots`, and every word index file is at most `cap` bytes."""
+    expected = em.word_index_files(volumes)
+    actual = {rel: t for rel, t in coll.items() if is_word_file(rel)}
+    unequal = [rel for rel in sorted(set(expected) | set(actual)) if expected.get(rel) != actual.get(rel)]
+    rep.add("word index files equal their recomputation", not unequal, "; ".join(unequal[:5]) or f"{len(actual)} files")
+    missing, ids = [], 0
+    for rel, text in sorted(actual.items()):
+        for m in RE_WORD_ID_LINK.finditer(text):
+            ids += 1
+            folder, stem = m.group("folder"), m.group("stem")
+            pid = m.group("id")
+            if pid != f"{folder}:{stem}" or not vm.RE_PRINCIPLE_ID.match(pid) or not any((root / folder / "Principles" / f"{stem}.md").is_file() for root in roots):
+                missing.append(f"{rel}: {m.group('id')}")
+    rep.add("every principle_id of the word index names an existing file", not missing, "; ".join(missing[:3]) or f"{ids} ids")
+    expected_pairs, listed_pairs = _entry_word_pairs(volumes), _listed_word_pairs(actual)
+    lost, extra = sorted(expected_pairs - listed_pairs), sorted(listed_pairs - expected_pairs)
+    rep.add("every word of the index entries is listed with its ids, and nothing else", not lost and not extra,
+            "; ".join([f"not listed: {w} {i}" for w, i in lost[:2]] + [f"listed without an entry: {w} {i}" for w, i in extra[:2]])
+            or f"{len(listed_pairs)} word and id pairs")
+    over = [f"{rel}: {len(t.encode('utf-8'))} bytes" for rel, t in sorted(actual.items()) if len(t.encode("utf-8")) > cap]
+    rep.add(f"every word index file is at most {cap} bytes", not over, "; ".join(over[:3]))
+
+
+def _is_word_char(c: str) -> bool:
+    """A character of a word, decided by the Unicode database and not by vault_emit's pattern: an Arabic letter
+    (presentation forms aside: NFC text carries none), an Arabic mark or the tatweel."""
+    return ord(c) < 0xFB50 and unicodedata.category(c) in ("Lo", "Lm", "Mn") and unicodedata.name(c, "").startswith("ARABIC")
+
+
+def _lookup(word: str) -> str:
+    return "".join(c for c in word if c != "\N{ARABIC TATWEEL}" and unicodedata.category(c) != "Mn")
+
+
+def _entry_word_pairs(volumes) -> set[tuple[str, str]]:
+    """(lookup form, principle_id) of every word of every index entry, by a reading of its own (revision
+    28/11/2026-b (1)): a maximal run of Arabic letters, with the marks and tatweel inside it, looked up without them."""
+    out = set()
+    for folder, entries in volumes:
+        for label, stem in entries:
+            word = ""
+            for c in unicodedata.normalize("NFC", label) + " ":
+                if _is_word_char(c):
+                    word += c
+                    continue
+                if _lookup(word):
+                    out.add((_lookup(word), f"{folder}:{stem}"))
+                word = ""
+    return out
+
+
+def _listed_word_pairs(files: dict[str, str]) -> set[tuple[str, str]]:
+    """(word heading, principle_id) of every id line of the word files, a part continuing its word's heading."""
+    out = set()
+    for _rel, text in sorted(files.items()):
+        word = None
+        for line in split_front(text)[1].split("\n"):
+            if line.startswith("## "):
+                word = line[3:]
+            else:
+                m = RE_WORD_ID_LINK.match(line)
+                if m and word is not None:
+                    out.add((word, m.group("id")))
+    return out
+
+
+def principle_sections(text: str) -> list[tuple[str, list[str]]]:
+    """The «#» and «##» sections of a principle file's body: (heading, lines), Markdown unescaped, blank lines and the
+    RTL wrapper left out; the text as the page prints it."""
+    out: list[tuple[str, list[str]]] = []
+    for line in split_front(text)[1].split("\n"):
+        if not line.strip() or line.startswith(("<div", "</div")):
+            continue
+        m = re.match(r"^#{1,2} (.*)$", line)
+        if m:
+            out.append((em.md_unescape(m.group(1)), []))
+        elif out:
+            out[-1][1].append(em.md_unescape(line))
+    return out
+
+
+ALT_WORDING_HEADING = "صيغة أخرى واردة في "
+
+
+def facet_sections(text: str) -> list[tuple[str, list[str]]]:
+    """The sections of a principle file that are listings (facets): the «#» section and each «##» section before the
+    trailing «صيغة أخرى واردة في» sections of other wordings."""
+    sections = principle_sections(text)
+    while sections and sections[-1][0].startswith(ALT_WORDING_HEADING):
+        sections.pop()
+    return sections
+
+
+def _db_rows(con, table: str, where: str, args: tuple, order: str) -> list[dict]:
+    cols = vs.COLUMNS[table]
+    cur = con.execute(f"SELECT {', '.join(cols)} FROM {table} WHERE {where} ORDER BY {order}", args)  # fixed names
+    return [dict(zip(cols, r)) for r in cur]
+
+
+def _sqlite_principle_problems(con, rel: str, path: str, text: str) -> list[str]:
+    """How the copy's rows of one published principle file differ from the file."""
+    front = load_front(text)
+    pid = front.get("principle_id")
+    rows = _db_rows(con, "principles", "principle_id = ?", (pid,), "principle_id")
+    if not rows:
+        return [f"{rel}: no row for {pid}"]
+    row, problems = rows[0], []
+    as_list = vs._as_list
+    expected = {k: front.get(k) for k in ("collection_name_ar", "collection_name_en", "volume_number", "principle_number", "principle_title_ar",
+                                          "principle_title_en", "citation_ar", "citation_en")}
+    expected |= {"index_letter": vs._json(as_list(front.get("index_letter"))), "page_id": vs._json(as_list(front.get("page_id"))),
+                 "index_page_id": vs._json(as_list(front.get("index_page_id"))), "source_anomalies": 1 if front.get("source_anomalies") else 0,
+                 "path": path}
+    problems += [f"{rel}: {k}" for k, v in expected.items() if row[k] != v]
+    refs = [r["ref_ar"] for r in _db_rows(con, "ruling_refs", "principle_id = ?", (pid,), "seq")]
+    if refs != [r.get("ref") for r in front.get("ruling_references") or []]:
+        problems.append(f"{rel}: ruling_references")
+    entries = [{**({"section_ar": r["section_ar"]} if r["section_ar"] else {}), "cells": json.loads(r["cells"]), "join_basis": r["join_basis"]}
+               for r in _db_rows(con, "ruling_index", "principle_id = ?", (pid,), "seq")]
+    if entries != (front.get("ruling_index") or []):
+        problems.append(f"{rel}: ruling_index")
+    shared = [r["shared_id"] for r in _db_rows(con, "shared_with", "principle_id = ?", (pid,), "shared_id")]
+    if shared != sorted(front.get("shared_with") or []):
+        problems.append(f"{rel}: shared_with")
+    listings = _db_rows(con, "listings", "principle_id = ?", (pid,), "facet")
+    sections = facet_sections(text)
+    if len(sections) != len(listings):
+        return problems + [f"{rel}: {len(listings)} listings for {len(sections)} sections"]
+    for listing, (heading, lines) in zip(listings, sections):
+        if listing["title_ar"] != heading:
+            problems.append(f"{rel} facet {listing['facet']}: title_ar")
+        if listing["body"].split("\n") + ([listing["reference_line"]] if listing["reference_line"] else []) != lines:
+            problems.append(f"{rel} facet {listing['facet']}: body text")
+    return problems
+
+
+RE_INSTRUMENT_LINK = re.compile(r"^\[[^\]]*\]\(<?Principles/(?P<stem>[a-z][0-9]{3,}(?:-dup[0-9]+)?)\.md>?\)(?P<span>~?)$")
+
+
+def _index_row_values(vid: str, files: dict[str, str]) -> tuple[dict[str, list[tuple]], dict[tuple[str, str], int]]:
+    """Read from the published index.md (its parts joined) alone: for each principle_id the (letter, topic heading,
+    G cell, GI cell) of the rows that link it, in printed order, and the number of rows under each (letter, topic)."""
+    text = em.join_split_file(files, "index.md") or files.get("index.md", "")
+    rows: dict[str, list[tuple]] = collections.defaultdict(list)
+    counts: dict[tuple[str, str], int] = collections.Counter()
+    letter = topic = None
+    for line in (split_front(text)[1] if text.startswith("---\n") else "").split("\n"):
+        m = vi.RE_LETTER.match(em.md_unescape(line[3:])) if line.startswith("## ") else None
+        if m or line.startswith("## "):  # a letter heading in any form the parser reads; any other «##» closes the letter
+            letter, topic = (m.group("letter") if m else None), None
+        elif line.startswith("### "):
+            topic = em.md_unescape(line[4:])
+        elif line.startswith("| ") and line not in em.INDEX_TABLE_HEADER and letter is not None:
+            if topic is not None:
+                counts[(letter, topic)] += 1
+            link = em.RE_INDEX_LINKED_ROW.match(line)
+            if link:
+                g, gi = (c.strip() for c in line.rstrip(" |").rsplit(" | ", 3)[-2:])
+                rows[f"{vid}:{link.group('stem')}"].append((letter, topic, g or None, gi))
+    return rows, counts
+
+
+def _instrument_link_values(vid: str, files: dict[str, str]) -> collections.Counter:
+    """(row, page, principle_id, basis) of every link of the generated column of the published instruments-index.md;
+    row counts the printed rows of its tables in file order from 1 (each table's header and delimiter rows aside)."""
+    text = em.join_split_file(files, "instruments-index.md") or files.get("instruments-index.md", "")
+    out: collections.Counter = collections.Counter()
+    row = in_table = 0
+    for line in (split_front(text)[1] if text.startswith("---\n") else "").split("\n"):
+        if not line.startswith("|"):
+            in_table = 0
+            continue
+        in_table += 1
+        if in_table <= 2:  # the table's header row and its delimiter row
+            continue
+        row += 1
+        if "](Principles/" not in line:
+            continue
+        cell = line.rstrip(" |").rsplit(" | ", 1)[-1]
+        for pair in cell.split("؛ "):
+            page, _, links = pair.partition(": ")
+            for link in links.split("، "):
+                m = RE_INSTRUMENT_LINK.match(link)
+                if m:
+                    out[(row, em.md_unescape(page), f"{vid}:{m.group('stem')}", "within_span" if m.group("span") else "exact")] += 1
+    return out
+
+
+def _sqlite_index_problems(con, vid: str, files: dict[str, str]) -> list[str]:
+    """How the copy's listing pages, letters and topics, topic row counts and instrument links of one volume differ from
+    the published index files (final re-review of 28/11/2026-b: compared with the Markdown, not with the code that
+    wrote the copy). The n-th index row that links a file is the file's listing n."""
+    problems: list[str] = []
+    printed, counts = _index_row_values(vid, files)
+    topic_ids = {(r[1], r[2]): r[0] for r in con.execute("SELECT topic_id, letter, title_ar FROM topics WHERE volume_id = ?", (vid,))}
+    titles = {tid: key for key, tid in topic_ids.items()}
+    stored: dict[str, list[tuple]] = collections.defaultdict(list)
+    for pid, letter, tid, label, g, gi in con.execute(
+            "SELECT l.principle_id, l.letter, l.topic_id, l.page_label, l.page_id, l.index_page_id FROM listings AS l "
+            "JOIN principles AS p ON p.principle_id = l.principle_id WHERE p.volume_id = ? ORDER BY l.principle_id, l.facet", (vid,)):
+        if (label is None) != (g is None) or (label is not None and em.g_id(label) != g):
+            problems.append(f"{pid}: page_label {label!r} is not page_id {g!r}")
+        stored[pid].append((letter, titles.get(tid, (None, None))[1] if tid else None, g, gi))
+    problems += [f"{pid}: listings {stored.get(pid)} for index rows {rows}" for pid, rows in sorted(printed.items()) if stored.get(pid) != rows]
+    problems += [f"{pid}: listings without an index row" for pid in sorted(set(stored) - set(printed))]
+    for (letter, title), tid in sorted(topic_ids.items()):
+        n = con.execute("SELECT row_count FROM topics WHERE topic_id = ?", (tid,)).fetchone()[0]
+        if n != counts.get((letter, title), 0):
+            problems.append(f"{tid}: row_count {n} for {counts.get((letter, title), 0)} index rows")
+    links = collections.Counter(con.execute("SELECT row_seq, page, principle_id, basis FROM instrument_links WHERE volume_id = ?", (vid,)))
+    if links != _instrument_link_values(vid, files):
+        problems.append(f"{vid}: instrument_links differ from the generated column of instruments-index.md")
+    return problems
+
+
+def check_sqlite(path: Path, volumes: dict[str, dict[str, str]], rep: Report) -> None:
+    """Revision 28/11/2026-b (5): principles.sqlite, opened read-only, has its fixed settings, holds each volume of
+    `volumes` (folder -> its published files), and its rows equal the published Markdown values (ids, citations,
+    titles, pages, references, ruling_index, shared_with, body text); its search table returns every listing for each
+    of its own title words (every word of every listing of these volumes)."""
+    name = vs.SQLITE_NAME
+    if not Path(path).is_file():
+        rep.add(f"{name} is present", False, str(path))
+        return
+    try:
+        con = sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)
+        settings = (con.execute("PRAGMA page_size").fetchone()[0], con.execute("PRAGMA journal_mode").fetchone()[0],
+                    con.execute("PRAGMA integrity_check").fetchone()[0])
+        meta = con.execute("SELECT schema_version, volumes FROM meta").fetchone()
+    except sqlite3.Error as exc:
+        rep.add(f"{name} opens read-only with its tables", False, str(exc))
+        return
+    try:
+        rep.add(f"{name} settings (page size {vs.PAGE_SIZE}, rollback journal, integrity, schema {vs.SCHEMA_VERSION})",
+                settings == (vs.PAGE_SIZE, "delete", "ok") and bool(meta) and meta[0] == vs.SCHEMA_VERSION, f"{settings}, meta {meta}")
+        held = set(json.loads(meta[1])) if meta else set()
+        folders = dict(con.execute("SELECT folder, volume_id FROM volumes"))
+        problems: list[str] = []
+        index_problems: list[str] = []
+        listing_ids: list[int] = []
+        for folder, files in sorted(volumes.items()):
+            vid = folders.get(folder)
+            if vid is None or vid not in held:
+                problems.append(f"{folder}: not held by {name} (build --all writes every volume)")
+                continue
+            published = {rel: t for rel, t in files.items() if rel.startswith("Principles/") and rel.endswith(".md") and rel.count("/") == 1}
+            ids = {load_front(t).get("principle_id") for t in published.values()}
+            stored = {r[0] for r in con.execute("SELECT principle_id FROM principles WHERE volume_id = ?", (vid,))}
+            problems += [f"{folder}: no file for row {pid}" for pid in sorted(stored - ids)]
+            digest = con.execute("SELECT markdown_sha256 FROM volumes WHERE volume_id = ?", (vid,)).fetchone()[0]
+            if digest != vs.markdown_digest(files):
+                problems.append(f"{folder}: markdown_sha256 is not the digest of the published files (a stale copy)")
+            for rel, text in sorted(published.items()):
+                problems += _sqlite_principle_problems(con, rel, f"{folder}/{rel}", text)
+            index_problems += _sqlite_index_problems(con, vid, files)
+            listing_ids += [r[0] for r in con.execute(
+                "SELECT l.listing_id FROM listings AS l JOIN principles AS p ON p.principle_id = l.principle_id WHERE p.volume_id = ?", (vid,))]
+        rep.add(f"{name} rows equal the published Markdown values", not problems,
+                "; ".join(problems[:3]) or f"{len(volumes)} volumes, {len(listing_ids)} listings")
+        rep.add(f"{name} pages, letters, topics and instrument links equal the published index rows", not index_problems,
+                "; ".join(index_problems[:3]) or f"{len(volumes)} volumes")
+        missed, queries, cache = [], 0, {}
+        for lid in listing_ids:
+            title = con.execute("SELECT title_ar FROM listings WHERE listing_id = ?", (lid,)).fetchone()[0]
+            for word in em.index_words(title):
+                form = vs.lookup_text(word)
+                if form not in cache:
+                    queries += 1
+                    cache[form] = {r[0] for r in con.execute("SELECT rowid FROM listings_fts WHERE listings_fts MATCH ?", (f'title_ar : "{form}"',))}
+                if lid not in cache[form]:
+                    missed.append(f"listing {lid}: {form}")
+        rep.add(f"{name} full-text search returns every listing for each of its own title words", not missed,
+                "; ".join(missed[:3]) or f"{len(listing_ids)} listings, {queries} words queried")
+    except (sqlite3.Error, ValueError, KeyError) as exc:
+        rep.add(f"{name} rows equal the published Markdown values", False, str(exc))
+    finally:
+        con.close()
+
+
+def check_sqlite_records(path: Path, builds: list[tuple], rep: Report) -> None:
+    """The rows principles.sqlite holds for each built volume of `builds` ((VolumeBuild, its published files)) equal a
+    fresh derivation from the volume's records (vault_sqlite.volume_rows), every table and column: a stale or wrong
+    copy fails even where check_sqlite compares no column with the Markdown (pages, letters, topics, links)."""
+    problems = []
+    for vb, files in builds:
+        vid = vb.cfg["volume_id"]
+        stored = vs.read_volume_rows(Path(path), [vid])
+        for table, rows in vs.volume_rows(vb, files).items():
+            want, got = sorted(rows, key=repr), sorted(stored.get(table, []), key=repr)
+            if want != got:
+                extra = [r for r in got if r not in want]
+                problems.append(f"{vid} {table}: {len(got)} rows for {len(want)}" + (f", e.g. {extra[0]!r}"[:200] if extra else ""))
+    rep.add(f"{vs.SQLITE_NAME} rows equal a fresh derivation from the records", not problems,
+            "; ".join(problems[:3]) or f"{len(builds)} volumes")
 
 
 def _index_table_rows(body: str) -> list[str]:
@@ -545,10 +1044,12 @@ def check_topic_files(vb, files: dict[str, str], rep: Report) -> None:
     if "index.md" not in files:
         rep.add("each topic file holds exactly the index rows of its topic", False, "no index.md")
         return
+    index_files = {rel: t for rel, t in files.items() if rel == "index.md" or re.fullmatch(r"index-[0-9]{2}\.md", rel)}
+    index_text = em.join_split_file(files, "index.md") or files["index.md"]  # a split index: its parts joined
     # the rows index.md prints under each «###» topic heading, in heading order
     sections: list[tuple[str, list[str]]] = []
     current: list[str] | None = None
-    for line in split_front(files["index.md"])[1].split("\n"):
+    for line in split_front(index_text)[1].split("\n"):
         if line.startswith("### "):
             current = []
             sections.append((line[4:], current))
@@ -569,7 +1070,7 @@ def check_topic_files(vb, files: dict[str, str], rep: Report) -> None:
         expected_files.add(rel)
         if heading != em.md_escape(T.title_ar):
             problems.append(f"index.md heading {heading[:30]!r} is not topic {code}")
-        if f"({rel})" not in files["index.md"]:
+        if f"({rel})" not in index_text:
             problems.append(f"index.md does not link {rel}")
         if rel not in files:
             problems.append(f"{rel} missing")
@@ -600,7 +1101,7 @@ def check_topic_files(vb, files: dict[str, str], rep: Report) -> None:
         if rows != expected:
             problems.append(f"{rel}: {len(rows)} rows differ from the {len(expected)} index rows of the topic")
     # every topic and part file equals its rendering: headings, outline lines, rows, part frontmatter (review follow-up)
-    rendered = em.topic_files(vb.cfg, vb.parse, vb.principles, {k: [] for k in vb.held})
+    rendered = em.topic_files(vb.cfg, vb.parse, vb.principles, {k: [] for k in vb.held}, index_files=index_files)
     problems += [f"{rel}: differs from its rendering" for rel in sorted(rendered) if rel in files and files[rel] != rendered[rel]]
     problems += [f"{rel} missing" for rel in sorted(set(rendered) - set(files) - expected_files)]
     extra = sorted(rel for rel in files if rel.startswith(em.TOPICS_DIR + "/") and rel not in expected_files and rel not in rendered)
@@ -925,14 +1426,18 @@ def check_source_anomalies(vb, files: dict[str, str], rep: Report) -> None:
 def content_checks(vb, files: dict[str, str], vault_root: Path | None, prefix: str) -> Report:
     """The checks that must reject a corrupted copy: structure, frontmatter, wording, links, navigation."""
     rep = Report()
+    joined = joined_view(files)  # split index files joined: the unsplit files the table and anomaly checks read
     check_vault_files(files, rep, vault_root, prefix)
     check_frontmatter_against_records(vb, files, rep)
     check_citations_and_shared_with(vb, files, rep)
     check_wording_equality(vb, files, rep)
     check_topic_files(vb, files, rep)
+    check_topic_index_links(vb, files, rep)
     check_navigation_size(files, rep)
-    check_table_indexes(vb, files, rep)
-    check_source_anomalies(vb, files, rep)
+    check_file_size(files, rep)
+    check_split_files(vb, files, rep)
+    check_table_indexes(vb, joined, rep)
+    check_source_anomalies(vb, joined, rep)
     return rep
 
 
@@ -953,7 +1458,9 @@ def mutation_test(vb, files: dict[str, str], vault_root: Path | None, prefix: st
     para = facet.wording_paragraphs[0]
     ref = facet.reference_line
     label = em.g_id(facet.page_label) if facet.page_label else ""
-    idx_front, idx_body = split_front(files["index.md"]) if "index.md" in files else ("", "")
+    link_target = f"Principles/{vm.principle_filename(key)})"
+    index_rel = next((r for r in ["index.md"] + em.split_parts(files, "index.md") if r in files and link_target in files[r]), "index.md")
+    idx_front, idx_body = split_front(files[index_rel]) if index_rel in files else ("", "")
 
     def rebuild(front_t: str, body_t: str) -> str:
         return "---\n" + front_t + "---\n" + body_t
@@ -984,7 +1491,7 @@ def mutation_test(vb, files: dict[str, str], vault_root: Path | None, prefix: st
         mutated_text = source.replace(old, new, 1)
         mutated = dict(files)
         if where == "index":
-            mutated["index.md"] = rebuild(idx_front, mutated_text)
+            mutated[index_rel] = rebuild(idx_front, mutated_text)
         else:
             mutated[rel] = rebuild(mutated_text, body) if where == "front" else rebuild(front_text, mutated_text)
         sub = content_checks(vb, mutated, vault_root, prefix)
@@ -1004,7 +1511,9 @@ def mutation_test(vb, files: dict[str, str], vault_root: Path | None, prefix: st
         all_ok = all_ok and not sub.ok
         results.append(f"topic row: {'rejected (' + sub.failures()[0].split(':')[0] + ')' if not sub.ok else 'NOT rejected'}")
     # revision 28/11/2026 (4) and (5): a printed cell of the rulings index, and a generated link of it
-    rel = em.TABLE_INDEX_FILES["rulings"]
+    base_rel = em.TABLE_INDEX_FILES["rulings"]
+    candidates = em.split_parts(files, base_rel) or [base_rel]  # a split rulings index: its rows are in the parts
+    rel = next((r for r in candidates if r in files and "](Principles/" in files[r]), candidates[0])
     lines = files[rel].split("\n") if rel in files else []
     cell_at = next((i for i, l in enumerate(lines) if l.startswith("| ") and re.search(r"[0-9]", l)), None)
     link_at = next((i for i, l in enumerate(lines) if l.startswith("| ") and "](Principles/" in l), None)
@@ -1034,7 +1543,7 @@ def _manifest(files: dict[str, str]) -> str:
 
 
 def cmd_verify(project, volume_ids: list[str], build_volume_files) -> int:
-    import pipeline  # noqa: E402  (late import: pipeline imports this module)
+    import pipeline
 
     overall = 0
     for vid in volume_ids:
@@ -1052,31 +1561,53 @@ def cmd_verify(project, volume_ids: list[str], build_volume_files) -> int:
             if not p.exists() or p.read_text(encoding="utf-8") != content:
                 diffs.append(name)
         diffs += [p.name for p in sorted(project.vault.glob("topics-*.md")) if p.name not in coll]  # a stale catalog part
+        diffs += [f"{em.WORDS_DIR}/{p.name}" for p in sorted(project.vault.glob(f"{em.WORDS_DIR}/*")) if f"{em.WORDS_DIR}/{p.name}" not in coll]
         rep.add("published files equal a fresh derivation from the sources", not diffs, "; ".join(diffs[:5]) or f"{len(files) + len(coll)} files")
         target = pub if pub else files
+        joined = joined_view(target)  # split index files joined (revision 28/11/2026-b (2))
         check_vault_files(target, rep, project.vault, vid)
         check_frontmatter_against_records(vb, target, rep)
         check_relations(vb, rep)
         check_ids(vb, rep)
         check_page_classes(vb, rep)
-        check_coverage(vb, rep, target)
+        check_coverage(vb, rep, joined)
         check_wording_equality(vb, target, rep)
         check_topic_files(vb, target, rep)
+        check_topic_index_links(vb, target, rep)
         check_navigation_size(target, rep)
-        check_table_indexes(vb, target, rep)
-        check_source_anomalies(vb, target, rep)
+        check_file_size(target, rep)
+        check_split_files(vb, target, rep)
+        check_table_indexes(vb, joined, rep)
+        check_source_anomalies(vb, joined, rep)
         check_fixture(project, vb, rep)
         mutation_test(vb, files, project.vault, vid, rep)
         coll_pub = {name: (project.vault / name).read_text(encoding="utf-8") for name in coll
                     if name not in em.GUIDE_TEMPLATES and (project.vault / name).exists()}
         guide_pub = {name: (project.vault / name).read_text(encoding="utf-8") for name in em.GUIDE_TEMPLATES if (project.vault / name).exists()}
-        check_guide_files({**coll_pub, **guide_pub}, {n: coll[n] for n in em.GUIDE_TEMPLATES}, {vid: list(target)}, rep, project.vault)
+        sqlite_path = project.vault / vs.SQLITE_NAME
+        check_guide_files({**coll_pub, **guide_pub}, {n: coll[n] for n in em.GUIDE_TEMPLATES}, {vid: list(target)}, rep, project.vault,
+                          extra_paths=[vs.SQLITE_NAME] if sqlite_path.exists() else [])
+        check_sqlite(sqlite_path, {vid: target}, rep)
+        check_sqlite_records(sqlite_path, [(vb, target)], rep)  # the published copy against a fresh derivation
+        # the clean vault (revision 28/11/2026-b (6)): this volume named by its fresh derivation, the collection by its
+        # fresh files, the other volumes by the publication ledger of the build that published them
+        named = (pipeline.published_lists(project, skip=(vid, pipeline.LEDGER_COLLECTION))
+                 | {f"{vid}/{rel}" for rel in files} | set(coll) | {vs.SQLITE_NAME})
+        check_clean_vault(project.vault, named, project.volume_ids(), rep)
+        project.work.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=project.work) as tmp:  # determinism of the SQL copy: two builds, equal bytes
+            copies = [Path(tmp) / f"{n}.sqlite" for n in (1, 2)]
+            for copy, build, built in zip(copies, (vb, vb2), (files, files2)):
+                vs.write_database(copy, vs.database_rows([build], files={vid: built}))
+            rep.add(f"two consecutive builds give identical {vs.SQLITE_NAME} bytes", copies[0].read_bytes() == copies[1].read_bytes())
         if coll_pub:
             sub = Report()
             check_vault_files(coll_pub, sub, project.vault, "")
             check_navigation_size(coll_pub, sub)
+            check_file_size({**coll_pub, **guide_pub}, sub)
             check_collection_navigation(coll_pub, sub, [project.vault])
-            rep.add("collection README, registry and topic catalog are valid", sub.ok, "; ".join(sub.failures()[:2]))
+            check_word_files(coll_pub, pipeline.collection_word_volumes(project, {}), sub, [project.vault])
+            rep.add("collection README, registry, topic catalog and word index are valid", sub.ok, "; ".join(sub.failures()[:2]))
         open_items = [i for i in vb.review if i.get("status") == "open"]
         rep.add("held principles", True, f"{len(vb.held)} held: {', '.join(sorted(vb.held, key=vm.key_sort))}" if vb.held else "0")
         rep.add("review items", True, f"{len(open_items)} open, {len(vb.review)} total")
@@ -1142,7 +1673,7 @@ def second_reader_confirms(published: str, page_text: str) -> bool:
     tokens = [t for t in tokens if t]
     # the second reader may split one word into adjacent tokens at a glyph it cannot decode ("ق�صور ًا"): two and
     # three adjacent tokens joined are candidates too; every letter must still agree
-    page_words = set(tokens) | {a + b for a, b in zip(tokens, tokens[1:])} | {a + b + c for a, b, c in zip(tokens, tokens[1:], tokens[2:])}
+    page_words = set(tokens) | {a + b for a, b in itertools.pairwise(tokens)} | {a + b + c for a, b, c in zip(tokens, tokens[1:], tokens[2:])}
     page_sorted = {"".join(sorted(w)) for w in page_words}
     # the second reader may also run adjacent words together («تقديرهللبينات»): a word of at least
     # RUN_TOGETHER_MIN_LETTERS letters is found inside one of its tokens; a shorter word needs a token of its own
@@ -1163,7 +1694,7 @@ def facet_numbers(number: str, facet) -> list[str]:
 
 
 def cmd_crosscheck(project, volume_ids: list[str]) -> int:
-    import pipeline  # noqa: E402
+    import pipeline
 
     rc = 0
     for vid in volume_ids:
@@ -1214,7 +1745,6 @@ def cmd_crosscheck(project, volume_ids: list[str]) -> int:
             p = vb.principles[key]
             cls_of_facets = []
             words_missing_vault: list[str] = []
-            words_missing_reader: list[str] = []
             for f in p.facets:
                 page = page_text.get(f.file, {}).get(f.page, "")
                 page_skeleton = vm.skeleton(page)
@@ -1332,7 +1862,7 @@ def cmd_ocr_confirm(project, volume_ids: list[str], build_volume_files) -> int:
         confirmed = disagreeing = decided = auto_kept = 0
         items = []
         cells_by_page: dict[tuple[str, int], set[tuple[int, int]]] = {}
-        for key, p in vb.principles.items():
+        for _key, p in vb.principles.items():
             for f in p.facets:
                 for sl in _block_lines(vb, f):
                     if sl.row is not None:
@@ -1372,7 +1902,7 @@ def cmd_ocr_confirm(project, volume_ids: list[str], build_volume_files) -> int:
                 if ok:
                     confirmed += 1
                     continue
-                item_id = hashlib.sha256(f"{vid}|{loc}|wording".encode("utf-8")).hexdigest()[:12]
+                item_id = hashlib.sha256(f"{vid}|{loc}|wording".encode()).hexdigest()[:12]
                 if item_id in decisions:
                     decided += 1
                     continue

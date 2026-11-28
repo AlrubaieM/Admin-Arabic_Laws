@@ -1,0 +1,49 @@
+# The pipeline's declared dependencies and tool settings. Commands run by the spec §3 template
+# (uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv/...), which reuses the
+# project .venv and its inherited packages; this file and uv.lock record the versions that run, they do not replace it.
+[project]
+name = "admin-principles-vault"
+version = "0.1.0"
+description = "Converts the Board of Grievances principle index PDFs verbatim into the Saudi-Principles Markdown vault"
+requires-python = ">=3.12"
+# pinned to the versions that built the published vault: the vault is byte-identical only for these
+dependencies = [
+    "pymupdf==1.28.2",
+    "pyyaml==6.0.3",
+    "fonttools==4.67.0",
+    "hijridate==2.6.0",
+]
+
+[dependency-groups]
+dev = ["ruff==0.17.1", "ty==0.0.112"]
+
+[tool.uv]
+# uv never syncs this project into .venv (spec section 3: the .venv is reused with its inherited packages)
+managed = false
+package = false
+python-downloads = "never"
+python-preference = "only-system"
+
+[tool.ruff]
+line-length = 160
+target-version = "py312"
+src = ["scripts", "tests"]
+extend-exclude = ["Saudi-Principles", "work", "Input", "samples"]
+
+[tool.ruff.lint]
+# the rules the code has been kept clean against
+select = ["E", "F", "W", "I", "B", "UP", "RUF", "BLE"]
+ignore = [
+    "E501",    # long lines are kept: Arabic messages and tables read better on one line
+    "E702",    # short paired statements on one line are the code's style
+    "B905",    # zip() pairs lists that are equal in length by construction
+    "RUF005",  # list concatenation reads as the printed order
+    "E741",    # `L` names a printed letter of the index
+    "RUF001",  # Arabic text holds characters ruff calls ambiguous
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ty.environment]
+python-version = "3.12"
+extra-paths = ["scripts"]

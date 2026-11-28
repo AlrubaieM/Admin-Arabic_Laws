@@ -15,6 +15,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -96,7 +98,7 @@ class SampleBuildTest(unittest.TestCase):
                 self.assertIn("notes (not review items; project rule 3", report)
 
     def test_yaml_loader_rejects_duplicate_keys(self) -> None:
-        with self.assertRaises(Exception):
+        with self.assertRaises(yaml.YAMLError):
             em.load_yaml("a: 1\na: 2\n")
 
     def test_markdown_escape_roundtrip(self) -> None:

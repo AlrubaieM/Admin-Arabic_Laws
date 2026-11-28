@@ -11,12 +11,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import pymupdf  # noqa: E402
+
 import pdf_source as ps  # noqa: E402
 import vault_emit as em  # noqa: E402
 
 vid, page = sys.argv[1], int(sys.argv[2])
 cfg = em.load_yaml((ROOT / "config" / "volumes" / f"{vid}.yaml").read_text(encoding="utf-8"))
-entry = [e for e in cfg["source_files"] if e["kind"] == "index"][0]
+entry = next(e for e in cfg["source_files"] if e["kind"] == "index")
 import pipeline  # noqa: E402
 
 src = pipeline.Project(ROOT).source_path(vid, entry)
@@ -40,5 +41,5 @@ if not hits:
 l = hits[0]
 ps.render_crop(doc, page, (l.x0, l.y0, l.x1, l.y1), out, dpi=500, pad=3)
 print("line:", l.text)
-print("cell:", l.cell, "bbox: %.1f %.1f %.1f %.1f" % (l.x0, l.y0, l.x1, l.y1))
+print("cell:", l.cell, f"bbox: {l.x0:.1f} {l.y0:.1f} {l.x1:.1f} {l.y1:.1f}")
 print("crop", out)

@@ -6,6 +6,8 @@ Run through uv:
 from __future__ import annotations
 
 import io
+import itertools
+import json
 import re
 import shutil
 import sys
@@ -13,18 +15,20 @@ import tempfile
 import unicodedata
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import pymupdf  # noqa: E402
+
+import ocr_sheet  # noqa: E402
 import pdf_source as ps  # noqa: E402
 import pipeline  # noqa: E402
 import vault_emit as em  # noqa: E402
 import vault_index as vi  # noqa: E402
 import vault_model as vm  # noqa: E402
 import vault_verify as vv  # noqa: E402
-import ocr_sheet  # noqa: E402
 
 
 def glyph(text: str, x0: float, width: float, seq: int, gid: int = 1, font: str = "AXtManal", status: str = "cmap", oy: float = 100.0, size: float = 14.0,
@@ -175,7 +179,7 @@ class ParserRulesTest(unittest.TestCase):
 
 
 class ModelTest(unittest.TestCase):
-    H = [{"level": "letter", "label_ar": "حرف (ع)", "title_ar": "ع"}, {"level": "topic", "title_ar": "عقار"}]
+    H = [{"level": "letter", "label_ar": "حرف (ع)", "title_ar": "ع"}, {"level": "topic", "title_ar": "عقار"}]  # noqa: RUF012 - read only
 
     def test_see_also_matching_requires_a_unique_facet(self):
         f1 = facet("1", "عنوان أول", self.H + [{"level": "subtopic", "label_ar": "أولاً/", "title_ar": "ملكية"}], 0)
@@ -261,13 +265,13 @@ class VerifierNegativePathTest(unittest.TestCase):
         self.assertTrue(any(f.startswith("normalized source text") for f in self._fails(mutated)))
 
     def test_frontmatter_change_is_rejected(self):
-        key, rel, front, body = self._first()
+        _key, rel, front, body = self._first()
         mutated = dict(self.files)
         mutated[rel] = "---\n" + front.replace('page_id: "', 'page_id: "G9', 1) + "---\n" + body
         self.assertTrue(any(f.startswith("frontmatter equals the records") for f in self._fails(mutated)))
 
     def test_duplicate_key_is_rejected(self):
-        key, rel, front, body = self._first()
+        _key, rel, front, body = self._first()
         mutated = dict(self.files)
         mutated[rel] = "---\n" + front + 'principle_id: "x"\n' + "---\n" + body
         self.assertTrue(any(f.startswith("YAML parses") for f in self._fails(mutated)))
@@ -309,6 +313,48 @@ class VerifierNegativePathTest(unittest.TestCase):
         padding = "ن" * (em.NAV_MAX_BYTES // 2 + 1)  # two bytes each in UTF-8
         mutated[rel] = self.files[rel].replace("\n\n</div>\n", "\n\n" + padding + "\n\n</div>\n")
         self.assertTrue(any(f.startswith("every navigation file is at most") for f in self._fails(mutated)))
+
+    def test_the_built_vault_is_clean(self):
+        """Revision 28/11/2026-b (6): after a build the vault holds only the files its generated lists name."""
+        rep = vv.Report()
+        vv.check_clean_vault(self.project.vault, pipeline.published_lists(self.project), self.project.volume_ids(), rep)
+        self.assertTrue(rep.ok, rep.failures())
+        self.assertIn(f"{self.vid}/index.md", pipeline.published_lists(self.project))
+        self.assertIn("principles.sqlite", pipeline.published_lists(self.project))
+
+    def test_build_and_verify_fail_on_a_stray_file_and_nothing_is_replaced(self):
+        stray = self.project.vault / "desktop.ini"
+        stray.write_text("[.ShellClassInfo]\n", encoding="utf-8")
+        index = self.project.vault / self.vid / "index.md"
+        before = index.stat().st_mtime_ns
+        try:
+            with self.assertRaises(SystemExit) as ctx:
+                pipeline.cmd_build(self.project, [self.vid])
+            self.assertIn("desktop.ini", str(ctx.exception))
+            self.assertEqual(index.stat().st_mtime_ns, before)  # nothing published
+            self.assertTrue(stray.exists())  # the build never deletes what it did not write
+            out = io.StringIO()
+            with mock.patch("sys.stdout", out):
+                self.assertEqual(vv.cmd_verify(self.project, [self.vid], pipeline.build_volume_files), 1)
+            self.assertIn("desktop.ini", out.getvalue())
+        finally:
+            stray.unlink()
+
+    def test_the_build_puts_an_interrupted_swap_right_before_its_clean_vault_check(self):
+        """A leftover swap folder of a configured volume is the pipeline's own: the build recovers it first (section 14);
+        verify, which changes nothing, fails on it."""
+        incoming, _replaced = pipeline.swap_names(self.project.vault / self.vid)
+        (incoming / "Principles").mkdir(parents=True)
+        (incoming / "Principles" / "p001.md").write_text("x\n", encoding="utf-8")
+        try:
+            rep = vv.Report()
+            vv.check_clean_vault(self.project.vault, pipeline.published_lists(self.project), self.project.volume_ids(), rep)
+            self.assertFalse(rep.ok)
+            self.assertIn(incoming.name, "; ".join(rep.failures()))
+            self.assertEqual(pipeline.cmd_build(self.project, [self.vid]), 0)
+            self.assertFalse(incoming.exists())
+        finally:
+            shutil.rmtree(incoming, ignore_errors=True)
 
     def test_the_build_publishes_the_guide_and_pointer_files_at_the_vault_root(self):
         for name in GUIDE_NAMES:
@@ -360,7 +406,7 @@ class VerifierNegativePathTest(unittest.TestCase):
 
     def test_second_identical_index_file_joins_sources(self):
         cfg = em.load_yaml((self.tmp / "config" / "volumes" / f"{self.vid}.yaml").read_text(encoding="utf-8"))
-        first = [e for e in cfg["source_files"] if e["kind"] == "index"][0]
+        first = next(e for e in cfg["source_files"] if e["kind"] == "index")
         second = dict(first)
         second.update({"stored_name": "Indexes-copy.pdf", "original_name": "Indexes-copy.pdf", "rank": 2})
         cfg["source_files"].append(second)
@@ -679,7 +725,7 @@ class TableFrameTest(unittest.TestCase):
         glyph = ps.Glyph(89, 1, "AXtManal", 20, ord("1"), "1", 402.0, 208.0, 406.0, 220.0, 402.0, 218.0, 12.0, 0, "cmap")
         table = ps.segment_table(89, rulings, [glyph])
         self.assertEqual(table.outside, [])
-        self.assertEqual([c.text_lines for c in table.rows[0].cells][0], ["1"])  # column 0 is the rightmost
+        self.assertEqual(next(c.text_lines for c in table.rows[0].cells), ["1"])  # column 0 is the rightmost
 
     def test_the_rule_pieces_beside_a_one_line_row_keep_its_cells(self):
         # a three-column table drawn cell by cell: the vertical pieces beside the 16 pt row are shorter than the
@@ -690,7 +736,7 @@ class TableFrameTest(unittest.TestCase):
         xs, ys = (60, 170, 390, 415), (100, 126, 142, 172)
         for y in ys:
             page.draw_line((xs[0], y), (xs[-1], y), color=(0, 0, 0), width=1.5)
-        for top, bottom in zip(ys[:-1], ys[1:]):
+        for top, bottom in itertools.pairwise(ys):
             for x in xs:
                 page.draw_line((x, top + 0.75), (x, bottom - 0.75), color=(0, 0, 0), width=1.5)
         page.draw_line((300, 300), (300, 310), color=(0, 0, 0), width=1.0)
@@ -1376,7 +1422,7 @@ class PublishedSwapTest(unittest.TestCase):
 
     def test_a_volume_put_aside_by_an_interrupted_swap_is_restored_first(self):
         # interrupted after the published folder was renamed aside and before the new one was renamed into place
-        new, old = pipeline.swap_names(self.published)
+        _new, old = pipeline.swap_names(self.published)
         self.published.rename(old)
         pipeline.restore_interrupted_swap(self.published)
         self.assertEqual(self._tree(self.published)["Principles/p999.md"], "old")
@@ -1607,6 +1653,99 @@ class CitationAndSharedWithTest(unittest.TestCase):
         vv.check_citations_and_shared_with(vb, bad, rep)
         self.assertEqual([f.split(":")[0] for f in rep.failures()], ["shared_with names the principles of the shared index rows"])
 
+
+def _ruling_row(*cells):
+    return {"cells": [{"header_ar": h, "value_ar": v} for h, v in cells], "join_basis": "number_and_page"}
+
+
+class CitationFallbackTest(unittest.TestCase):
+    """Revision 28/11/2026-b (3): a principle without own ruling references is cited by its ruling_index rows'
+    printed identity («رقم الاعتراض» before «رقم الحكم»), each row once, in ruling_index order."""
+
+    ROWS = (_ruling_row(("م", "1"), ("رقم الحكم", "12 لعام 1441هـ"), ("رقم الاعتراض", "3556 لعام 1442هـ"), ("رقم الصفحة", "1")),
+            _ruling_row(("م", "1"), ("رقم الحكم في الاستئناف", "77 لعام 1441هـ"), ("رقم الصفحة", "1")),
+            _ruling_row(("م", "1"), ("رقم القرار", "5 لعام 1441هـ"), ("رقم الصفحة", "1")))  # no identity cell: not named
+
+    def _principle(self, refs=()):
+        return CitationAndSharedWithTest._principle(None, "1", ["1"], refs)
+
+    def test_citation_names_the_ruling_index_identity_when_no_own_reference_is_printed(self):
+        p = self._principle()
+        self.assertEqual(em.citation_ar(CFG_ONE_YEAR, p, self.ROWS),
+                         "مجموعة المبادئ التي قررتها المحكمة الإدارية العليا لعام 1443هـ، المجلد السادس، ديوان المظالم، المبدأ رقم (1)، ص 1، "
+                         "رقم الاعتراض 3556 لعام 1442هـ، رقم الحكم في الاستئناف 77 لعام 1441هـ — Admin-principles-1443-v6:p001")
+        self.assertEqual(em.citation_en(CFG_ONE_YEAR, p, self.ROWS),
+                         "Principles Decided by the Supreme Administrative Court, 1443 AH (Board of Grievances), Vol. 6, Principle No. 1, p. 1, "
+                         "رقم الاعتراض 3556 لعام 1442هـ, رقم الحكم في الاستئناف 77 لعام 1441هـ — Admin-principles-1443-v6:p001")
+        front = em.principle_front(CFG_ONE_YEAR, p, set(), self.ROWS)
+        self.assertEqual(front["citation_ar"], em.citation_ar(CFG_ONE_YEAR, p, self.ROWS))
+        self.assertEqual(front["citation_en"], em.citation_en(CFG_ONE_YEAR, p, self.ROWS))
+
+    def test_own_references_win_over_the_ruling_index(self):
+        p = self._principle(["(ب/1/1443)"])
+        self.assertTrue(em.citation_ar(CFG_ONE_YEAR, p, self.ROWS).endswith("، ص 1، (ب/1/1443) — Admin-principles-1443-v6:p001"))
+        self.assertTrue(em.citation_en(CFG_ONE_YEAR, p, self.ROWS).endswith(", p. 1, ruling ref. (ب/1/1443) — Admin-principles-1443-v6:p001"))
+
+    def test_without_rows_the_citation_is_unchanged(self):
+        p = self._principle()
+        self.assertEqual(em.citation_ar(CFG_ONE_YEAR, p, None), em.citation_ar(CFG_ONE_YEAR, p))
+        self.assertTrue(em.citation_ar(CFG_ONE_YEAR, p).endswith("، ص 1 — Admin-principles-1443-v6:p001"))
+
+    def test_the_verifier_recomputes_the_fallback(self):
+        from types import SimpleNamespace as NS
+        p = self._principle()
+        joins = em.TableJoins(ruling_index={"1": self.ROWS})
+        vb = NS(principles={"1": p}, held=set(), vid=CFG_ONE_YEAR["volume_id"], cfg=CFG_ONE_YEAR, table_joins=joins)
+        good = {"Principles/p001.md": em.rtl_file(em.principle_front(vb.cfg, p, set(), self.ROWS), em.principle_body(vb.cfg, p))}
+        rep = vv.Report()
+        vv.check_citations_and_shared_with(vb, good, rep)
+        self.assertTrue(rep.ok, rep.failures())
+        stale = {"Principles/p001.md": em.rtl_file(em.principle_front(vb.cfg, p, set(), None) | {"ruling_index": self.ROWS},
+                                                   em.principle_body(vb.cfg, p))}
+        rep = vv.Report()
+        vv.check_citations_and_shared_with(vb, stale, rep)
+        self.assertEqual([f.split(":")[0] for f in rep.failures()], ["citation strings equal their recomputation"])
+
+
+class OneTitleFormTest(unittest.TestCase):
+    """Revision 28/11/2026-b (4): the frontmatter names are the configured titles exactly; every volume heading is
+    «{collection_name_ar} {year phrase}[ — {volume_ordinal_ar}]» and «{collection_name_en}, {years} AH[, Vol. N]»."""
+
+    def test_frontmatter_names_are_the_configured_titles(self):
+        p = CitationAndSharedWithTest._principle(None, "1", ["1"])
+        for cfg in (CFG_ONE_YEAR, CFG_RANGE):
+            front = em.principle_front(cfg, p)
+            self.assertEqual(front["collection_name_ar"], cfg["collection_name_ar"])
+            self.assertEqual(front["collection_name_en"], cfg["collection_name_en"])
+
+    def test_volume_headings(self):
+        self.assertEqual(em.volume_heading(CFG_ONE_YEAR), "مجموعة المبادئ التي قررتها المحكمة الإدارية العليا لعام 1443هـ — المجلد السادس")
+        self.assertEqual(em.volume_heading(CFG_RANGE), "مجموعة المبادئ التي قررتها المحكمة الإدارية العليا للأعوام 1439-1440-1441هـ")
+        self.assertEqual(em.volume_heading_en(CFG_ONE_YEAR), "Principles Decided by the Supreme Administrative Court, 1443 AH, Vol. 6")
+        self.assertEqual(em.volume_heading_en(CFG_RANGE), "Principles Decided by the Supreme Administrative Court, 1439-1440-1441 AH")
+
+    def test_registry_and_guide_use_the_heading_form(self):
+        v = pipeline.volume_summary(CFG_ONE_YEAR | {"folder_name": "Admin-principles-1443-v6"}, 3, 3, 0)
+        self.assertIn(f"[{em.volume_heading(v)}](Admin-principles-1443-v6/index.md)", em.collection_registry([v]))
+        self.assertIn(f"`Admin-principles-1443-v6/`: {em.volume_heading_en(v)} («المجلد السادس»), 3 files", em._volume_line(v))
+
+
+class SourceAnomaly1444Test(unittest.TestCase):
+    """Revision 28/11/2026-b (7): the 1444-v6 configuration records the P0039 page anomaly, page kept as printed."""
+
+    def test_p0039_record(self):
+        cfg = em.load_yaml((ROOT / "config" / "volumes" / "Admin-principles-1444-v6.yaml").read_text(encoding="utf-8"))
+        shape = list(em.load_yaml((ROOT / "config" / "volumes" / "Admin-principles-1443-v6.yaml").read_text(encoding="utf-8"))["source_anomalies"][0])
+        recs = [r for r in cfg["source_anomalies"] if vm.record_key(r.get("principle")) == "39"]
+        self.assertEqual(len(recs), 1)
+        rec = recs[0]
+        self.assertEqual(list(rec), shape)
+        for k, v in rec.items():
+            self.assertEqual(v, unicodedata.normalize("NFC", v), k)
+        self.assertIn("6", rec["observed"])
+        for part in ("(39)", "6", "197", "(2)"):
+            self.assertIn(part, rec["note_ar"])
+        self.assertTrue(re.search(r"[؀-ۿ]", rec["note_ar"]))
 
 
 def _join_volume(held=()):
@@ -1866,9 +2005,10 @@ class ReviewFollowUpTest(unittest.TestCase):
         entry = [{"index_letter": "أ", "topic_title_ar": "اختصاص", "topic_id": "V:L-a-01", "row_count": 1}]
         bad = dict(coll, **{"topics.md": em.topic_catalog([("V", entry)])})
         with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as other:
-            for folder in paths:  # the registry links each volume's index.md
-                (Path(root) / folder).mkdir()
-                (Path(root) / folder / "index.md").write_text("x", encoding="utf-8")
+            for folder in paths:  # the registry links each volume's index.md, the word index its principle files
+                (Path(root) / folder / "Principles").mkdir(parents=True)
+                for rel in ("index.md", "Principles/p001.md", "Principles/d001.md"):
+                    (Path(root) / folder / rel).write_text("x", encoding="utf-8")
             rep = vv.Report()
             vv.check_collection_navigation(coll, rep, [Path(root)])
             self.assertTrue(rep.ok, rep.failures())
@@ -1975,7 +2115,8 @@ def _guide_collection(volumes=None):
     published paths of each volume folder."""
     volumes = volumes or _guide_volumes()
     guide = em.guide_files(pipeline.load_guide_templates(pipeline.Project(ROOT)), volumes)
-    coll = {"README.md": em.collection_readme(volumes), "index.md": em.collection_registry(volumes), em.TOPIC_CATALOG: em.topic_catalog([]), **guide}
+    coll = {"README.md": em.collection_readme(volumes), "index.md": em.collection_registry(volumes), em.TOPIC_CATALOG: em.topic_catalog([]),
+            **em.word_index_files([(v["folder"], [("الدعوى", "p001"), ("قرار", "d001")]) for v in volumes]), **guide}
     paths = {v["folder"]: ["Principles/p001.md", "Principles/d001.md", "topics/L-a-01.md", "topics/L-d-01-02.md", "index.md", "volume-details.md",
                            "rulings-index.md", "instruments-index.md"] for v in volumes}
     return coll, guide, paths
@@ -2100,11 +2241,14 @@ class ReReviewTest(unittest.TestCase):
         self.assertFalse(rep.ok)
         self.assertTrue(any("also fit" in x for x in rep.failures()), rep.failures())
 
-    def test_r6_agents_md_says_the_printed_tables_are_kept_whole(self):
+    def test_r6_agents_md_says_how_the_large_tables_are_published(self):
+        # revision 28/11/2026-b (2) replaces «kept whole»: no vault file exceeds the cap, large tables are split into parts
         agents = em.guide_files(pipeline.load_guide_templates(pipeline.Project(ROOT)), _guide_volumes())["AGENTS.md"]
-        for phrase in ("can exceed 30,000 bytes", "printed tables kept whole", "whole-file read", "printed order",
+        for phrase in ("No file but `principles.sqlite` exceeds 30,000 bytes", "`<volume>/index-NN.md`", "`<volume>/rulings-index-NN.md`",
+                       "`<volume>/instruments-index-NN.md`", "printed page boundaries", "printed order", "`continues_from`",
                        "by «م», not by objection number", "a single row can be long"):
             self.assertIn(phrase, agents)
+        self.assertNotIn("kept whole", agents)
 
 
 class VaultGuideTest(unittest.TestCase):
@@ -2136,7 +2280,7 @@ class VaultGuideTest(unittest.TestCase):
         self.assertIn(em.GENERATED_COLUMN_AR, agents)
         self.assertIn(em.HELD_MARK, agents)
         self.assertIn("`د` d", agents)
-        self.assertLess(len(agents.encode("utf-8")), 20_000)  # concise: well under the navigation cap
+        self.assertLess(len(agents.encode("utf-8")), 23_000)  # concise: well under the navigation cap (the SQL and word notes of the 28/11/2026-b review)
 
     def test_agents_md_states_every_rule_of_the_revision(self):
         agents = em.guide_files(pipeline.load_guide_templates(pipeline.Project(ROOT)), _guide_volumes())["AGENTS.md"]
@@ -2197,6 +2341,911 @@ class VaultGuideTest(unittest.TestCase):
         rep = vv.Report()
         vv.check_guide_files(coll, guide, {**paths, "Admin-principles-1442": ["notes/n1.md"]}, rep, None)
         self.assertIn("AGENTS.md and README.md name every published file kind", [f.split(":")[0] for f in rep.failures()])
+
+
+def _split_volume(rows=(4, 2), per_page=3, anomalies=None):
+    """The topic volume of _topic_volume with its rows spread over printed index pages (GI), `per_page` rows a page."""
+    cfg, parse, principles = _topic_volume(rows_per_subtopic=rows)
+    for i, k in enumerate(sorted(principles, key=vm.key_sort)):
+        principles[k].facets[0].page = 8 + i // per_page
+    return cfg, parse, principles, anomalies or []
+
+
+def _part_fronts(files: dict[str, str], name: str) -> list[tuple[str, dict]]:
+    base = em.load_yaml(vv.split_front(files[name])[0])
+    return [(p["file"], em.load_yaml(vv.split_front(files[p["file"]])[0])) for p in base.get("parts") or []]
+
+
+class NoOversizedFileTest(unittest.TestCase):
+    """Revision 28/11/2026-b (2): a volume index.md, rulings-index.md or instruments-index.md above the cap is published
+    as parts <name>-<NN>.md, cut between whole rows at printed page boundaries; the parts joined equal the unsplit file."""
+
+    def test_a_volume_index_within_the_cap_stays_one_file(self):
+        cfg, parse, principles, anomalies = _split_volume()
+        self.assertEqual(em.volume_index_files(cfg, parse, principles, anomalies), {"index.md": em.volume_index(cfg, parse, principles, anomalies)})
+
+    def test_a_volume_index_above_the_cap_is_split_between_rows_at_page_boundaries(self):
+        cfg, parse, principles, anomalies = _split_volume(rows=(8, 4))
+        whole = em.volume_index(cfg, parse, principles, anomalies)
+        cap = len(whole.encode("utf-8")) // 2
+        files = em.volume_index_files(cfg, parse, principles, anomalies, cap=cap)
+        self.assertGreater(len(files), 2)
+        self.assertTrue(all(re.fullmatch(r"index(-[0-9]{2})?\.md", rel) for rel in files), sorted(files))
+        self.assertTrue(all(len(t.encode("utf-8")) <= cap for t in files.values()))
+        self.assertEqual(em.join_split_file(files, "index.md"), whole)  # the parts concatenated equal the unsplit rendering
+        parts = [f for f, _front in _part_fronts(files, "index.md")]
+        self.assertEqual(parts, [f"index-{n:02d}.md" for n in range(1, len(parts) + 1)])
+        # rows verbatim and in printed order
+        self.assertEqual([r for p in parts for r in _table_rows(files[p])], _table_rows(whole))
+        # no printed page is in two parts: the cut is at page boundaries
+        pages = [set(front.get("index_page_id") or []) for _f, front in _part_fronts(files, "index.md")]
+        for i, a in enumerate(pages):
+            for b in pages[i + 1:]:
+                self.assertFalse(a & b)
+        base = vv.split_front(files["index.md"])[1]
+        self.assertIn("# " + em.volume_heading(cfg), base)
+        self.assertIn("(topics/L-a-01.md)", base)  # the base keeps its headings and links
+        self.assertNotIn("](Principles/", base)  # no index row in the base
+        for p in parts:
+            self.assertIn(f"]({p})", base)  # the base lists its parts
+        front = em.load_yaml(vv.split_front(files["index.md"])[0])
+        self.assertEqual(front["principle_count"], len(principles))
+        self.assertEqual([p["file"] for p in front["parts"]], parts)
+        self.assertEqual(sum(p["row_count"] for p in front["parts"]), len(_table_rows(whole)))
+        self.assertTrue(all(p["first_page"].startswith("GI") and p["last_page"].startswith("GI") for p in front["parts"] if p["row_count"]))
+
+    def test_a_printed_page_above_the_cap_is_cut_between_rows_and_names_its_neighbours(self):
+        cfg, parse, principles, anomalies = _split_volume(rows=(12, 1), per_page=100)  # every row on one printed page
+        whole = em.volume_index(cfg, parse, principles, anomalies)
+        cap = len(whole.encode("utf-8")) // 2
+        files = em.volume_index_files(cfg, parse, principles, anomalies, cap=cap)
+        fronts = _part_fronts(files, "index.md")
+        self.assertGreater(len(fronts), 1)
+        self.assertTrue(all(len(t.encode("utf-8")) <= cap for t in files.values()))
+        self.assertEqual(em.join_split_file(files, "index.md"), whole)
+        names = [f for f, _ in fronts]
+        for i, (_f, front) in enumerate(fronts):
+            self.assertEqual(front["page"], "GI0008")
+            self.assertEqual(front.get("continues_from"), names[i - 1] if i > 0 else None)
+            self.assertEqual(front.get("continues_in"), names[i + 1] if i < len(names) - 1 else None)
+        self.assertNotIn("(تابع)", "".join(files.values()))
+        # a part that starts inside a table repeats the table header so that its rows stay a table
+        self.assertTrue(all(em.INDEX_TABLE_HEADER[0] in files[f] for f in names))
+
+    def test_the_source_anomaly_section_goes_in_its_own_part(self):
+        rec = {"principle": "1", "note_ar": "ملاحظة على النص كما طبع."}
+        cfg, parse, principles, anomalies = _split_volume(rows=(8, 4), anomalies=[rec])
+        principles["1"].anomalies.append(rec)
+        whole = em.volume_index(cfg, parse, principles, anomalies)
+        files = em.volume_index_files(cfg, parse, principles, anomalies, cap=len(whole.encode("utf-8")) // 2)
+        last = _part_fronts(files, "index.md")[-1][0]
+        body = vv.split_front(files[last])[1]
+        self.assertIn(f"## {em.SOURCE_ANOMALIES_HEADING}", body)
+        self.assertEqual(_table_rows(body), [])
+        self.assertIn("](Principles/p001.md)", body)
+        self.assertEqual(em.join_split_file(files, "index.md"), whole)
+
+    def test_a_table_index_above_the_cap_is_split_and_joins_back(self):
+        vb = _join_volume()
+        unsplit = em.table_indexes(vb.cfg, vb.parse, vb.table_joins.links, vb.table_joins.page_links)
+        cap = len(unsplit["rulings-index.md"].encode("utf-8")) * 3 // 4
+        files = em.table_index_files(vb.cfg, vb.parse, vb.table_joins.links, vb.table_joins.page_links, cap=cap)
+        self.assertIn("rulings-index-01.md", files)
+        self.assertTrue(all(len(t.encode("utf-8")) <= cap for t in files.values()))
+        for name in ("rulings-index.md", "instruments-index.md"):
+            self.assertEqual(em.join_split_file(files, name), unsplit[name], name)
+        # the generated links of a part stay relative to the volume folder
+        self.assertTrue(any("](Principles/p001.md)" in files[f] for f, _ in _part_fronts(files, "rulings-index.md")))
+        self.assertEqual(em.table_index_files(vb.cfg, vb.parse, vb.table_joins.links, vb.table_joins.page_links), unsplit)
+
+    def test_topic_files_link_the_index_part_that_holds_their_topic(self):
+        cfg, parse, principles, anomalies = _split_volume(rows=(8, 4))
+        whole = em.volume_index(cfg, parse, principles, anomalies)
+        index_files = em.volume_index_files(cfg, parse, principles, anomalies, cap=len(whole.encode("utf-8")) // 2)
+        topics = em.topic_files(cfg, parse, principles, index_files=index_files)
+        holder = next(f for f, _ in _part_fronts(index_files, "index.md") if "### أتعاب محاماة" in index_files[f])
+        self.assertIn(f"](../{holder})", topics["topics/L-a-02.md"])
+        self.assertNotIn("](../index.md)", topics["topics/L-a-02.md"])
+        first = next(f for f, _ in _part_fronts(index_files, "index.md") if "### اختصاص" in index_files[f])
+        self.assertIn(f"](../{first})", topics["topics/L-a-01.md"])
+        # without a split the topic files link index.md, as before
+        self.assertIn("](../index.md)", em.topic_files(cfg, parse, principles, index_files={"index.md": whole})["topics/L-a-02.md"])
+
+    def test_file_kinds_of_parts(self):
+        self.assertEqual(em.vault_file_kind("Admin-principles-1442/index-03.md"), "<volume>/index-NN.md")
+        self.assertEqual(em.vault_file_kind("Admin-principles-1442/rulings-index-01.md"), "<volume>/rulings-index-NN.md")
+        self.assertEqual(em.vault_file_kind("Admin-principles-1442/instruments-index-02.md"), "<volume>/instruments-index-NN.md")
+        readme = em.collection_readme(_guide_volumes())
+        for kind in ("<volume>/index-NN.md", "<volume>/rulings-index-NN.md", "<volume>/instruments-index-NN.md"):
+            self.assertIn(f"`{kind}`", readme)
+
+    def _split_vb(self):
+        from types import SimpleNamespace as NS
+        vb = _join_volume()
+        cfg, parse, principles, anomalies = _split_volume(rows=(8, 4))
+        return vb, NS(cfg=cfg, parse=parse, principles=principles, anomalies=anomalies, held=set(), vid=cfg["volume_id"])
+
+    def test_the_verifier_accepts_split_files_and_rejects_a_broken_split(self):
+        _vb, vb = self._split_vb()
+        whole = em.volume_index(vb.cfg, vb.parse, vb.principles, vb.anomalies)
+        cap = len(whole.encode("utf-8")) // 2
+        files = em.volume_index_files(vb.cfg, vb.parse, vb.principles, vb.anomalies, cap=cap)
+        files.update(em.topic_files(vb.cfg, vb.parse, vb.principles, index_files=files))
+        rep = vv.Report()
+        vv.check_split_files(vb, files, rep, cap=cap)
+        self.assertTrue(rep.ok, rep.failures())
+        name = "parts concatenated equal the unsplit rendering"
+        part = _part_fronts(files, "index.md")[1][0]
+        row = _table_rows(files[part])[0]
+        cases = {
+            "changed row": dict(files, **{part: files[part].replace(row, row.replace("| GI", "| GI9", 1), 1)}),
+            "missing part": {k: v for k, v in files.items() if k != part},
+            "unlisted part": dict(files, **{"index-99.md": files[part]}),
+        }
+        for label, bad in cases.items():
+            rep = vv.Report()
+            vv.check_split_files(vb, bad, rep, cap=cap)
+            self.assertIn(name, [f.split(":")[0] for f in rep.failures()], label)
+        # the joined view gives the content checks the unsplit file
+        self.assertEqual(vv.joined_view(files)["index.md"], whole)
+        self.assertFalse([k for k in vv.joined_view(files) if re.fullmatch(r"index-[0-9]{2}\.md", k)])
+
+    def test_the_verifier_rejects_a_topic_link_to_a_part_that_does_not_hold_the_topic(self):
+        _vb, vb = self._split_vb()
+        whole = em.volume_index(vb.cfg, vb.parse, vb.principles, vb.anomalies)
+        files = em.volume_index_files(vb.cfg, vb.parse, vb.principles, vb.anomalies, cap=len(whole.encode("utf-8")) // 2)
+        topics = em.topic_files(vb.cfg, vb.parse, vb.principles, index_files=files)
+        files.update(topics)
+        rep = vv.Report()
+        vv.check_topic_index_links(vb, files, rep)
+        self.assertTrue(rep.ok, rep.failures())
+        holder = re.search(r"\]\(\.\./(index-[0-9]{2}\.md)\)", files["topics/L-a-02.md"]).group(1)
+        bad = dict(files, **{"topics/L-a-02.md": files["topics/L-a-02.md"].replace(f"](../{holder})", "](../index.md)")})
+        rep = vv.Report()
+        vv.check_topic_index_links(vb, bad, rep)
+        self.assertIn("each topic file links the index part that holds its topic", [f.split(":")[0] for f in rep.failures()])
+
+    def test_every_vault_file_is_checked_against_the_cap(self):
+        files = {"index.md": "x" * 10, "Principles/p001.md": "ن" * 20, "volume-details.md": "y"}
+        rep = vv.Report()
+        vv.check_file_size(files, rep, cap=30)
+        self.assertIn("every vault file is at most 30 bytes", [f.split(":")[0] for f in rep.failures()])
+        rep = vv.Report()
+        vv.check_file_size(files, rep, cap=40)
+        self.assertTrue(rep.ok, rep.failures())
+
+
+def _word_volumes():
+    """Word entries of two volumes as em.word_index_entries reads them back from an index.md: (keyword cell, file stem)."""
+    return [("Admin-principles-1443-v6", [("الدَّعْوَى الإدارية", "p010"), ("الـدعوى — قرار", "d001"), ("الدعوى", "p002"), ("الدعوى", "p002")]),
+            ("Admin-principles-1442", [("بطلان الدعوى (2)", "p007"), ("ءامن", "p001")])]
+
+
+class WordIndexTest(unittest.TestCase):
+    """Revision 28/11/2026-b (1): Saudi-Principles/words/ and words.md, the word index over the printed index entries."""
+
+    def test_a_word_is_a_maximal_run_of_arabic_letters_looked_up_without_tashkeel_and_tatweel(self):
+        self.assertEqual(em.index_words("المختص بالفصل (2) في منازعاتها/أ"), ["المختص", "بالفصل", "في", "منازعاتها", "أ"])
+        self.assertEqual(em.index_words("الدَّعْوَى"), ["الدَّعْوَى"])  # the marks belong to the word as printed
+        self.assertEqual(em.index_words("ـ ، 12"), [])  # a run without a letter is no word
+        self.assertEqual(em.word_lookup_form("الدَّعْوَى"), "الدعوى")
+        self.assertEqual(em.word_lookup_form("الـدعـوى"), "الدعوى")
+        nfd = unicodedata.normalize("NFD", "إلغاء")
+        self.assertNotEqual(nfd, "إلغاء")
+        self.assertEqual(em.word_lookup_form(nfd), "إلغاء")  # NFC first: the hamza forms stay letters
+
+    def test_the_word_file_is_named_by_the_first_letter_of_the_lookup_form(self):
+        for word, slug in (("الدعوى", "a"), ("إلغاء", "a"), ("آثار", "a"), ("أتعاب", "a"), ("بطلان", "b"), ("هيئة", "h2"), ("ظلم", "z2")):
+            self.assertEqual(em.word_letter_slug(word), slug, word)
+        self.assertEqual(em.word_letter_slug("ءامن"), "u0621")  # outside the fixed table: «u» and the code point
+        self.assertEqual(em.word_letter_slug("ڤيلا"), "u06a4")
+
+    def test_word_entries_are_read_back_from_the_volume_index_rows(self):
+        files = {"index.md": em.rtl_file({"volume_id": "V"}, [
+            "# فهرس", "", *em.INDEX_TABLE_HEADER,
+            "| [المختص بالفصل](Principles/p150.md) | P0150 | G0807 | GI0004 |",
+            "| [قرار الجمعية](Principles/d001.md) | D0001 | G0001 | GI0004 |",
+            "| [نسخة مكررة](Principles/p020-dup1.md) | P0020 | G0002 | GI0004 |",
+            f"| عنوان محجوز ({em.HELD_MARK}) | P0061 | G0003 | GI0005 |", ""])}
+        self.assertEqual(em.word_index_entries(files), [("المختص بالفصل", "p150"), ("قرار الجمعية", "d001"), ("نسخة مكررة", "p020-dup1")])
+
+    def test_each_word_lists_its_printed_forms_and_its_ids_as_sorted_relative_links(self):
+        files = em.word_index_files(_word_volumes())
+        self.assertEqual(sorted(files), ["words.md", "words/a.md", "words/b.md", "words/q.md", "words/u0621.md"])
+        body = vv.split_front(files["words/a.md"])[1]
+        self.assertIn("## الدعوى", body)
+        self.assertEqual(body.count("## الدعوى\n"), 1)  # one entry per lookup form
+        block = body.split("## الدعوى\n", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("الصيغ المطبوعة: الدعوى، الدَّعْوَى، الـدعوى\n", block)  # every printed form seen, in code-point order
+        links = re.findall(r"^- \[([^\]]+)\]\(([^)]+)\)$", block, re.MULTILINE)
+        self.assertEqual(links, [  # by volume, then principles before decisions, by number; deduplicated
+            ("Admin-principles-1442:p007", "../Admin-principles-1442/Principles/p007.md"),
+            ("Admin-principles-1443-v6:p002", "../Admin-principles-1443-v6/Principles/p002.md"),
+            ("Admin-principles-1443-v6:p010", "../Admin-principles-1443-v6/Principles/p010.md"),
+            ("Admin-principles-1443-v6:d001", "../Admin-principles-1443-v6/Principles/d001.md")])
+        self.assertIn("(../words.md)", body)
+        catalog = files["words.md"]
+        self.assertIn("(words/a.md)", catalog)
+        self.assertIn("(words/u0621.md)", catalog)
+        self.assertEqual(files, em.word_index_files(list(reversed(_word_volumes()))))  # deterministic whatever the input order
+        for name, text in files.items():
+            self.assertEqual(unicodedata.normalize("NFC", text), text, name)
+
+    def test_the_word_catalog_counts_the_words_of_each_letter_file(self):
+        files = em.word_index_files(_word_volumes())
+        front = em.load_yaml(vv.split_front(files["words.md"])[0])
+        # words: الدعوى الإدارية (a) · قرار (q) · بطلان (b) · ءامن (u0621); the table order first, then the fallbacks
+        self.assertEqual([(f["file"], f["word_count"]) for f in front["files"]],
+                         [("words/a.md", 2), ("words/b.md", 1), ("words/q.md", 1), ("words/u0621.md", 1)])
+        self.assertEqual(front["word_count"], 5)
+
+    def test_a_letter_file_above_the_cap_is_split_into_parts_listed_by_it(self):
+        entries = [(f"الكلمة{chr(0x628 + i % 20)}{'ب' * (i % 7)} الدعوى", f"p{i:03d}") for i in range(1, 300)]
+        volumes = [("Admin-principles-1442", entries)]
+        whole = em.word_index_files(volumes, cap=10**9)
+        cap = 6000
+        files = em.word_index_files(volumes, cap=cap)
+        parts = sorted(k for k in files if re.fullmatch(r"words/a-[0-9]{2}\.md", k))
+        self.assertGreater(len(parts), 2)
+        self.assertTrue(all(len(t.encode("utf-8")) <= cap for t in files.values()))
+        front = em.load_yaml(vv.split_front(files["words/a.md"])[0])
+        self.assertEqual([p["file"] for p in front["parts"]], [k.split("/")[1] for k in parts])
+        for p in front["parts"]:
+            self.assertIn(f"({p['file']})", files["words/a.md"])
+            pf = em.load_yaml(vv.split_front(files["words/" + p["file"]])[0])
+            self.assertEqual((pf["part_of"], pf["first_word"], pf["last_word"]), ("a.md", p["first_word"], p["last_word"]))
+
+        def id_lines(texts):
+            out, word = [], None
+            for t in texts:
+                for line in vv.split_front(t)[1].split("\n"):
+                    if line.startswith("## "):
+                        word = line[3:]
+                    elif line.startswith("- [Admin"):
+                        out.append((word, line))
+            return out
+        # «الدعوى» carries 299 ids and continues over parts under its repeated heading: nothing lost, nothing added
+        self.assertEqual(id_lines(files[k] for k in parts), id_lines([whole["words/a.md"]]))
+        self.assertEqual(front["word_count"], em.load_yaml(vv.split_front(whole["words/a.md"])[0])["word_count"])
+
+    def test_the_verifier_checks_the_word_index_against_its_recomputation_and_the_files(self):
+        volumes = _word_volumes()
+        coll = em.word_index_files(volumes)
+        with tempfile.TemporaryDirectory() as root:
+            (Path(root) / "index.md").write_text("x", encoding="utf-8")  # words.md links the registry
+            for folder, entries in volumes:
+                for _label, stem in entries:
+                    (Path(root) / folder / "Principles").mkdir(parents=True, exist_ok=True)
+                    (Path(root) / folder / "Principles" / f"{stem}.md").write_text("x", encoding="utf-8")
+            rep = vv.Report()
+            vv.check_word_files(coll, volumes, rep, [Path(root)])
+            self.assertTrue(rep.ok, rep.failures())
+            rep = vv.Report()
+            vv.check_collection_navigation(coll, rep, [Path(root)])  # links resolve relative to words/
+            self.assertTrue(rep.ok, rep.failures())
+            changed = dict(coll, **{"words/b.md": coll["words/b.md"].replace("بطلان", "بطلا", 1)})
+            missing = {k: v for k, v in coll.items() if k != "words/u0621.md"}
+            stale = dict(coll, **{"words/z.md": coll["words/b.md"]})
+            for bad in (changed, missing, stale):
+                rep = vv.Report()
+                vv.check_word_files(bad, volumes, rep, [Path(root)])
+                self.assertIn("word index files equal their recomputation", [f.split(":")[0] for f in rep.failures()])
+            (Path(root) / "Admin-principles-1442" / "Principles" / "p007.md").unlink()
+            rep = vv.Report()
+            vv.check_word_files(coll, volumes, rep, [Path(root)])
+            self.assertEqual([f.split(":")[0] for f in rep.failures()], ["every principle_id of the word index names an existing file"])
+            (Path(root) / "Admin-principles-1442" / "Principles" / "p007.md").write_text("x", encoding="utf-8")
+            rep = vv.Report()
+            vv.check_word_files(coll, volumes, rep, [Path(root)], cap=200)
+            self.assertIn("every word index file is at most 200 bytes", [f.split(":")[0] for f in rep.failures()])
+
+    def test_word_files_are_navigation_files_of_named_kinds(self):
+        self.assertTrue(vv.is_navigation("words.md"))
+        self.assertTrue(vv.is_navigation("words/a-03.md"))
+        self.assertEqual(em.vault_file_kind("words.md"), "words.md")
+        self.assertEqual(em.vault_file_kind("words/a.md"), "words/<letter_slug>.md")
+        self.assertEqual(em.vault_file_kind("words/u0621.md"), "words/<letter_slug>.md")
+        self.assertEqual(em.vault_file_kind("words/a-03.md"), "words/<letter_slug>-NN.md")
+        agents = em.guide_files(pipeline.load_guide_templates(pipeline.Project(ROOT)), _guide_volumes())["AGENTS.md"]
+        for phrase in ("[words.md](words.md)", "`words/<letter_slug>.md`", "`words/<letter_slug>-NN.md`", "By word", "tashkeel", "tatweel", "`u0621`"):
+            self.assertIn(phrase, agents)
+
+
+
+def _sqlite_volume(cfg=None):
+    """The join volume of _join_volume with an own ruling reference (principle 1) and a marked title (principle 2), as
+    one volume of the SQL copy (revision 28/11/2026-b (5)); `cfg` gives it another volume identity."""
+    vb = _join_volume()
+    if cfg is not None:
+        vb.cfg, vb.vid = cfg, cfg["volume_id"]
+    f = vb.principles["1"].facets[0]
+    f.references = [vi.RulingRef("(ب/3011/1442)", "ب", "3011", "1442", "page[15]:r1")]
+    f.reference_line = "(ب/3011/1442)"
+    vb.principles["2"].facets[0].title_ar = "الدَّعْوَى الإداريّة"
+    vb.principles["2"].facets[0].wording_paragraphs = ["سطر أول.", "سطر ثانٍ."]
+    vb.table_joins = em.table_index_joins(vb.parse, vb.principles, vb.held)
+    return vb
+
+
+def _sqlite_ro(path):
+    import sqlite3
+    return sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)
+
+
+class SqliteCopyTest(unittest.TestCase):
+    """Revision 28/11/2026-b (5): Saudi-Principles/principles.sqlite, written by the build from the same records as
+    the Markdown, deterministic, and verified against the published Markdown."""
+
+    def setUp(self):
+        import vault_sqlite as vs
+        self.vs = vs
+        self.tmp = Path(tempfile.mkdtemp(prefix="sqlite-copy-test-"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _write(self, vbs, name="principles.sqlite"):
+        path = self.tmp / name
+        self.vs.write_database(path, self.vs.database_rows(vbs, files={vb.vid: _join_files(vb) for vb in vbs}))
+        return path
+
+    def test_rows_are_the_records_of_the_markdown(self):
+        vb = _sqlite_volume()
+        rows = self.vs.database_rows([vb])
+        vid = vb.vid
+        principles = {r[0]: r for r in rows["principles"]}
+        self.assertEqual(sorted(principles), sorted(vm.principle_id(vid, k) for k in vb.principles))
+        front = em.principle_front(vb.cfg, vb.principles["1"], vb.held, vb.table_joins.ruling_index.get("1"))
+        cols = self.vs.COLUMNS["principles"]
+        one = dict(zip(cols, principles[f"{vid}:p001"]))
+        self.assertEqual(one["citation_ar"], front["citation_ar"])
+        self.assertEqual(one["citation_en"], front["citation_en"])
+        self.assertEqual(one["principle_title_ar"], front["principle_title_ar"])
+        self.assertEqual(one["path"], f"{vid}/Principles/p001.md")
+        self.assertEqual(one["kind"], "p")
+        self.assertEqual(dict(zip(cols, principles[f"{vid}:d001"]))["kind"], "d")
+        # one listing per facet: principle 3 has two
+        listings = [dict(zip(self.vs.COLUMNS["listings"], r)) for r in rows["listings"]]
+        self.assertEqual(len(listings), sum(len(p.facets) for p in vb.principles.values()))
+        self.assertEqual([l["facet"] for l in listings if l["principle_id"] == f"{vid}:p003"], [1, 2])
+        two = next(l for l in listings if l["principle_id"] == f"{vid}:p002")
+        self.assertEqual((two["title_ar"], two["body"], two["topic_id"]), ("الدَّعْوَى الإداريّة", "سطر أول.\nسطر ثانٍ.", f"{vid}:L-a-01"))
+        self.assertEqual([r[2] for r in rows["ruling_refs"]], ["(ب/3011/1442)"])
+        ri = [dict(zip(self.vs.COLUMNS["ruling_index"], r)) for r in rows["ruling_index"] if r[0] == f"{vid}:p001"]
+        self.assertEqual(json.loads(ri[0]["cells"]), vb.table_joins.ruling_index["1"][0]["cells"])
+        self.assertEqual(ri[0]["join_basis"], "number_and_page")
+        inst = [dict(zip(self.vs.COLUMNS["instruments"], r)) for r in rows["instruments"]]
+        self.assertEqual(len(inst), 2)
+        links = [dict(zip(self.vs.COLUMNS["instrument_links"], r)) for r in rows["instrument_links"]]
+        self.assertIn(("15", f"{vid}:p001", "exact"), [(l["page"], l["principle_id"], l["basis"]) for l in links])
+        self.assertEqual([r[0] for r in rows["topics"]], [f"{vid}:L-a-01"])
+        self.assertEqual(rows["meta"], [(self.vs.SCHEMA_VERSION, f'["{vid}"]', self.vs.NOTES)])
+
+    def test_the_file_is_written_in_one_transaction_with_fixed_settings_and_no_journal_left(self):
+        path = self._write([_sqlite_volume()])
+        self.assertEqual(sorted(p.name for p in self.tmp.iterdir()), ["principles.sqlite"])  # no -journal, no -wal
+        con = _sqlite_ro(path)
+        try:
+            self.assertEqual(con.execute("PRAGMA page_size").fetchone()[0], 4096)
+            self.assertEqual(con.execute("PRAGMA journal_mode").fetchone()[0], "delete")
+            names = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+            for t in ("meta", "volumes", "principles", "listings", "ruling_refs", "ruling_index", "instruments", "instrument_links",
+                      "topics", "shared_with", "anomalies", "listings_fts"):
+                self.assertIn(t, names)
+            fts = con.execute("SELECT sql FROM sqlite_master WHERE name = 'listings_fts'").fetchone()[0]
+            self.assertIn("fts5", fts)
+            self.assertIn("unicode61 remove_diacritics 2", fts)
+            self.assertEqual(con.execute("PRAGMA integrity_check").fetchone()[0], "ok")
+            self.assertEqual(con.execute("PRAGMA foreign_key_check").fetchall(), [])
+            idx = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'index' AND sql IS NOT NULL")}
+            for name in ("listings_topic_id", "listings_page_id", "instrument_links_principle_id", "instrument_links_page"):
+                self.assertIn(name, idx)
+        finally:
+            con.close()
+
+    def test_equal_records_give_equal_bytes_whatever_their_order(self):
+        a = self._write([_sqlite_volume(), _sqlite_volume(CFG_ONE_YEAR)], "a.sqlite")
+        b = self._write([_sqlite_volume(CFG_ONE_YEAR), _sqlite_volume()], "b.sqlite")
+        vb = _sqlite_volume()
+        vb.principles = dict(reversed(list(vb.principles.items())))
+        c = self._write([_sqlite_volume(CFG_ONE_YEAR), vb], "c.sqlite")
+        self.assertEqual(a.read_bytes(), b.read_bytes())
+        self.assertEqual(a.read_bytes(), c.read_bytes())
+        vb = _sqlite_volume()
+        self.vs.write_database(a, self.vs.database_rows([vb], files={vb.vid: _join_files(vb)}))  # an existing file is replaced, not appended to
+        self.assertEqual(a.read_bytes(), self._write([_sqlite_volume()], "d.sqlite").read_bytes())
+
+    def test_full_text_search_finds_a_listing_by_the_lookup_form_of_its_words(self):
+        vb = _sqlite_volume()
+        con = _sqlite_ro(self._write([vb]))
+        try:
+            def hits(query):
+                return [r[0] for r in con.execute(
+                    "SELECT l.principle_id FROM listings_fts AS f JOIN listings AS l ON l.listing_id = f.rowid "
+                    "WHERE listings_fts MATCH ? ORDER BY l.principle_id", (query,))]
+            self.assertEqual(hits('title_ar : "الدعوى"'), [f"{vb.vid}:p002"])  # printed «الدَّعْوَى»
+            self.assertEqual(hits('title_ar : "الإدارية"'), [f"{vb.vid}:p002"])
+            self.assertEqual(hits('body : "ثان"'), [f"{vb.vid}:p002"])
+        finally:
+            con.close()
+
+    def _published(self, vb):
+        return {vb.cfg.get("folder_name") or vb.vid: _join_files(vb)}
+
+    def test_the_verifier_accepts_the_copy_of_the_published_markdown(self):
+        vb = _sqlite_volume()
+        path = self._write([vb])
+        rep = vv.Report()
+        vv.check_sqlite(path, self._published(vb), rep)
+        self.assertTrue(rep.ok, rep.failures())
+
+    def test_the_verifier_rejects_a_copy_that_differs_from_the_markdown(self):
+        vb = _sqlite_volume()
+        path = self._write([vb])
+        files = self._published(vb)
+        folder = next(iter(files))
+        for rel, old, new in (("Principles/p001.md", "(ب/3011/1442)", "(ب/3012/1442)"),  # a reference
+                              ("Principles/p002.md", "سطر ثانٍ.", "سطر ثان."),  # body text
+                              ("Principles/p003.md", "عنوان 3", "عنوان 9")):  # a title
+            changed = {folder: dict(files[folder], **{rel: files[folder][rel].replace(old, new)})}
+            self.assertNotEqual(changed[folder][rel], files[folder][rel])
+            rep = vv.Report()
+            vv.check_sqlite(path, changed, rep)
+            self.assertFalse(rep.ok, rel)
+        missing = {folder: {k: v for k, v in files[folder].items() if k != "Principles/p004.md"}}
+        rep = vv.Report()
+        vv.check_sqlite(path, missing, rep)
+        self.assertFalse(rep.ok)
+        rep = vv.Report()
+        vv.check_sqlite(self.tmp / "absent.sqlite", files, rep)
+        self.assertFalse(rep.ok)
+
+    def test_the_verifier_rejects_a_copy_without_the_volume_or_with_a_broken_search_table(self):
+        import sqlite3
+        vb = _sqlite_volume()
+        other = _sqlite_volume(CFG_ONE_YEAR)
+        path = self._write([other])
+        rep = vv.Report()
+        vv.check_sqlite(path, self._published(vb), rep)
+        self.assertFalse(rep.ok)
+        path = self._write([vb])
+        con = sqlite3.connect(path)
+        lid, title, body = con.execute("SELECT listing_id, title_ar, body FROM listings WHERE principle_id = ?", (f"{vb.vid}:p002",)).fetchone()
+        con.execute("INSERT INTO listings_fts (listings_fts, rowid, title_ar, body) VALUES ('delete', ?, ?, ?)",
+                    (lid, self.vs.lookup_text(title), self.vs.lookup_text(body)))
+        con.commit()
+        con.close()
+        rep = vv.Report()
+        vv.check_sqlite(path, self._published(vb), rep)
+        self.assertTrue(any(f.startswith("principles.sqlite full-text search") for f in rep.failures()), rep.failures())
+
+    def test_a_partial_build_keeps_the_rows_of_the_volumes_it_does_not_build(self):
+        a, b = _sqlite_volume(), _sqlite_volume(CFG_ONE_YEAR)
+        full = self._write([a, b], "full.sqlite")
+        rows = self.vs.database_rows([_sqlite_volume()], previous=full, keep=[b.vid], files={a.vid: _join_files(a)})
+        self.assertEqual(rows["meta"], [(self.vs.SCHEMA_VERSION, f'["{a.vid}","{b.vid}"]', self.vs.NOTES)])
+        partial = self.tmp / "partial.sqlite"
+        self.vs.write_database(partial, rows)
+        self.assertEqual(partial.read_bytes(), full.read_bytes())
+        # without a previous copy the unbuilt volume is simply not held
+        self.assertEqual(self.vs.database_rows([a], previous=self.tmp / "none.sqlite", keep=[b.vid])["meta"],
+                         [(self.vs.SCHEMA_VERSION, f'["{a.vid}"]', self.vs.NOTES)])
+
+    def test_the_staged_copy_is_moved_into_place_without_a_temporary_file_in_the_vault(self):
+        staged = self._write([_sqlite_volume()], "staged.sqlite")
+        data = staged.read_bytes()
+        vault = self.tmp / "vault"
+        vault.mkdir()
+        (vault / "principles.sqlite").write_bytes(b"old")
+        pipeline.publish_sqlite(staged, vault / "principles.sqlite")
+        self.assertEqual((vault / "principles.sqlite").read_bytes(), data)
+        self.assertEqual(sorted(p.name for p in vault.iterdir()), ["principles.sqlite"])
+
+    def test_the_guide_names_the_sql_copy_its_tables_and_example_queries(self):
+        self.assertEqual(em.vault_file_kind("principles.sqlite"), "principles.sqlite")
+        agents = em.guide_files(pipeline.load_guide_templates(pipeline.Project(ROOT)), _guide_volumes())["AGENTS.md"]
+        self.assertIn("`principles.sqlite`", agents)
+        self.assertIn("authority", agents)
+        for t in self.vs.TABLES:
+            self.assertIn(f"`{t}`", agents)
+        self.assertGreaterEqual(agents.count("SELECT "), 2)
+        self.assertNotIn("SELECT *", agents)
+        self.assertIn("`principles.sqlite`", em.collection_readme(_guide_volumes()))
+        # the example queries run against a copy
+        vb = _sqlite_volume()
+        con = _sqlite_ro(self._write([vb]))
+        try:
+            for sql in re.findall(r"```sql\n(.*?)```", agents, re.DOTALL):
+                con.execute(sql.replace("<volume_id>", vb.vid)).fetchall()
+        finally:
+            con.close()
+        self.assertGreaterEqual(len(re.findall(r"```sql\n", agents)), 2)
+
+
+
+class CleanVaultTest(unittest.TestCase):
+    """Revision 28/11/2026-b (6): the vault holds only the file kinds the specification names, every file named by a
+    generated list; verify and build fail on anything else, and nothing but the publication writes under the vault."""
+
+    VOL = "Admin-principles-1442"
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="clean-vault-test-"))
+        self.vault = self.tmp / "Saudi-Principles"
+        self.named = {"README.md", "AGENTS.md", "llms.txt", "CLAUDE.md", "GEMINI.md", "index.md", "topics.md", "words.md", "words/a.md",
+                      "principles.sqlite", f"{self.VOL}/index.md", f"{self.VOL}/index-01.md", f"{self.VOL}/volume-details.md",
+                      f"{self.VOL}/Principles/p001.md", f"{self.VOL}/topics/L-a-01.md"}
+        self._make()
+
+    def _make(self):
+        shutil.rmtree(self.vault, ignore_errors=True)
+        for rel in self.named:
+            (self.vault / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.vault / rel).write_bytes(b"x\n")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _problems(self):
+        return vv.clean_vault_problems(self.vault, self.named, [self.VOL])
+
+    def test_known_file_kinds(self):
+        for rel in ("README.md", "topics-x.md", "llms.txt", "principles.sqlite", "words/a-01.md", f"{self.VOL}/rulings-index-02.md",
+                    f"{self.VOL}/Principles/d001.md", f"{self.VOL}/topics/L-d-05-01.md"):
+            self.assertTrue(vv.is_known_vault_file(rel), rel)
+        for rel in ("desktop.ini", "Thumbs.db", ".DS_Store", "principles.sqlite-journal", "principles.sqlite-wal", "principles.sqlite-shm",
+                    "notes.txt", f"{self.VOL}/llms.txt", f"{self.VOL}/principles.sqlite", f"{self.VOL}/Principles/Thumbs.db",
+                    f"{self.VOL}/Principles/x/p001.md", "words/x/a.md", ".hidden.md", "scripts/run.py", f"{self.VOL}/topics/desktop.ini"):
+            self.assertFalse(vv.is_known_vault_file(rel), rel)
+
+    def test_a_vault_of_named_files_is_clean(self):
+        self.assertEqual(self._problems(), [])
+
+    def test_every_stray_file_or_folder_is_a_problem(self):
+        cases = ["desktop.ini", "Thumbs.db", ".DS_Store", "principles.sqlite-journal", "principles.sqlite-wal", "principles.sqlite-shm",
+                 f"{self.VOL}/Principles/desktop.ini", "words/.DS_Store", f"{self.VOL}/Principles/p999.md", "topics-old.md",
+                 f".{self.VOL}.incoming/index.md", f".{self.VOL}.replaced/index.md", "Admin-principles-9999/index.md",
+                 "__pycache__/x.pyc", f"{self.VOL}/notes/n1.md", "build.log"]
+        for rel in cases:
+            with self.subTest(rel=rel):
+                path = self.vault / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"x")
+                problems = self._problems()
+                self._make()
+                self.assertTrue(problems)
+                self.assertTrue(any(rel in p or rel.rsplit("/", 1)[0] in p for p in problems), problems)
+
+    def test_an_empty_folder_no_list_names_is_a_problem(self):
+        (self.vault / f"{self.VOL}" / "notes").mkdir()
+        (self.vault / ".tmp").mkdir()
+        problems = self._problems()
+        self.assertTrue(any("notes" in p for p in problems), problems)
+        self.assertTrue(any(".tmp" in p for p in problems), problems)
+
+    def test_a_leftover_swap_folder_is_named_as_such(self):
+        (self.vault / f".{self.VOL}.replaced").mkdir()
+        self.assertTrue(any("leftover" in p and f".{self.VOL}.replaced" in p for p in self._problems()))
+
+    def test_the_check_reports_one_line(self):
+        rep = vv.Report()
+        vv.check_clean_vault(self.vault, self.named, [self.VOL], rep)
+        self.assertTrue(rep.ok, rep.failures())
+        (self.vault / "Thumbs.db").write_bytes(b"x")
+        rep = vv.Report()
+        vv.check_clean_vault(self.vault, self.named, [self.VOL], rep)
+        self.assertEqual([f.split(":")[0] for f in rep.failures()], [vv.CLEAN_VAULT_CHECK])
+
+    def test_the_published_lists_are_the_ledger_of_the_publication(self):
+        project = pipeline.Project(self.tmp)
+        self.assertEqual(pipeline.published_lists(project), set())
+        pipeline.write_yaml(project.work / "ledger" / "manifest.yaml",
+                            {self.VOL: {"index.md": "0", "Principles/p001.md": "1"}, "collection": {"README.md": "2", "words/a.md": "3"},
+                             "principles.sqlite": "4"})
+        self.assertEqual(pipeline.published_lists(project),
+                         {f"{self.VOL}/index.md", f"{self.VOL}/Principles/p001.md", "README.md", "words/a.md", "principles.sqlite"})
+
+    def test_the_sql_copy_crossing_a_drive_takes_no_temporary_file_under_the_vault(self):
+        import vault_sqlite as vs
+        staged = self.tmp / "staged.sqlite"
+        staged.write_bytes(b"new")
+        published = self.vault / "principles.sqlite"
+        real = vs.os.replace
+        sources = []
+
+        def replace(src, dst):
+            sources.append(Path(src))
+            if Path(src) == staged:
+                raise OSError(18, "cross-device link")
+            return real(src, dst)
+
+        with mock.patch.object(vs.os, "replace", replace):
+            vs.replace_file(staged, published)
+        self.assertEqual(published.read_bytes(), b"new")
+        self.assertTrue(all(self.vault not in p.parents for p in sources[1:]), sources)
+        self.assertEqual(self._problems(), [])
+
+    def test_the_guide_and_readme_name_the_clean_vault_rule(self):
+        coll, _guide, _paths = _guide_collection()
+        agents, readme = coll["AGENTS.md"], coll["README.md"]
+        for phrase in ("`.incoming`", "`.replaced`", "`desktop.ini`", "not part of the vault", "`llms.txt`", "`principles.sqlite`"):
+            self.assertIn(phrase, agents)
+        self.assertNotIn("no search index", agents)
+        self.assertIn("principles and decisions apart", agents)
+        for phrase in ("`llms.txt`", "`principles.sqlite`", "`.incoming`", "ويرفض البناء والتحقق"):
+            self.assertIn(phrase, readme)
+
+
+def _names(rep) -> list[str]:
+    return [f.split(":")[0] for f in rep.failures()]
+
+
+class ReviewOf2811bTest(unittest.TestCase):
+    """The fixes of the review of revision 28/11/2026-b."""
+
+    def setUp(self):
+        import vault_sqlite as vs
+        self.vs = vs
+        self.tmp = Path(tempfile.mkdtemp(prefix="review-2811b-test-"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _copy(self, vb, name="principles.sqlite"):
+        files = _join_files(vb)
+        path = self.tmp / name
+        self.vs.write_database(path, self.vs.database_rows([vb], files={vb.vid: files}))
+        return path, files
+
+    def _edited(self, path, sql, args=()):
+        import sqlite3
+        out = self.tmp / "edited.sqlite"
+        shutil.copy(path, out)
+        con = sqlite3.connect(out)
+        self.assertGreater(con.execute(sql, args).rowcount, 0, sql)
+        con.commit()
+        con.close()
+        return out
+
+    # (1) check_sqlite: a missing listing, and every column compared with a fresh derivation
+
+    def test_check_sqlite_rejects_a_copy_without_one_listing_of_a_file(self):
+        vb = _sqlite_volume()
+        path, files = self._copy(vb)
+        rep = vv.Report()
+        vv.check_sqlite(path, {vb.vid: files}, rep)
+        self.assertTrue(rep.ok, rep.failures())
+        holed = self._edited(path, "DELETE FROM listings WHERE principle_id = ? AND facet = 2", (f"{vb.vid}:p003",))
+        rep = vv.Report()
+        vv.check_sqlite(holed, {vb.vid: files}, rep)
+        self.assertIn("principles.sqlite rows equal the published Markdown values", _names(rep))
+
+    def test_the_copy_rows_equal_a_fresh_derivation_of_the_records(self):
+        vb = _sqlite_volume()
+        path, files = self._copy(vb)
+        rep = vv.Report()
+        vv.check_sqlite_records(path, [(vb, files)], rep)
+        self.assertTrue(rep.ok, rep.failures())
+        pid = f"{vb.vid}:p001"
+        for sql, args in (("UPDATE listings SET page_label = '9999' WHERE principle_id = ?", (pid,)),
+                          ("UPDATE listings SET page_id = 'G9999' WHERE principle_id = ?", (pid,)),
+                          ("UPDATE listings SET index_page_id = 'GI9999' WHERE principle_id = ?", (pid,)),
+                          ("UPDATE listings SET letter = 'x' WHERE principle_id = ?", (pid,)),
+                          ("UPDATE listings SET topic_id = NULL WHERE principle_id = ?", (pid,)),
+                          ("UPDATE topics SET row_count = 0", ()),
+                          ("UPDATE instrument_links SET principle_id = ? WHERE rowid = (SELECT min(rowid) FROM instrument_links)", (f"{vb.vid}:d001",)),
+                          ("UPDATE ruling_refs SET ruling_ref_id = 'bogus'", ()),
+                          ("UPDATE volumes SET markdown_sha256 = 'stale'", ())):
+            rep = vv.Report()
+            vv.check_sqlite_records(self._edited(path, sql, args), [(vb, files)], rep)
+            self.assertEqual(_names(rep), ["principles.sqlite rows equal a fresh derivation from the records"], sql)
+
+    def test_check_sqlite_compares_pages_letters_topics_and_links_with_the_markdown(self):
+        """Final re-review 1: a wrong derivation that writes wrong pages passes the fresh-derivation check (same
+        function), so check_sqlite compares these columns with the published index rows themselves."""
+        vb = _sqlite_volume()
+        path, files = self._copy(vb)
+        pid = f"{vb.vid}:p001"
+        for sql, args in (("UPDATE listings SET page_label = '9999' WHERE principle_id = ?", (pid,)),
+                          ("UPDATE listings SET page_id = 'G9999' WHERE principle_id = ?", (pid,)),
+                          ("UPDATE listings SET index_page_id = 'GI9999' WHERE principle_id = ?", (pid,)),
+                          ("UPDATE listings SET letter = 'x' WHERE principle_id = ?", (pid,)),
+                          ("UPDATE listings SET topic_id = NULL WHERE principle_id = ?", (pid,)),
+                          ("UPDATE topics SET row_count = 0", ()),
+                          ("UPDATE instrument_links SET principle_id = ? WHERE rowid = (SELECT min(rowid) FROM instrument_links)", (f"{vb.vid}:d001",))):
+            rep = vv.Report()
+            vv.check_sqlite(self._edited(path, sql, args), {vb.vid: files}, rep)
+            self.assertIn("principles.sqlite pages, letters, topics and instrument links equal the published index rows", _names(rep), sql)
+
+    def test_the_index_check_reads_every_printed_letter_heading_form(self):
+        """Review 2 (1): the letter heading is printed as the source prints it («حرف (أ):», «حرف(أ)», «حرف ( أ )»);
+        the parser accepts all, so the index check reads them all."""
+        vb = _sqlite_volume()
+        path, files = self._copy(vb)
+        con = _sqlite_ro(path)
+        try:
+            self.assertEqual(vv._sqlite_index_problems(con, vb.vid, files), [])
+            for form in ("## حرف (أ):", "## حرف(أ)", "## حرف ( أ )"):
+                varied = {rel: t.replace("## حرف (أ)\n", form + "\n") for rel, t in files.items()}
+                self.assertNotEqual(varied, files)
+                self.assertEqual(vv._sqlite_index_problems(con, vb.vid, varied), [], form)
+        finally:
+            con.close()
+
+    def test_the_index_check_compares_the_instruments_row_of_a_link(self):
+        """Review 2 (2): a link moved to another instruments row fails, as the file prints it on its own row."""
+        vb = _sqlite_volume()
+        path, files = self._copy(vb)
+        moved = self._edited(path, "UPDATE instrument_links SET row_seq = row_seq + 1000 WHERE rowid = (SELECT min(rowid) FROM instrument_links)")
+        rep = vv.Report()
+        vv.check_sqlite(moved, {vb.vid: files}, rep)
+        self.assertIn("principles.sqlite pages, letters, topics and instrument links equal the published index rows", _names(rep))
+
+    def test_the_copy_names_the_markdown_it_was_built_from_and_describes_itself(self):
+        vb = _sqlite_volume()
+        path, files = self._copy(vb)
+        con = _sqlite_ro(path)
+        try:
+            self.assertEqual(con.execute("SELECT markdown_sha256 FROM volumes").fetchone()[0], self.vs.markdown_digest(files))
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], self.vs.SCHEMA_VERSION)
+            notes = con.execute("SELECT notes FROM meta").fetchone()[0]
+        finally:
+            con.close()
+        for phrase in ("authority", "lookup form", "MATCH", "json_each", "markdown_sha256", "Markdown escapes"):
+            self.assertIn(phrase, notes)
+        stale = dict(files, **{"index.md": files["index.md"].replace("\n", "\n\n", 1)})
+        rep = vv.Report()
+        vv.check_sqlite(path, {vb.vid: stale}, rep)
+        self.assertIn("principles.sqlite rows equal the published Markdown values", _names(rep))
+
+    def test_shared_ids_are_foreign_keys_and_ruling_ref_ids_are_indexed(self):
+        import sqlite3
+        ddl = "\n".join(self.vs.schema())
+        self.assertIn("shared_id TEXT NOT NULL REFERENCES principles(principle_id)", ddl)
+        self.assertIn("ON ruling_refs(ruling_ref_id)", ddl)
+        vb = _sqlite_volume()
+        rows = self.vs.database_rows([vb])
+        rows["shared_with"].append((f"{vb.vid}:p001", f"{vb.vid}:p999"))
+        with self.assertRaises((ValueError, sqlite3.IntegrityError)):
+            self.vs.write_database(self.tmp / "dangling.sqlite", rows)
+
+    # (2) the SQL copy is published first: a copy a reader holds open stops the build before any Markdown
+
+    def _project(self):
+        project = pipeline.Project(self.tmp / "project")
+        (project.config_dir).mkdir(parents=True)
+        project.vault.mkdir(parents=True)
+        return project
+
+    def test_the_sql_copy_is_published_before_the_markdown_and_a_failure_replaces_nothing(self):
+        project = self._project()
+        staged = self.tmp / "staged.sqlite"
+        staged.write_bytes(b"new")
+        refused = mock.patch.object(pipeline, "publish_sqlite", side_effect=PermissionError(13, "Access is denied"))
+        with refused, self.assertRaises(SystemExit) as ctx:
+            pipeline.publish_build(project, {}, {"README.md": "x\n"}, staged)
+        self.assertIn("nothing replaced", str(ctx.exception))
+        self.assertEqual(list(project.vault.iterdir()), [])
+        order = []
+        with mock.patch.object(pipeline, "publish_sqlite", side_effect=lambda *a: order.append("sqlite")), \
+                mock.patch.object(pipeline, "write_text", side_effect=lambda path, text: order.append(Path(path).name)), \
+                mock.patch.object(pipeline, "sha256_file", return_value="0"), mock.patch.object(pipeline, "write_yaml"), \
+                mock.patch.object(vv, "clean_vault_problems", return_value=[]):
+            pipeline.publish_build(project, {}, {"README.md": "x\n"}, staged)
+        self.assertEqual(order[:2], ["sqlite", "README.md"])
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows refuses to replace a file another process holds open")
+    def test_a_copy_held_open_by_a_reader_stops_the_build_before_any_markdown(self):
+        import sqlite3
+        project = self._project()
+        published = project.vault / self.vs.SQLITE_NAME
+        self.vs.write_database(published, self.vs.database_rows([_sqlite_volume()]))
+        before = published.read_bytes()
+        staged = self.tmp / "staged.sqlite"
+        self.vs.write_database(staged, self.vs.database_rows([_sqlite_volume(CFG_ONE_YEAR)]))
+        reader = sqlite3.connect(published)
+        try:
+            reader.execute("SELECT count(*) FROM listings").fetchone()
+            with self.assertRaises(SystemExit) as ctx:
+                pipeline.publish_build(project, {}, {"README.md": "x\n"}, staged)
+        finally:
+            reader.close()
+        self.assertIn("nothing replaced", str(ctx.exception))
+        self.assertFalse((project.vault / "README.md").exists())
+        self.assertEqual(published.read_bytes(), before)
+        self.assertEqual(sorted(p.name for p in project.vault.parent.iterdir() if p.name.endswith(".incoming")), [])
+
+    # (3) the word index is checked against its entries independently of the code that wrote it
+
+    def _word_root(self, volumes):
+        root = self.tmp / "vault"
+        (root / "index.md").parent.mkdir(parents=True, exist_ok=True)
+        (root / "index.md").write_text("x", encoding="utf-8")
+        for folder, entries in volumes:
+            for _label, stem in entries:
+                (root / folder / "Principles").mkdir(parents=True, exist_ok=True)
+                (root / folder / "Principles" / f"{stem}.md").write_text("x", encoding="utf-8")
+        return root
+
+    def test_the_word_check_does_not_trust_the_word_index_it_checks(self):
+        volumes = _word_volumes()
+        root = self._word_root(volumes)
+        rep = vv.Report()
+        vv.check_word_files(em.word_index_files(volumes), volumes, rep, [root])
+        self.assertTrue(rep.ok, rep.failures())
+        real_index, real_words = em.word_index, em.index_words
+
+        def forgetful(vols):  # forgets the first id of «الدعوى»
+            index = real_index(vols)
+            index["الدعوى"]["ids"] = index["الدعوى"]["ids"][1:]
+            return index
+        for name, broken in (("word_index", forgetful), ("index_words", lambda t: [w for w in real_words(t) if not w.startswith("ب")])):
+            with mock.patch.object(em, name, broken):
+                coll = em.word_index_files(volumes)
+                rep = vv.Report()
+                vv.check_word_files(coll, volumes, rep, [root])
+            self.assertIn("every word of the index entries is listed with its ids, and nothing else", _names(rep), name)
+
+    # (4) a mark inside a word belongs to the word
+
+    def test_a_mark_inside_a_word_does_not_split_it(self):
+        for word in ("الحكمؘة", "الحكمࣰة", "الدَّعْوَى"):
+            self.assertEqual(em.index_words(f"({word}) 2"), [word])
+        self.assertEqual(em.word_lookup_form("الحكمؘة"), "الحكمة")
+        # final re-review 3: the word pattern and the verifier's Unicode reading agree on every Arabic code point
+        for cp in range(0x0600, 0x0900):
+            c = chr(cp)
+            self.assertEqual(bool(em.RE_WORD.fullmatch(c)), vv._is_word_char(c), f"U+{cp:04X}")
+
+    # (5) one name for a volume folder
+
+    def test_a_folder_name_other_than_the_volume_id_is_refused(self):
+        project = self._project()
+        vid = "Admin-principles-1442"
+        path = project.config_dir / f"{vid}.yaml"
+        path.write_text(f'volume_id: "{vid}"\nfolder_name: "{vid}"\n', encoding="utf-8")
+        self.assertEqual(project.load_config(vid)["volume_id"], vid)
+        path.write_text(f'volume_id: "{vid}"\nfolder_name: "X"\n', encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            project.load_config(vid)
+
+    # (6) the 1444 page swap: both principles flagged
+
+    def test_the_1444_page_swap_flags_both_principles(self):
+        cfg = em.load_yaml((ROOT / "config" / "volumes" / "Admin-principles-1444-v6.yaml").read_text(encoding="utf-8"))
+        recs = {vm.record_key(r.get("principle")): r for r in cfg["source_anomalies"]}
+        self.assertIn("39", recs)
+        self.assertIn("2", recs)
+        rec = recs["2"]
+        self.assertEqual(list(rec), list(recs["39"]))
+        for k, v in rec.items():
+            self.assertEqual(v, unicodedata.normalize("NFC", v), k)
+        for part in ("(2)", "197", "6", "(39)"):
+            self.assertIn(part, rec["note_ar"])
+
+    # (7)-(17) what a reader must know
+
+    def test_the_guide_states_what_the_readers_must_know(self):
+        coll, _guide, _paths = _guide_collection()
+        agents, readme, registry = coll["AGENTS.md"], coll["README.md"], coll["index.md"]
+        for phrase in (
+                "A principle file does not show the page of one `##` section",  # (7)
+                "`وال`", "`بال`", "`لل`", "`فال`", "`كال`",  # (8) proclitic forms
+                "a binary SQLite file",  # (10)
+                "the pipeline keeps those lists outside the vault",  # (11)
+                "Reduce the `MATCH` string to the lookup form",  # (13)
+                "`listings.page_id` and `listings.index_page_id` are plain ids",  # (14)
+                "`listings.page_id` is NULL",
+                "Markdown backslash escapes removed",  # (15)
+                "`volumes.markdown_sha256`", "`meta.notes`",  # (16)
+                "`anomalies.principle_id`"):  # (17)
+            self.assertIn(phrase, agents)
+        self.assertIn("عدا `principles.sqlite`", readme)  # (9)
+        self.assertIn("(words.md)", registry)  # (12)
+        front = em.load_yaml(vv.split_front(registry)[0])
+        self.assertEqual([v.get("decision_count") for v in front["volumes"]], [0, 0])
+        one = pipeline.volume_summary({"volume_id": "Admin-principles-1442", "collection_name_ar": "م", "collection_name_en": "P", "year_hijri": "1442"}, 5, 5, 0, 2)
+        self.assertEqual(em.load_yaml(vv.split_front(em.collection_registry([one]))[0])["volumes"][0]["decision_count"], 2)
 
 
 if __name__ == "__main__":

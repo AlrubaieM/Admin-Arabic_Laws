@@ -18,6 +18,7 @@ import argparse
 import collections
 import difflib
 import hashlib
+import json
 import re
 import shutil
 import sys
@@ -27,10 +28,11 @@ import pymupdf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import pdf_source as ps  # noqa: E402
-import vault_emit as em  # noqa: E402
-import vault_index as vi  # noqa: E402
-import vault_model as vm  # noqa: E402
+import pdf_source as ps
+import vault_emit as em
+import vault_index as vi
+import vault_model as vm
+import vault_sqlite as vs
 
 VAULT_DIR = "Saudi-Principles"
 
@@ -64,6 +66,10 @@ class Project:
         cfg = em.load_yaml(path.read_text(encoding="utf-8"))
         if cfg.get("volume_id") != volume_id or not vm.RE_VOLUME_ID.match(volume_id):
             raise SystemExit(f"configuration {path} does not define volume_id {volume_id!r} in the required form")
+        if cfg.get("folder_name") not in (None, "", volume_id):
+            # the volume is published under Saudi-Principles/<volume_id>/ and every principle_id starts with it: one name
+            raise SystemExit(f"configuration {path}: folder_name {cfg['folder_name']!r} differs from volume_id {volume_id!r}; "
+                             "the volume folder is named by its volume_id")
         return cfg
 
 
@@ -97,7 +103,7 @@ def current_run(project: Project, vid: str) -> int:
 
 
 def item_id(vid: str, location: str, issue_type: str) -> str:
-    return hashlib.sha256(f"{vid}|{location}|{issue_type}".encode("utf-8")).hexdigest()[:12]
+    return hashlib.sha256(f"{vid}|{location}|{issue_type}".encode()).hexdigest()[:12]
 
 
 def ddmmyyyy(d) -> str:
@@ -241,7 +247,7 @@ class VolumeBuild:
 
     def _build_principles(self) -> None:
         assert self.parse is not None
-        primary_entry, primary = self.parses[0]
+        _primary_entry, primary = self.parses[0]
         for i in primary.issues:
             if i.get("notice"):
                 self.notes.append(f"{i['location']}: {i['observed']} — {i['note']}")
@@ -255,7 +261,7 @@ class VolumeBuild:
             self.add_review(i["issue_type"], i["location"], i["observed"], i["note"], affected_ids=i.get("affected_ids"), options=i.get("options"))
         # further index files (section 2): identical wording -> one output with both files in sources;
         # different wording -> the first-ranked file's wording is published, the variant is recorded and shown, review item
-        for entry, parse in self.parses[1:]:
+        for _entry, parse in self.parses[1:]:
             for i in parse.issues:
                 if i.get("notice"):
                     self.notes.append(f"{parse.file}:{i['location']}: {i['observed']} — {i['note']}")
@@ -394,12 +400,12 @@ class VolumeBuild:
         y, y_last = years[0], years[-1]
         try:
             start = Hijri(y, 1, 1).to_gregorian()
-        except Exception as exc:  # outside the converter's range: omit and flag (section 12)
+        except Exception as exc:  # outside the converter's range: omit and flag (section 12)  # noqa: BLE001
             self.add_review("date", "config:year_hijri", str(y), f"year outside the range of hijridate ({exc}); year_gregorian_computed omitted")
             return None
         try:
             end, last_day = Hijri(y_last, 12, 30).to_gregorian(), 30
-        except Exception:
+        except Exception:  # noqa: BLE001
             end, last_day = Hijri(y_last, 12, 29).to_gregorian(), 29
         return {"start": ddmmyyyy(start), "end": ddmmyyyy(end), "last_day_of_year": last_day, "basis": "computed (hijridate, Umm al-Qura)"}
 
@@ -416,13 +422,16 @@ class VolumeBuild:
             front = em.principle_front(cfg, p, self.held, self.table_joins.ruling_index.get(key))
             files[f"Principles/{vm.principle_filename(key)}"] = em.rtl_file(front, em.principle_body(cfg, p, self.principles, self.held))
         held_items = {k: [i["item_id"] for i in self.review if vm.principle_id(self.vid, k) in i.get("affected_ids", [])] for k in self.held}
-        files["index.md"] = em.volume_index(cfg, self.parse, self.principles, self.anomalies, held_items)
-        files.update(em.topic_files(cfg, self.parse, self.principles, held_items))  # topic navigation (revision 28/11/2026)
+        # the volume index, split into parts above the size cap (revision 28/11/2026-b (2))
+        index_files = em.volume_index_files(cfg, self.parse, self.principles, self.anomalies, held_items)
+        files.update(index_files)
+        # topic navigation (revision 28/11/2026), each topic linking the index part that holds it
+        files.update(em.topic_files(cfg, self.parse, self.principles, held_items, index_files=index_files))
         files["volume-details.md"] = em.volume_details(cfg, self.parse, self.cataloging_lines, self.extraction_summary, self.anomalies,
                                                        self.year_span_value, self.file_entries, len(self.held),
                                                        set(self.principles) - self.held)
         # the volume's other index tables, verbatim, with the generated column linking the joined files
-        files.update(em.table_indexes(cfg, self.parse, self.table_joins.links, self.table_joins.page_links))
+        files.update(em.table_index_files(cfg, self.parse, self.table_joins.links, self.table_joins.page_links))
         return files
 
     def records(self) -> dict:
@@ -513,7 +522,63 @@ def collection_files(project: Project, builds: dict[str, tuple[VolumeBuild, dict
         topics.append((summary["folder"], em.topic_catalog_entries(files)))
     summaries.sort(key=lambda s: s["volume_id"])
     return {"README.md": em.collection_readme(summaries), "index.md": em.collection_registry(summaries),
-            **em.topic_catalog_files(topics), **em.guide_files(load_guide_templates(project), summaries)}
+            **em.topic_catalog_files(topics), **em.word_index_files(collection_word_volumes(project, builds)), **em.guide_files(load_guide_templates(project), summaries)}
+
+
+def published_index_files(folder: Path) -> dict[str, str]:
+    """A published volume's index.md and its parts index-NN.md, by their paths in the volume folder."""
+    return {p.name: p.read_text(encoding="utf-8") for p in sorted(folder.glob("index*.md"))
+            if p.name == "index.md" or (em.RE_SPLIT_PART.fullmatch(p.name) and p.name.startswith("index-"))}
+
+
+def collection_word_volumes(project: Project, builds: dict[str, tuple[VolumeBuild, dict[str, str]]]) -> list[tuple[str, list[tuple[str, str]]]]:
+    """The word index entries of every configured volume: from its files when built in this run, else from its
+    published index (revision 28/11/2026-b (1))."""
+    out = []
+    for vid in project.volume_ids():
+        cfg = builds[vid][0].cfg if vid in builds else project.load_config(vid)
+        files = builds[vid][1] if vid in builds else published_index_files(project.vault / vid)
+        out.append((cfg["volume_id"], em.word_index_entries(files)))
+    return out
+
+
+LEDGER_COLLECTION = "collection"  # the ledger key of the collection files (vault root and words/)
+
+
+def ledger_path(project: Project) -> Path:
+    return project.work / "ledger" / "manifest.yaml"
+
+
+def published_lists(project: Project, skip=()) -> set[str]:
+    """The vault paths named by the publication lists of the builds that published them (work/ledger/manifest.yaml):
+    each configured volume's files under its folder, the collection files, and principles.sqlite. `skip` leaves out
+    ledger keys (a volume id, LEDGER_COLLECTION) whose list the caller derives afresh (revision 28/11/2026-b (6))."""
+    path = ledger_path(project)
+    ledger = read_yaml(path) if path.exists() else None
+    named: set[str] = set()
+    for key, files in (ledger or {}).items():
+        if key in skip:
+            continue
+        if key == vs.SQLITE_NAME:
+            named.add(vs.SQLITE_NAME)
+        elif key == LEDGER_COLLECTION:
+            named |= set(files or {})
+        else:
+            named |= {f"{key}/{rel}" for rel in files or {}}
+    return named
+
+
+def vault_problems_before_publication(project: Project, builds: dict, collection: dict[str, str]) -> list[str]:
+    """The clean-vault check before anything is published (revision 28/11/2026-b (6)): an interrupted swap of a
+    configured volume is first recovered (section 14); then every file or folder must be a known kind and be named
+    either by the list this build publishes or by the ledger of the publication it replaces (the files the swap of a
+    built volume and the stale-file pass remove)."""
+    for vid in project.volume_ids():
+        restore_interrupted_swap(project.vault / vid)
+    named = (published_lists(project) | {f"{vid}/{rel}" for vid, (_vb, files) in builds.items() for rel in files}
+             | set(collection) | {vs.SQLITE_NAME})
+    import vault_verify as vv  # late import: vault_verify imports this module
+    return vv.clean_vault_problems(project.vault, named, project.volume_ids())
 
 
 def swap_names(published: Path) -> tuple[Path, Path]:
@@ -562,15 +627,36 @@ def replace_published(staged: Path, published: Path) -> None:
     shutil.rmtree(replaced, ignore_errors=True)
 
 
+def publish_sqlite(staged: Path, published: Path) -> None:
+    """Put the staged principles.sqlite in place by one rename (revision 28/11/2026-b (5)); the previous copy stays
+    whole until then."""
+    vs.replace_file(staged, published)
+
+
+def stage_sqlite(project: Project, builds: dict[str, tuple[VolumeBuild, dict[str, str]]], staging: Path) -> tuple[Path, list[str]]:
+    """Write principles.sqlite into the staging area from the records of the built volumes, with the rows of the
+    configured volumes not built in this run carried over from the published copy (rows an earlier build wrote from
+    its records); returns the staged path and the volume ids the copy holds."""
+    staged = staging / vs.SQLITE_NAME
+    rows = vs.database_rows([vb for vb, _files in builds.values()], project.vault / vs.SQLITE_NAME,
+                            [vid for vid in project.volume_ids() if vid not in builds], files={vid: files for vid, (_vb, files) in builds.items()})
+    vs.write_database(staged, rows)
+    return staged, json.loads(rows["meta"][0][1])
+
+
 def cmd_build(project: Project, volume_ids: list[str]) -> int:
-    import vault_verify as vv  # noqa: E402
+    import vault_verify as vv
 
     builds: dict[str, tuple[VolumeBuild, dict[str, str]]] = {vid: build_volume_files(project, vid) for vid in volume_ids}
     collection = collection_files(project, builds)
+    problems = vault_problems_before_publication(project, builds, collection)
+    if problems:
+        raise SystemExit(f"{project.vault.name}/ holds files or folders of no known kind or that no generated list names "
+                         "(revision 28/11/2026-b (6)); nothing replaced: " + "; ".join(problems[:5]))
     staging = project.work / "staging"
     if staging.exists():
         shutil.rmtree(staging)
-    for vid, (vb, files) in builds.items():
+    for vid, (_vb, files) in builds.items():
         for rel, content in files.items():
             write_text(staging / vid / rel, content)
     for rel, content in collection.items():
@@ -581,16 +667,43 @@ def cmd_build(project: Project, volume_ids: list[str]) -> int:
         if not rep.ok:
             raise SystemExit(f"{vid}: staged files fail the content checks; nothing replaced: " + "; ".join(rep.failures()[:3]))
     rep = vv.Report()
+    # the SQL copy (revision 28/11/2026-b (5)), from the same records as the Markdown, checked against the staged files
+    sqlite_staged, sqlite_volumes = stage_sqlite(project, builds, staging)
+    vv.check_sqlite(sqlite_staged, {vid: files for vid, (_vb, files) in builds.items()}, rep)
+    vv.check_sqlite_records(sqlite_staged, list(builds.values()), rep)
     vv.check_guide_files(collection, {n: collection[n] for n in em.GUIDE_TEMPLATES}, {vid: list(files) for vid, (_vb, files) in builds.items()},
-                         rep, staging)
+                         rep, staging, extra_paths=[vs.SQLITE_NAME])
     if not rep.ok:
-        raise SystemExit("staged guide files fail their checks; nothing replaced: " + "; ".join(rep.failures()[:3]))
+        raise SystemExit("staged guide files or principles.sqlite fail their checks; nothing replaced: " + "; ".join(rep.failures()[:3]))
     # the collection navigation files (topics.md and its parts, the registry, README.md): size cap and links, against
     # the staged volumes and the published ones not built in this run
     rep = vv.Report()
     vv.check_collection_navigation(collection, rep, [staging, project.vault])
+    vv.check_word_files(collection, collection_word_volumes(project, builds), rep, [staging, project.vault])
     if not rep.ok:
         raise SystemExit("staged collection navigation files fail their checks; nothing replaced: " + "; ".join(rep.failures()[:3]))
+    publish_build(project, builds, collection, sqlite_staged)
+    for vid, (vb, files) in builds.items():
+        open_items = [i for i in vb.review if i.get("status") == "open"]
+        print(f"{vid}: {len(vb.principles) - len(vb.held)} principle files, {sum(len(p.facets) for p in vb.principles.values())} facets, "
+              f"{len(vb.held)} held, {len(files)} files, review items open: {len(open_items)}, anomalies: {len(vb.anomalies)}")
+    absent = [vid for vid in project.volume_ids() if vid not in sqlite_volumes]
+    print(f"{vs.SQLITE_NAME}: {len(sqlite_volumes)} volumes" + (f"; not held (run build --all): {', '.join(absent)}" if absent else ""))
+    return 0
+
+
+def publish_build(project: Project, builds: dict[str, tuple[VolumeBuild, dict[str, str]]], collection: dict[str, str], sqlite_staged: Path) -> None:
+    """Publish a checked build. principles.sqlite goes first: it is the file a reader is likely to hold open (an SQL
+    tool), and on Windows a file held open cannot be replaced, so a refused replacement stops the build before any
+    Markdown is replaced; then the volume folders by their swaps, the collection files, the stale-file pass and the
+    publication ledger."""
+    import vault_verify as vv  # late import: vault_verify imports this module
+
+    project.vault.mkdir(parents=True, exist_ok=True)
+    try:
+        publish_sqlite(sqlite_staged, project.vault / vs.SQLITE_NAME)
+    except OSError as exc:
+        raise SystemExit(f"{vs.SQLITE_NAME} could not be replaced (is it open in another program?); nothing replaced: {exc}") from exc
     for vid, (vb, files) in builds.items():
         published = project.vault / vid
         restore_interrupted_swap(published)
@@ -601,7 +714,7 @@ def cmd_build(project: Project, volume_ids: list[str]) -> int:
             if recovery.exists():
                 shutil.rmtree(recovery)
             shutil.copytree(published, recovery)
-        replace_published(staging / vid, published)
+        replace_published(project.work / "staging" / vid, published)
         run = update_ledger(project, vb, files, previous)
         write_yaml(project.work / "records" / f"{vid}.yaml", vb.records())
         write_yaml(project.work / "review" / f"{vid}.yaml", {"volume_id": vid, "items": vb.review})
@@ -612,21 +725,24 @@ def cmd_build(project: Project, volume_ids: list[str]) -> int:
     for stale in project.vault.glob("topics-*.md"):  # catalog parts of an earlier build that this build does not publish
         if stale.name not in collection:
             stale.unlink()
-    mpath = project.work / "ledger" / "manifest.yaml"
+    for stale in project.vault.glob(f"{em.WORDS_DIR}/*.md"):  # word files of an earlier build that this build does not publish
+        if f"{em.WORDS_DIR}/{stale.name}" not in collection and stale.is_file():
+            stale.unlink()
+    mpath = ledger_path(project)
     manifests = read_yaml(mpath) if mpath.exists() else {}
-    for vid, (vb, files) in builds.items():
+    for vid, (_vb, files) in builds.items():
         manifests[vid] = manifest(files)
-    manifests["collection"] = manifest(collection)
+    manifests[LEDGER_COLLECTION] = manifest(collection)
+    manifests[vs.SQLITE_NAME] = sha256_file(project.vault / vs.SQLITE_NAME)
     write_yaml(mpath, manifests)
-    for vid, (vb, files) in builds.items():
-        open_items = [i for i in vb.review if i.get("status") == "open"]
-        print(f"{vid}: {len(vb.principles) - len(vb.held)} principle files, {sum(len(p.facets) for p in vb.principles.values())} facets, "
-              f"{len(vb.held)} held, {len(files)} files, review items open: {len(open_items)}, anomalies: {len(vb.anomalies)}")
-    return 0
+    # nothing but this publication is under the vault (revision 28/11/2026-b (6))
+    problems = vv.clean_vault_problems(project.vault, published_lists(project), project.volume_ids())
+    if problems:
+        raise SystemExit(f"{project.vault.name}/ is not clean after publication: " + "; ".join(problems[:5]))
 
 
 def _wording_of_file(text: str) -> list[str]:
-    import vault_verify as vv  # noqa: E402
+    import vault_verify as vv
 
     body = vv.split_front(text)[1]
     return [em.md_unescape(l) for l in body.split("\n") if l.strip() and not vv.GENERATED_LINE.match(l)]
@@ -790,7 +906,7 @@ def main(argv: list[str] | None = None) -> int:
         ap.error("no volume configured")
     if args.command == "build":
         return cmd_build(project, volume_ids)
-    import vault_verify as vv  # noqa: E402
+    import vault_verify as vv
 
     if args.command == "verify":
         return vv.cmd_verify(project, volume_ids, build_volume_files)

@@ -16,8 +16,21 @@ from dataclasses import dataclass, field
 import yaml
 
 from vault_index import IndexParse
-from vault_model import (KIND_EN, LETTER_SLUGS, Principle, fallback_title, key_kind, key_number, key_sort, letter_slug,
-                         principle_filename, principle_id, printed_number, record_key, topic_codes)
+from vault_model import (
+    KIND_EN,
+    LETTER_SLUGS,
+    Principle,
+    fallback_title,
+    key_kind,
+    key_number,
+    key_sort,
+    letter_slug,
+    principle_filename,
+    principle_id,
+    printed_number,
+    record_key,
+    topic_codes,
+)
 
 SOURCE_ORIGIN = "Official Board of Grievances principle collections"
 RE_CATALOG_LABEL = re.compile(r"^(?P<label>[^:]{2,30}?)\s*:\s*(?P<value>\S.*)$")
@@ -26,6 +39,9 @@ HELD_MARK = "محجوز للمراجعة"
 NAV_MAX_BYTES = 30_000
 TOPICS_DIR = "topics"
 TOPIC_CATALOG = "topics.md"
+# revision 28/11/2026-b (1): the word index at the vault root
+WORDS_DIR = "words"
+WORD_CATALOG = "words.md"
 INDEX_TABLE_HEADER = ["| الكلمات المفتاحية | P | G | GI |", "| --- | --- | --- | --- |"]
 # the principle frontmatter keys in their order (revision 28/11/2026); empty optional keys are omitted
 PRINCIPLE_KEY_ORDER = ["collection_name_ar", "collection_name_en", "volume_number", "principle_id", "principle_number", "principle_title_ar",
@@ -166,24 +182,15 @@ def gi_id(page: int) -> str:
     return f"GI{page:04d}"
 
 
-def _years(cfg: dict) -> list[str]:
-    return re.findall(r"[0-9]{4}", str(cfg["year_hijri"]))
-
-
-def collection_name_ar(cfg: dict) -> str:
-    years = _years(cfg)
-    return f"{cfg['collection_name_ar']} {'أعوام' if len(years) > 1 else 'عام'} {cfg['year_hijri']}"
-
-
-def collection_name_en(cfg: dict) -> str:
-    years = _years(cfg)
-    return f"{cfg['collection_name_en']} {'years' if len(years) > 1 else 'year'} {cfg['year_hijri']}"
-
-
 def year_phrase_ar(year_hijri: str) -> str:
     """The year phrase as the covers print it: «لعام 1443هـ» for one year, «للأعوام 1439-1440-1441هـ» for a range."""
     years = re.findall(r"[0-9]{4}", str(year_hijri))
     return f"{'للأعوام' if len(years) > 1 else 'لعام'} {year_hijri}هـ"
+
+
+# revision 28/11/2026-b (3): the rulings-index cells that print a ruling's identity, in order of preference (the
+# printed header starts with the label; Arabic vocabulary of the source)
+RULING_IDENTITY_HEADERS_AR = ("رقم الاعتراض", "رقم الحكم")
 
 
 def _own_references(p: Principle) -> str:
@@ -191,8 +198,23 @@ def _own_references(p: Principle) -> str:
     return " ".join(r.ref_ar for r in p.references)
 
 
-def citation_ar(cfg: dict, p: Principle) -> str:
-    """Revision 28/11/2026 (3): «{collection} {year phrase}، [{ordinal}، ]{publisher}، {label}، ص {pages}[، {refs}] — {id}»."""
+def ruling_identities(ruling_index: list[dict] | None) -> list[str]:
+    """Revision 28/11/2026-b (3): «{header_ar} {value_ar}» of each ruling_index row, in ruling_index order, from the
+    cell whose printed header starts with «رقم الاعتراض», else with «رقم الحكم»; a row with neither is not named."""
+    out: list[str] = []
+    for row in ruling_index or []:
+        cells = [c for c in row.get("cells") or [] if str(c.get("header_ar") or "").strip() and str(c.get("value_ar") or "").strip()]
+        for label in RULING_IDENTITY_HEADERS_AR:
+            cell = next((c for c in cells if str(c["header_ar"]).strip().startswith(label)), None)
+            if cell is not None:
+                out.append(f"{str(cell['header_ar']).strip()} {str(cell['value_ar']).strip()}")
+                break
+    return out
+
+
+def citation_ar(cfg: dict, p: Principle, ruling_index: list[dict] | None = None) -> str:
+    """Revision 28/11/2026 (3): «{collection} {year phrase}، [{ordinal}، ]{publisher}، {label}، ص {pages}[، {refs}] — {id}»;
+    without own references, the ruling_index rows' printed identities instead (revision 28/11/2026-b (3))."""
     parts = [f"{cfg['collection_name_ar']} {year_phrase_ar(cfg['year_hijri'])}"]
     if cfg.get("volume_ordinal_ar"):
         parts.append(cfg["volume_ordinal_ar"])
@@ -203,11 +225,14 @@ def citation_ar(cfg: dict, p: Principle) -> str:
         parts.append("ص " + "، ".join(p.page_labels))
     if p.references:
         parts.append(_own_references(p))
+    else:
+        parts += ruling_identities(ruling_index)
     return "، ".join(parts) + f" — {principle_id(cfg['volume_id'], p.key)}"
 
 
-def citation_en(cfg: dict, p: Principle) -> str:
-    """Revision 28/11/2026 (3): «{collection}, {years} AH ({publisher})[, Vol. {n}], Principle No. {n}, p. {pages}[, ruling ref. {refs}] — {id}»."""
+def citation_en(cfg: dict, p: Principle, ruling_index: list[dict] | None = None) -> str:
+    """Revision 28/11/2026 (3): «{collection}, {years} AH ({publisher})[, Vol. {n}], Principle No. {n}, p. {pages}[, ruling ref. {refs}] — {id}»;
+    without own references, «, {header} {value}» per ruling_index row, the Arabic cell text kept (revision 28/11/2026-b (3))."""
     parts = [cfg["collection_name_en"], f"{cfg['year_hijri']} AH ({cfg['publisher_en']})"]
     if cfg.get("volume_number") not in (None, ""):
         parts.append(f"Vol. {cfg['volume_number']}")
@@ -216,6 +241,8 @@ def citation_en(cfg: dict, p: Principle) -> str:
         parts.append("p. " + ", ".join(p.page_labels))
     if p.references:
         parts.append("ruling ref. " + _own_references(p))
+    else:
+        parts += ruling_identities(ruling_index)
     return ", ".join(parts) + f" — {principle_id(cfg['volume_id'], p.key)}"
 
 
@@ -229,13 +256,22 @@ def shared_with(volume_id: str, p: Principle) -> list[str]:
 
 
 def volume_heading(cfg: dict) -> str:
-    """The collection name with the volume ordinal when the source prints one."""
+    """Revision 28/11/2026-b (4): «{collection_name_ar} {year phrase}[ — {volume_ordinal_ar}]», the one Arabic form of
+    every heading that names a volume."""
     ordinal = cfg.get("volume_ordinal_ar")
-    return f"{collection_name_ar(cfg)} — {ordinal}" if ordinal else collection_name_ar(cfg)
+    name = f"{cfg['collection_name_ar']} {year_phrase_ar(cfg['year_hijri'])}"
+    return f"{name} — {ordinal}" if ordinal else name
+
+
+def volume_heading_en(cfg: dict) -> str:
+    """Revision 28/11/2026-b (4): the English counterpart «{collection_name_en}, {years} AH[, Vol. N]»."""
+    vol = f", Vol. {cfg['volume_number']}" if cfg.get("volume_number") not in (None, "") else ""
+    return f"{cfg['collection_name_en']}, {cfg['year_hijri']} AH{vol}"
 
 
 def _identity_front(cfg: dict) -> dict:
-    front = {"collection_name_ar": collection_name_ar(cfg), "collection_name_en": collection_name_en(cfg)}
+    """The configured collection titles exactly, with no year (revision 28/11/2026-b (4)), and the printed volume number."""
+    front = {"collection_name_ar": cfg["collection_name_ar"], "collection_name_en": cfg["collection_name_en"]}
     if cfg.get("volume_number") not in (None, ""):
         front["volume_number"] = str(cfg["volume_number"])
     return front
@@ -256,8 +292,8 @@ def principle_front(cfg: dict, p: Principle, held: set | None = None, ruling_ind
         "principle_number": printed_number(p.key),
         "principle_title_ar": p.display_title,
         "principle_title_en": f"{KIND_EN[key_kind(p.key)]} {p.number}",
-        "citation_ar": citation_ar(cfg, p),
-        "citation_en": citation_en(cfg, p),
+        "citation_ar": citation_ar(cfg, p, ruling_index),
+        "citation_en": citation_en(cfg, p, ruling_index),
     }
     letters = []
     for f in p.facets:
@@ -342,6 +378,13 @@ def _anomaly_key(rec: dict) -> str | None:
     return record_key(rec.get("principle"))  # the normaliser of the pipeline's anomaly records too
 
 
+def anomaly_note_ar(rec: dict) -> str:
+    """The published note of a recorded source anomaly: a multi-line record (a YAML block scalar) has its non-blank
+    lines joined by one space, as Markdown reads a soft line break, so the item stays one lint-clean line; the record
+    keeps its lines in work/anomalies."""
+    return " ".join(x.strip() for x in str(rec.get("note_ar") or rec.get("observed") or "").splitlines() if x.strip())
+
+
 def source_anomaly_lines(cfg: dict, anomalies: list[dict] | None, published=None) -> list[str]:
     """The «ملاحظات على نص المصدر» section of the volume's index.md and volume-details.md (spec §5, §8, §9): one item
     per recorded source anomaly (work/anomalies/<volume_id>.yaml), naming the principle_id with a relative link (only
@@ -352,10 +395,7 @@ def source_anomaly_lines(cfg: dict, anomalies: list[dict] | None, published=None
     lines = [f"## {SOURCE_ANOMALIES_HEADING}", ""]
     for rec in anomalies:
         key = _anomaly_key(rec)
-        # a multi-line record (a YAML block scalar): its non-blank lines joined by one space, as Markdown reads a soft
-        # line break, so the item stays one lint-clean line; the record keeps its lines in work/anomalies
-        note = " ".join(x.strip() for x in str(rec.get("note_ar") or rec.get("observed") or "").splitlines() if x.strip())
-        first = md_escape(note)
+        first = md_escape(anomaly_note_ar(rec))
         if key is None:
             lines.append(f"- {first}")
         else:
@@ -365,8 +405,10 @@ def source_anomaly_lines(cfg: dict, anomalies: list[dict] | None, published=None
     return lines + [""]
 
 
-def volume_index(cfg: dict, parse: IndexParse, principles: dict[str, Principle], anomalies: list[dict] | None = None,
-                 held_items: dict | None = None) -> str:
+def _volume_index_doc(cfg: dict, parse: IndexParse, principles: dict[str, Principle], anomalies: list[dict] | None = None,
+                      held_items: dict | None = None) -> SplitDoc:
+    """The volume index as one document: frontmatter, body lines, the printed index page (GI) of every row line, where
+    the letters start (the end of the preamble) and where the anomaly section starts."""
     vid = cfg["volume_id"]
     held_items = held_items or {}
     body: list[str] = [f"# {volume_heading(cfg)}", ""]
@@ -382,6 +424,8 @@ def volume_index(cfg: dict, parse: IndexParse, principles: dict[str, Principle],
         for row in parse.summary_rows:
             label = row["letter_label"] if row["letter_label"].rstrip().endswith(":") else row["letter_label"] + ":"  # as printed
             body += [md_escape(f"{label} {row['topics_text']}"), ""]
+    preamble_end = len(body)
+    pages: list[int | None] = [None] * len(body)
     facet_rows = _facet_rows(principles)
     for L in parse.letters:
         body += [f"## {md_escape(L.label)}", ""]
@@ -392,13 +436,267 @@ def volume_index(cfg: dict, parse: IndexParse, principles: dict[str, Principle],
             rows = _topic_facets(facet_rows, L, T)
             if not rows:
                 continue
-            body += INDEX_TABLE_HEADER + [_index_row(k, f, held_items, "Principles/") for k, f in rows]
+            body += INDEX_TABLE_HEADER
+            for k, f in rows:
+                body.append(_index_row(k, f, held_items, "Principles/"))
+                pages += [None] * (len(body) - 1 - len(pages)) + [f.page]
             body.append("")
+    tail_start = len(body)
     body += source_anomaly_lines(cfg, anomalies, {k for k in principles if k not in held_items})
+    pages += [None] * (len(body) - len(pages))
     front = {**_identity_front(cfg), "volume_id": vid, "principle_count": published}
     if held_items:
         front["principles_held"] = len(held_items)
-    return rtl_file(front, body)
+    return SplitDoc("index.md", front, body, pages, preamble_end, tail_start)
+
+
+def volume_index(cfg: dict, parse: IndexParse, principles: dict[str, Principle], anomalies: list[dict] | None = None,
+                 held_items: dict | None = None) -> str:
+    """The volume's complete printed index, unsplit (the rendering that its parts joined equal)."""
+    doc = _volume_index_doc(cfg, parse, principles, anomalies, held_items)
+    return rtl_file(doc.front, doc.body)
+
+
+def volume_index_files(cfg: dict, parse: IndexParse, principles: dict[str, Principle], anomalies: list[dict] | None = None,
+                       held_items: dict | None = None, cap: int = NAV_MAX_BYTES) -> dict[str, str]:
+    """index.md, split into parts index-<NN>.md when it would exceed `cap` bytes (revision 28/11/2026-b (2))."""
+    return split_file(_volume_index_doc(cfg, parse, principles, anomalies, held_items), cap)
+
+
+# ----------------------------------------------------------------------------
+# No oversized file (revision 28/11/2026-b (2)): a large index file published as parts <name>-<NN>.md
+# ----------------------------------------------------------------------------
+
+SPLIT_FILES = ("index.md", "rulings-index.md", "instruments-index.md")
+RE_SPLIT_PART = re.compile(r"(index|rulings-index|instruments-index)-([0-9]{2})\.md")
+# the generated heading of the parts list of a split file's base
+SPLIT_LISTING_HEADING = "## أجزاء الملف (مول\u064e\u0651د)"
+
+
+@dataclass
+class SplitDoc:
+    """A file as body lines before rendering: `pages[i]` is the printed index page (GI) of a table row line, None for
+    every other line; body[:preamble_end] stays in the base, body[tail_start:] (the anomaly section) is its own part."""
+    name: str
+    front: dict
+    body: list[str]
+    pages: list[int | None]
+    preamble_end: int
+    tail_start: int
+
+
+def split_part_name(name: str, n: int) -> str:
+    return f"{name[:-3]}-{n:02d}.md"
+
+
+def _is_delimiter(line: str) -> bool:
+    return line.startswith("|") and "---" in line and not line.replace("|", "").replace("-", "").strip()
+
+
+def _strip_blank(lines: list[str]) -> list[str]:
+    a, b = 0, len(lines)
+    while a < b and lines[a] == "":
+        a += 1
+    while b > a and lines[b - 1] == "":
+        b -= 1
+    return lines[a:b]
+
+
+def _page_range(pages: list[int]) -> str:
+    return "" if not pages else gi_id(pages[0]) if pages[0] == pages[-1] else f"{gi_id(pages[0])}–{gi_id(pages[-1])}"
+
+
+def split_file(doc: SplitDoc, cap: int = NAV_MAX_BYTES) -> dict[str, str]:
+    """The file alone when it is within `cap` bytes; otherwise its base and parts <name>-<NN>.md. The body after the
+    preamble is cut only between whole rows at printed page boundaries: consecutive pages fill a part while it stays
+    within the cap, and a page larger than the cap on its own is cut between whole rows, each of its parts carrying
+    `page` and naming its neighbours in continues_from / continues_in. Rows stay verbatim and in printed order; no
+    heading is repeated; a part that starts inside a table repeats the table's header (frontmatter
+    table_header_repeated) so that its rows stay a table. The anomaly section is a part of its own. The base keeps
+    the frontmatter, the preamble (headings and links) and lists its parts with their page ranges."""
+    whole = rtl_file(doc.front, doc.body)
+    if _utf8_size(whole) <= cap:
+        return {doc.name: whole}
+    body, pages = doc.body, doc.pages
+    head_of: dict[int, tuple[str, str]] = {}  # row line -> the header and delimiter lines of its table
+    head: tuple[str, str] | None = None
+    for i, line in enumerate(body):
+        if pages[i] is None and i + 1 < len(body) and line.startswith("|") and _is_delimiter(body[i + 1]):
+            head = (line, body[i + 1])
+        elif pages[i] is not None and head is not None:
+            head_of[i] = head
+    # page units: the lines of one printed page; the lines before a page's first row (headings, outline, table header)
+    # go with that page, a blank line after a row stays with the row
+    units: list[tuple[int | None, list[int]]] = []
+    pending: list[int] = []
+    for i in range(doc.preamble_end, doc.tail_start):
+        if pages[i] is None:
+            pending.append(i)
+            continue
+        if units and units[-1][0] == pages[i]:
+            units[-1][1].extend(pending + [i])
+        else:
+            while units and pending and body[pending[0]] == "":
+                units[-1][1].append(pending.pop(0))
+            units.append((pages[i], pending + [i]))
+        pending = []
+    if pending:
+        if units:
+            units[-1][1].extend(pending)
+        else:
+            units.append((None, pending))
+
+    def render(n: int, idx: list[int], page: int | None = None, before: str | None = None, after: str | None = None) -> str:
+        content = _strip_blank([body[i] for i in idx])
+        first_row = next((i for i in idx if body[i] != ""), None)
+        repeated = first_row is not None and pages[first_row] is not None and first_row in head_of
+        row_pages = sorted({pages[i] for i in idx if pages[i] is not None})
+        front: dict = {k: doc.front[k] for k in ("volume_id",) if k in doc.front}
+        front |= {"part_of": doc.name, "part": f"{n:02d}"}
+        if page is not None:
+            front["page"] = gi_id(page)
+        if before:
+            front["continues_from"] = before
+        if after:
+            front["continues_in"] = after
+        if row_pages:
+            front["index_page_id"] = [gi_id(x) for x in row_pages]
+        front["row_count"] = sum(1 for i in idx if pages[i] is not None)
+        if repeated:
+            front["table_header_repeated"] = True
+        lines = [f"- {md_link(doc.name, doc.name)}", ""] + (list(head_of[first_row]) if repeated else []) + content
+        return rtl_file(front, lines)
+
+    def fits(idx: list[int], n: int, **kw) -> bool:
+        return _utf8_size(render(n, idx, **kw)) <= cap
+
+    parts: list[dict] = []
+    cur: list[int] = []
+    for page, idx in units:
+        if fits(cur + idx, len(parts) + 1):
+            cur = cur + idx
+            continue
+        if cur:
+            parts.append({"idx": cur})
+            cur = []
+        if fits(idx, len(parts) + 1):
+            cur = list(idx)
+            continue
+        atoms: list[list[int]] = []  # a row with the lines before it; trailing lines stay with the last row
+        run: list[int] = []
+        for i in idx:
+            run.append(i)
+            if pages[i] is not None:
+                atoms.append(run)
+                run = []
+        if run and atoms:
+            atoms[-1].extend(run)
+        elif run:
+            atoms.append(run)
+        run, first = [], True
+        for atom in atoms:
+            n = len(parts) + 1
+            # measured with both neighbour keys, so that the finished part stays within the cap
+            if run and not fits(run + atom, n, page=page, before=None if first else split_part_name(doc.name, n - 1),
+                                after=split_part_name(doc.name, n + 1)):
+                parts.append({"idx": run, "page": page})
+                run, first = [], False
+            run = run + atom
+        parts.append({"idx": run, "page": page})
+    if cur:
+        parts.append({"idx": cur})
+    tail = list(range(doc.tail_start, len(body)))
+    if _strip_blank([body[i] for i in tail]):
+        parts.append({"idx": tail})
+    out: dict[str, str] = {}
+    listing = ["| الجزء | الصفحات | عدد الصفوف |", "| --- | --- | --- |"]
+    listed: list[dict] = []
+    for n, part in enumerate(parts, start=1):
+        name = split_part_name(doc.name, n)
+        page = part.get("page")
+        same = [m for m in (n - 1, n + 1) if 1 <= m <= len(parts) and page is not None and parts[m - 1].get("page") == page]
+        before = split_part_name(doc.name, n - 1) if n - 1 in same else None
+        after = split_part_name(doc.name, n + 1) if n + 1 in same else None
+        out[name] = render(n, part["idx"], page, before, after)
+        row_pages = [pages[i] for i in part["idx"] if pages[i] is not None]
+        entry: dict = {"file": name}
+        if row_pages:
+            entry |= {"first_page": gi_id(row_pages[0]), "last_page": gi_id(row_pages[-1])}
+        entry["row_count"] = len(row_pages)
+        listed.append(entry)
+        label = _page_range(row_pages) or md_escape(next((body[i] for i in part["idx"] if body[i]), "").lstrip("# "))
+        listing.append(f"| {md_link(name, name)} | {label} | {len(row_pages)} |")
+    front = dict(doc.front)
+    front["parts"] = listed
+    out[doc.name] = rtl_file(front, _strip_blank(body[:doc.preamble_end]) + ["", SPLIT_LISTING_HEADING, ""] + listing + [""])
+    return out
+
+
+def _inner(text: str) -> list[str]:
+    return text.split('<div dir="rtl">\n\n', 1)[1].rsplit("\n\n</div>\n", 1)[0].split("\n")
+
+
+def _front_of(text: str) -> dict:
+    return load_yaml(text[4:text.index("\n---\n", 4) + 1]) or {}
+
+
+def split_parts(files: dict[str, str], name: str) -> list[str]:
+    """The paths of the parts the base `name` lists (relative to the same folder as `name`), [] when not split."""
+    if name not in files:
+        return []
+    folder = name.rsplit("/", 1)[0] + "/" if "/" in name else ""
+    return [folder + str(p["file"]) for p in _front_of(files[name]).get("parts") or []]
+
+
+def join_split_file(files: dict[str, str], name: str) -> str | None:
+    """The unsplit rendering of `name` rebuilt from its base and parts (the base itself when it is not split); None
+    when the file or a listed part is missing. The base's preamble, then each part's rows in part order: a part that
+    repeats its table header continues the table, any other part follows after one blank line."""
+    if name not in files:
+        return None
+    text = files[name]
+    front = _front_of(text)
+    if not front.get("parts"):
+        return text
+    parts = split_parts(files, name)
+    del front["parts"]
+    base = _inner(text)
+    cut = len(base) - 1 - base[::-1].index(SPLIT_LISTING_HEADING) if SPLIT_LISTING_HEADING in base else len(base)
+    lines = _strip_blank(base[:cut])
+    for rel in parts:
+        if rel not in files:
+            return None
+        content = _inner(files[rel])[2:]
+        if _front_of(files[rel]).get("table_header_repeated"):
+            lines += content[2:]
+        else:
+            lines += [""] + content
+    return rtl_file(front, lines)
+
+
+def index_part_targets(index_files: dict[str, str]) -> tuple[list[str], list[list[str]]]:
+    """Where the volume index (base and parts) holds each printed topic: for the n-th «###» topic heading, the file
+    holding the heading, and for each of its rows the file holding the row."""
+    headings: list[str] = []
+    rows: list[list[str]] = []
+    order = ["index.md"] + split_parts(index_files, "index.md")
+    open_topic = False
+    for rel in order:
+        if rel not in index_files:
+            continue
+        lines = _inner(index_files[rel])
+        if rel != "index.md":
+            lines = lines[2:]
+        for line in lines:
+            if line.startswith("### "):
+                headings.append(rel)
+                rows.append([])
+                open_topic = True
+            elif line.startswith("## "):
+                open_topic = False
+            elif open_topic and line.startswith("| ") and line not in INDEX_TABLE_HEADER:
+                rows[-1].append(rel)
+    return headings, rows
 
 
 # ----------------------------------------------------------------------------
@@ -422,7 +720,7 @@ def _part_name(code: str, n: int) -> str:
 
 
 def _topic_part(cfg: dict, topic_front: dict, code: str, headings: list[str], n: int, sub: str | None, rows: list[str],
-                continues_from: str | None = None, continues_in: str | None = None) -> str:
+                continues_from: str | None = None, continues_in: str | None = None, index_target: str = "index.md") -> str:
     """Part <n> of a split topic: the letter and topic headings, the printed sub-topic and its rows (or a run of them).
     A sub-topic split between rows names its neighbouring parts in the frontmatter only (continues_from: the part
     before, continues_in: the part after; omitted when none): no line is added to the printed text."""
@@ -432,35 +730,46 @@ def _topic_part(cfg: dict, topic_front: dict, code: str, headings: list[str], n:
     if continues_in:
         front["continues_in"] = continues_in
     front |= {"index_letter": topic_front["index_letter"], "topic_title_ar": topic_front["topic_title_ar"], "row_count": len(rows)}
-    body = [f"# {volume_heading(cfg)}", "", f"- {md_link('الموضوع', f'{code}.md')} · {md_link('فهرس المجلد', '../index.md')}", ""]
+    body = [f"# {volume_heading(cfg)}", "", f"- {md_link('الموضوع', f'{code}.md')} · {md_link('فهرس المجلد', '../' + index_target)}", ""]
     body += headings + ([f"#### {md_escape(sub)}", ""] if sub else []) + INDEX_TABLE_HEADER + rows + [""]
     return rtl_file(front, body)
 
 
 def topic_files(cfg: dict, parse: IndexParse, principles: dict[str, Principle], held_items: dict | None = None,
-                cap: int = NAV_MAX_BYTES) -> dict[str, str]:
+                cap: int = NAV_MAX_BYTES, index_files: dict[str, str] | None = None) -> dict[str, str]:
     """One file per printed topic, topics/<code>.md: the letter and topic headings, the topic's outline lines and
     exactly the index rows printed under the topic (the columns and links of index.md, relative to topics/). A file
     above `cap` bytes is split at its printed sub-topics into parts topics/<code>-<NN>.md, one part per sub-topic in
     source order; a sub-topic above the cap on its own continues over further parts, split between rows. The topic
-    file then lists its parts with their row counts."""
+    file then lists its parts with their row counts. With `index_files` (the volume index, split or not), the link
+    «فهرس المجلد» goes to the index file holding the topic's heading (a part: to the one holding its first row), so
+    that it points into the part that holds the target (revision 28/11/2026-b (2))."""
     vid = cfg["volume_id"]
     held_items = held_items or {}
     facet_rows = _facet_rows(principles)
     out: dict[str, str] = {}
+    ordinal = {id(T): n for n, T in enumerate(T for L in parse.letters for T in L.topics)}
+    held_at, rows_at = index_part_targets(index_files) if index_files else ([], [])
+
+    def target(T, row: int | None = None) -> str:
+        n = ordinal[id(T)]
+        if row is not None and n < len(rows_at) and row < len(rows_at[n]):
+            return rows_at[n][row]
+        return held_at[n] if n < len(held_at) else "index.md"
+
     for L, T, code in topic_codes(parse.letters):
         facets = _topic_facets(facet_rows, L, T)
         rows = [_index_row(k, f, held_items, "../Principles/") for k, f in facets]
         front = {"volume_id": vid, "topic_id": f"{vid}:{code}", "index_letter": L.letter, "topic_title_ar": T.title_ar, "row_count": len(rows)}
         headings = [f"## {md_escape(L.label)}", "", f"### {md_escape(T.title_ar)}", ""]
-        head = [f"# {volume_heading(cfg)}", "", f"- {md_link('فهرس المجلد', '../index.md')}", ""] + headings
+        head = [f"# {volume_heading(cfg)}", "", f"- {md_link('فهرس المجلد', '../' + target(T))}", ""] + headings
         outline = [x for o in T.outline for x in (md_escape(o), "")]
         whole = rtl_file(front, head + outline + (INDEX_TABLE_HEADER + rows + [""] if rows else []))
         if _utf8_size(whole) <= cap:
             out[f"{TOPICS_DIR}/{code}.md"] = whole
             continue
         groups: list[tuple[str | None, list[str]]] = []  # consecutive rows of one printed sub-topic
-        for (k, f), row in zip(facets, rows):
+        for (_k, f), row in zip(facets, rows):
             sub = _subtopic_heading(f)
             if groups and groups[-1][0] == sub:
                 groups[-1][1].append(row)
@@ -485,11 +794,13 @@ def topic_files(cfg: dict, parse: IndexParse, principles: dict[str, Principle], 
                 run.append(row)
             parts.append((sub, run, gi))
         listing = ["| الجزء | الموضوع الفرعي | عدد الصفوف |", "| --- | --- | --- |"]
+        offset = 0
         for n, (sub, part_rows, gi) in enumerate(parts, start=1):
             name = f"{code}-{n:02d}"
             before = _part_name(code, n - 1) if n > 1 and parts[n - 2][2] == gi else None
             after = _part_name(code, n + 1) if n < len(parts) and parts[n][2] == gi else None
-            out[f"{TOPICS_DIR}/{name}.md"] = _topic_part(cfg, front, code, headings, n, sub, part_rows, before, after)
+            out[f"{TOPICS_DIR}/{name}.md"] = _topic_part(cfg, front, code, headings, n, sub, part_rows, before, after, target(T, offset))
+            offset += len(part_rows)
             listing.append(f"| {md_link(name, name + '.md')} | {_cell(sub or '')} | {len(part_rows)} |")
         front["parts"] = [{"file": f"{code}-{n:02d}.md", "row_count": len(r)} for n, (_s, r, _g) in enumerate(parts, start=1)]
         out[f"{TOPICS_DIR}/{code}.md"] = rtl_file(front, head + outline + listing + [""])
@@ -665,19 +976,17 @@ def instrument_cell(page_links: list[tuple[str, list[str], str]]) -> str:
                      for page, keys, basis in page_links)
 
 
-def table_indexes(cfg: dict, parse: IndexParse, links: dict[str, list[str]] | None = None,
-                  page_links: dict[str, list[tuple[str, list[str], str]]] | None = None) -> dict[str, str]:
-    """One file per index kind. Each section heading printed above a table becomes a «##» heading; each table keeps
-    its header row as printed, its columns in the source order right to left (first Markdown column = rightmost);
-    rows continue across pages until a new heading or a different header. Cells are verbatim, wraps joined.
-    With `links` (row location -> principle keys, revision 28/11/2026 (5)) every table gains the generated last
-    column «الملف (مولَّد)»; without it the printed columns alone are rendered (the verifier's comparison). With
-    `page_links` an instruments row's generated cell gives its page -> file pairs (instrument_cell)."""
+def _table_index_docs(cfg: dict, parse: IndexParse, links: dict[str, list[str]] | None = None,
+                      page_links: dict[str, list[tuple[str, list[str], str]]] | None = None) -> list[SplitDoc]:
+    """The table index files as documents (see table_indexes); each row line carries its printed index page (GI)."""
     titles = cfg.get("table_index_titles") or {}
     groups = table_index_groups(parse)
-    out: dict[str, str] = {}
+    page_of = {(page.get("row_locs") or [])[i] if i < len(page.get("row_locs") or []) else f"page[{page['page']}]:row{i}": page["page"]
+               for page in parse.table_pages for i in range(len(page["rows"]))}
+    out: list[SplitDoc] = []
     for kind, items in table_index_layout(parse).items():
         body: list[str] = [f"# {md_escape(titles.get(kind) or volume_heading(cfg))}", ""]
+        pages: list[int | None] = [None, None]
         open_table = False
         for item in items:
             if open_table:
@@ -701,11 +1010,33 @@ def table_indexes(cfg: dict, parse: IndexParse, links: dict[str, list[str]] | No
                 elif links is not None:
                     cells.append("، ".join(_file_link(k) for k in links.get(loc, [])))
                 body.append("| " + " | ".join(cells) + " |")
+                pages += [None] * (len(body) - 1 - len(pages)) + [page_of.get(loc)]
         if open_table:
             body.append("")
+        pages += [None] * (len(body) - len(pages))
         front = {**_identity_front(cfg), "volume_id": cfg["volume_id"], "index_kind": kind,
                  "index_page_id": [gi_id(p["page"]) for p in groups[kind]]}
-        out[TABLE_INDEX_FILES[kind]] = rtl_file(front, body)
+        out.append(SplitDoc(TABLE_INDEX_FILES[kind], front, body, pages, 2, len(body)))
+    return out
+
+
+def table_indexes(cfg: dict, parse: IndexParse, links: dict[str, list[str]] | None = None,
+                  page_links: dict[str, list[tuple[str, list[str], str]]] | None = None) -> dict[str, str]:
+    """One file per index kind, unsplit. Each section heading printed above a table becomes a «##» heading; each table
+    keeps its header row as printed, its columns in the source order right to left (first Markdown column = rightmost);
+    rows continue across pages until a new heading or a different header. Cells are verbatim, wraps joined.
+    With `links` (row location -> principle keys, revision 28/11/2026 (5)) every table gains the generated last
+    column «الملف (مولَّد)»; without it the printed columns alone are rendered (the verifier's comparison). With
+    `page_links` an instruments row's generated cell gives its page -> file pairs (instrument_cell)."""
+    return {doc.name: rtl_file(doc.front, doc.body) for doc in _table_index_docs(cfg, parse, links, page_links)}
+
+
+def table_index_files(cfg: dict, parse: IndexParse, links: dict[str, list[str]] | None = None,
+                      page_links: dict[str, list[tuple[str, list[str], str]]] | None = None, cap: int = NAV_MAX_BYTES) -> dict[str, str]:
+    """The published table index files: each split into parts <name>-<NN>.md when it would exceed `cap` bytes."""
+    out: dict[str, str] = {}
+    for doc in _table_index_docs(cfg, parse, links, page_links):
+        out.update(split_file(doc, cap))
     return out
 
 
@@ -884,16 +1215,19 @@ def volume_details(cfg: dict, parse: IndexParse, cataloging_lines: list[str], ex
 
 
 def collection_registry(volumes: list[dict]) -> str:
-    body = ["# مستودع مبادئ المحكمة الإدارية العليا", "", f"- {md_link('فهرس الموضوعات', TOPIC_CATALOG)}", ""]
+    body = ["# مستودع مبادئ المحكمة الإدارية العليا", "", f"- {md_link('فهرس الموضوعات', TOPIC_CATALOG)}",
+            f"- {md_link('فهرس الكلمات', WORD_CATALOG)}", ""]
     for v in volumes:
         # the year tells apart volumes of the same ordinal (e.g. «المجلد السادس» of 1443 and of 1444)
-        label = f"{v['collection_name_ar']} {year_phrase_ar(v['year_hijri'])}" + (f" — {v['volume_ordinal_ar']}" if v.get("volume_ordinal_ar") else "")
+        label = volume_heading(v)
         # the count is of files: principle files and decision files apart (review follow-up of 28/11/2026)
         decisions = int(v.get("decision_count") or 0)
         body.append(f"- {md_link(label, v['folder'] + '/index.md')} — الملفات: {v['principle_count']} "
                     f"(المبادئ: {int(v['principle_count']) - decisions}، القرارات: {decisions})")
     body.append("")
-    front = {"volumes": [{"volume_id": v["volume_id"], "folder": v["folder"], "principle_count": v["principle_count"]} for v in volumes]}
+    # principle_count counts the files (principles and decisions), decision_count the decision files among them
+    front = {"volumes": [{"volume_id": v["volume_id"], "folder": v["folder"], "principle_count": v["principle_count"],
+                          "decision_count": int(v.get("decision_count") or 0)} for v in volumes]}
     return rtl_file(front, body)
 
 
@@ -908,6 +1242,9 @@ def collection_readme(volumes: list[dict]) -> str:
         "و`CLAUDE.md` و`GEMINI.md`؛ وهذا الملف `README.md` دليل موجز للقارئ."), "",
         ("- `index.md` سجل المجلدات وعدد ملفات كل مجلد؛ و`topics.md` فهرس الموضوعات الجامع: كل حرف وموضوع كما طُبع، والمجلدات التي طبعته، "
         "مع رابط ملف الموضوع في كل مجلد وعدد صفوفه؛ وإذا جاوز حدّ الحجم قُسِم على أجزاء لكل مجلد (`topics-<volume_id>.md`) يسردها `topics.md`."), "",
+        ("- `words.md` فهرس الكلمات: يسرد ملفات `words/<letter_slug>.md`، وفي كل ملف منها كلمات مداخل الفهارس المطبوعة (خلايا «الكلمات المفتاحية» في المجلدات كلها) "
+        "التي يبدأ شكلها المجرد من التشكيل والتطويل بذلك الحرف، مع صيغها المطبوعة ومعرّفات المبادئ التي وردت في مداخلها روابطَ إلى ملفاتها؛ "
+        "ويُقسَم ملف الحرف الكبير على أجزاء `words/<letter_slug>-NN.md` يسردها ملف الحرف بأول كلمة فيها وآخرها."), "",
         ("- في كل مجلد (`<volume>` اسمه كما في `index.md`): `<volume>/index.md` فهرس المجلد كاملًا كما طُبع؛ و`<volume>/topics/` ملف لكل موضوع "
         "مطبوع باسم معرّفه (مثل `L-d-05.md`) يحمل صفوف الفهرس المطبوعة تحت ذلك الموضوع، ويُقسَم الموضوع الكبير على أجزاء (`L-d-05-01.md` …) "
         "يسردها ملف الموضوع."), "",
@@ -915,14 +1252,190 @@ def collection_readme(volumes: list[dict]) -> str:
         "ويحمل الملف الرقم الواحد بكل مواضعه في الفهرس: كل قسم «##» بعد العنوان الأول موضع آخر للرقم نفسه."), "",
         (f"- `<volume>/rulings-index.md` فهرس الأحكام و`<volume>/instruments-index.md` فهرس مستند الحكم كما طُبعا، وعمودهما الأخير «{GENERATED_COLUMN_AR}» "
         "رابط مولَّد إلى الملف؛ و`<volume>/volume-details.md` بيانات المجلد كما طُبعت."), "",
+        (f"- لا يتجاوز ملف في المستودع {NAV_MAX_BYTES:,} بايت عدا `principles.sqlite`: فإذا جاوزه فهرس المجلد أو فهرس الأحكام أو فهرس مستند الحكم قُسِم على أجزاء "
+        "`<volume>/index-NN.md` و`<volume>/rulings-index-NN.md` و`<volume>/instruments-index-NN.md` تُقطع بين صفوف كاملة عند حدود الصفحات المطبوعة "
+        "وبترتيبها، ويبقى الملف الأصل بعناوينه ويسرد أجزاءه ونطاق صفحاتها."), "",
         ("- المعرّفات: `P0364` رقم المبدأ كما طُبع في المجلد، و`D0001` القرار «قرار (1)»؛ `G1685` الصفحة المطبوعة (العمود الثالث في الفهرس)؛ "
         "`GI0016` الصفحة في ملف الفهرس نفسه؛ `principle_id` هو `<volume_id>:p<NNN>` واسم الملف `p<NNN>.md`."), "",
         ("- نص المبدأ هو النص الوارد في المجلد بحروفه وأرقامه؛ الأرقام بالأرقام الغربية، والمراجع بين قوسين تُقرأ من اليمين إلى اليسار عددًا عددًا كما طُبعت. "
         "مبدأ ورد تحت أكثر من موضوع يحمل مواضعه كلها في ملف واحد."), "",
         "- كل ملف يبدأ ببيانات YAML قصيرة ثم نص عربي من اليمين إلى اليسار.", "",
+        ("- `principles.sqlite` نسخة اختيارية من سجلات المستودع لمن يستعمل أداة SQL (SQLite)، والمرجع هو ملفات Markdown؛ "
+         "وهو ملف ثنائي لا نص، فلا يُقرأ بأداة قراءة الملفات، وجداولها موصوفة في `AGENTS.md`."), "",
+        ("- لا يضم المستودع إلا أنواع الملفات المذكورة هنا: ملفات Markdown و`llms.txt` و`principles.sqlite`، وكل ملف فيه تسرده قائمة مولَّدة. "
+         "ويرفض البناء والتحقق أي ملف أو مجلد آخر، كمجلد ينتهي بـ`.incoming` أو `.replaced` بقي من بناء انقطع، أو ملف نظام مثل `desktop.ini`؛ "
+         "وما وُجد من ذلك فليس من المستودع."), "",
     ]
     front = {"collection": "Saudi-Principles", "volumes": [v["volume_id"] for v in volumes]}
     return rtl_file(front, body)
+
+
+
+# ----------------------------------------------------------------------------
+# Word index (revision 28/11/2026-b (1)): words/<letter_slug>.md, its parts, words.md
+# ----------------------------------------------------------------------------
+
+# a word: a maximal run of Arabic letters, with the marks and the tatweel printed inside it (they belong to the
+# printed form, and word_lookup_form removes every combining mark, so every Arabic mark is part of the run: the
+# marks U+0610-U+061A and U+08CA-U+08FF too); Arabic-Indic digits and Arabic punctuation are not letters
+RE_WORD = re.compile("[\u0610-\u061a\u0620-\u065f\u066e-\u06d3\u06d5-\u06dc\u06df-\u06e8\u06ea-\u06ef\u06fa-\u06fc\u06ff\u0750-\u077f\u0870-\u0887\u0889-\u088e\u0898-\u08e1\u08e3-\u08ff]+")
+TATWEEL = "\u0640"
+# the alef forms are the letter «أ» of the fixed table (the printed index files every alef word under «حرف (أ)»)
+ALEF_FORMS = "\u0627\u0623\u0625\u0622\u0671"
+RE_INDEX_LINKED_ROW = re.compile(r"^\| \[(?P<label>.*)\]\(<?Principles/(?P<stem>[a-z][0-9]{3,}(?:-dup[0-9]+)?)\.md>?\) \| ")
+RE_WORD_PART = re.compile(r"(?P<slug>[a-z0-9]+)-(?P<n>[0-9]{2})\.md")
+
+
+def word_lookup_form(word: str) -> str:
+    """The form a word is looked up by: NFC, with the tashkeel (every combining mark) and the tatweel removed."""
+    return "".join(c for c in unicodedata.normalize("NFC", word) if c != TATWEEL and unicodedata.category(c) != "Mn")
+
+
+def index_words(text: str) -> list[str]:
+    """The words of a printed index cell, as printed (NFC), in order; a run without a letter is no word."""
+    return [w for w in RE_WORD.findall(unicodedata.normalize("NFC", text)) if word_lookup_form(w)]
+
+
+def word_letter_slug(lookup: str) -> str:
+    """The word file of a lookup form, by its first letter: the slug of the fixed table (every alef form is «أ», «ه»
+    is «هـ»), or for a letter outside the table «u» and its four-digit code point («ء» -> u0621)."""
+    c = lookup[0]
+    if c in ALEF_FORMS:
+        return LETTER_SLUGS["أ"]
+    return letter_slug(c) or f"u{ord(c):04x}"
+
+
+def word_index_entries(files: dict[str, str]) -> list[tuple[str, str]]:
+    """The entries of one volume, read back from its index.md (its parts joined): (keyword cell, principle file stem)
+    for each row linked to a file, in printed order. A held row links no file and has no id."""
+    text = join_split_file(files, "index.md") or files.get("index.md", "")
+    out = []
+    for line in text.split("\n"):
+        m = RE_INDEX_LINKED_ROW.match(line)
+        if m:
+            out.append((md_unescape(m.group("label")), m.group("stem")))
+    return out
+
+
+def _stem_sort(stem: str) -> tuple:
+    m = re.fullmatch(r"(?P<code>[a-z])(?P<n>[0-9]+)(?P<dup>-dup[0-9]+)?", stem)
+    if not m:
+        return (9, 0, 0, stem)
+    key = ("" if m.group("code") == "p" else m.group("code")) + str(int(m.group("n"))) + (m.group("dup") or "")
+    return (*key_sort(key), stem)
+
+
+def word_index(volumes: list[tuple[str, list[tuple[str, str]]]]) -> dict[str, dict]:
+    """{lookup form: {"forms": printed forms in code-point order, "ids": [(folder, stem)] by volume then number,
+    deduplicated}} over every entry of every volume."""
+    forms: dict[str, set[str]] = {}
+    ids: dict[str, set[tuple[str, str]]] = {}
+    for folder, entries in volumes:
+        for label, stem in entries:
+            for w in index_words(label):
+                k = word_lookup_form(w)
+                forms.setdefault(k, set()).add(w)
+                ids.setdefault(k, set()).add((folder, stem))
+    return {k: {"forms": sorted(forms[k]), "ids": sorted(ids[k], key=lambda x: (x[0], _stem_sort(x[1])))} for k in sorted(forms)}
+
+
+def _word_slug_rank(slug: str) -> tuple[int, str]:
+    order = list(LETTER_SLUGS.values())
+    return (order.index(slug), "") if slug in order else (len(order), slug)
+
+
+def _word_heading(letters: list[str]) -> str:
+    return "# فهرس الكلمات: " + "، ".join(letters)
+
+
+def _word_block(word: str, forms: list[str]) -> list[str]:
+    return [f"## {word}", "", "الصيغ المطبوعة: " + "، ".join(forms), ""]
+
+
+def _word_id_line(folder: str, stem: str) -> str:
+    return f"- {md_link(f'{folder}:{stem}', f'../{folder}/Principles/{stem}.md')}"
+
+
+def _word_body(blocks: list[tuple[str, list[str], list[str]]]) -> list[str]:
+    body: list[str] = []
+    for word, forms, lines in blocks:
+        body += _word_block(word, forms) + lines + [""]
+    return body
+
+
+def _word_parts(slug: str, letters: list[str], index: dict[str, dict], words: list[str], cap: int) -> tuple[dict[str, str], list[dict]]:
+    """The parts of an oversized letter file, cut between id lines: a word whose ids continue in the next part repeats
+    its heading and printed forms there. Greedy by a byte budget, narrowed until every part fits the cap."""
+    budget = cap - 400
+    while True:
+        parts: list[list[tuple[str, list[str], list[str]]]] = [[]]
+        size = 0
+        for w in words:
+            head = len("\n".join(_word_block(w, index[w]["forms"])).encode("utf-8")) + 2
+            for folder, stem in index[w]["ids"]:
+                line = _word_id_line(folder, stem)
+                n = len(line.encode("utf-8")) + 1
+                current = parts[-1]
+                opened = bool(current) and current[-1][0] == w
+                need = n + (0 if opened else head)
+                if current and size + need > budget:
+                    parts.append([])
+                    current, size, opened, need = parts[-1], 0, False, n + head
+                if not opened:
+                    current.append((w, index[w]["forms"], []))
+                current[-1][2].append(line)
+                size += need
+        out: dict[str, str] = {}
+        listing = []
+        for n, blocks in enumerate(parts, start=1):
+            name = f"{slug}-{n:02d}.md"
+            front = {"letter_slug": slug, "part_of": f"{slug}.md", "part": n, "first_word": blocks[0][0], "last_word": blocks[-1][0],
+                     "word_count": len(blocks)}
+            head_lines = [_word_heading(letters) + f" (الجزء {n})", "", f"- {md_link(f'{slug}.md', f'{slug}.md')}",
+                          f"- {md_link('فهرس الكلمات', '../' + WORD_CATALOG)}", ""]
+            out[f"{WORDS_DIR}/{name}"] = rtl_file(front, head_lines + _word_body(blocks))
+            listing.append({"file": name, "first_word": blocks[0][0], "last_word": blocks[-1][0], "word_count": len(blocks)})
+        if all(_utf8_size(t) <= cap for t in out.values()):
+            return out, listing
+        budget -= max(_utf8_size(t) for t in out.values()) - cap + 200
+
+
+def word_index_files(volumes: list[tuple[str, list[tuple[str, str]]]], cap: int = NAV_MAX_BYTES) -> dict[str, str]:
+    """Saudi-Principles/words.md and words/<letter_slug>.md: every word of the printed index entries of all volumes, by
+    its lookup form (word_lookup_form), with the printed forms seen and the principle_ids whose entries contain it,
+    each a relative link. A letter file above `cap` bytes is split into parts words/<letter_slug>-<NN>.md, and the
+    letter file then lists its parts with their first and last words."""
+    volumes = sorted(volumes, key=lambda v: v[0])
+    index = word_index(volumes)
+    by_slug: dict[str, list[str]] = {}
+    for w in index:
+        by_slug.setdefault(word_letter_slug(w), []).append(w)
+    out: dict[str, str] = {}
+    catalog_files = []
+    lines = ["# فهرس الكلمات", "", f"- {md_link('سجل المجلدات', 'index.md')}", ""]
+    for slug in sorted(by_slug, key=_word_slug_rank):
+        words = by_slug[slug]
+        letters = sorted({w[0] for w in words})
+        rel = f"{WORDS_DIR}/{slug}.md"
+        front = {"letter_slug": slug, "letters": letters, "word_count": len(words)}
+        head = [_word_heading(letters), "", f"- {md_link('فهرس الكلمات', '../' + WORD_CATALOG)}", ""]
+        blocks = [(w, index[w]["forms"], [_word_id_line(f, s) for f, s in index[w]["ids"]]) for w in words]
+        whole = rtl_file(front, head + _word_body(blocks))
+        if _utf8_size(whole) <= cap:
+            out[rel] = whole
+        else:
+            parts, listing = _word_parts(slug, letters, index, words, cap)
+            out.update(parts)
+            front["parts"] = listing
+            body = head + [SPLIT_LISTING_HEADING, ""]
+            body += [f"- {md_link(p['file'], p['file'])} — من «{p['first_word']}» إلى «{p['last_word']}» — الكلمات: {p['word_count']}" for p in listing]
+            out[rel] = rtl_file(front, body + [""])
+        catalog_files.append({"file": rel, "word_count": len(words)})
+        lines.append(f"- {md_link('، '.join(letters) + ' — ' + slug + '.md', rel)} — الكلمات: {len(words)}")
+    lines.append("")
+    front = {"volumes": [v[0] for v in volumes], "word_count": len(index), "files": catalog_files}
+    out[WORD_CATALOG] = rtl_file(front, lines)
+    return out
 
 
 # ----------------------------------------------------------------------------
@@ -940,9 +1453,9 @@ def render_template(template: str, values: dict[str, str]) -> str:
 
 
 def _volume_line(v: dict) -> str:
-    vol = f", Vol. {v['volume_number']} («{v['volume_ordinal_ar']}»)" if v.get("volume_number") else ""
+    ordinal = f" («{v['volume_ordinal_ar']}»)" if v.get("volume_number") and v.get("volume_ordinal_ar") else ""
     held = f" ({v['principles_held']} held for review)" if v.get("principles_held") else ""
-    return f"- `{v['folder']}/`: {v['collection_name_en']}, {v['year_hijri']} AH{vol}, {v['principle_count']} files{held}"
+    return f"- `{v['folder']}/`: {volume_heading_en(v)}{ordinal}, {v['principle_count']} files{held}"
 
 
 def guide_values(volumes: list[dict]) -> dict[str, str]:
@@ -972,7 +1485,12 @@ def vault_file_kind(rel: str) -> str:
     parts = rel.split("/")
     if len(parts) == 1:
         return "topics-<volume_id>.md" if re.fullmatch(r"topics-.+\.md", rel) else rel
+    if parts[0] == WORDS_DIR and len(parts) == 2:
+        return f"{WORDS_DIR}/<letter_slug>-NN.md" if RE_WORD_PART.fullmatch(parts[1]) else f"{WORDS_DIR}/<letter_slug>.md"
     rest = parts[1:]
+    split = RE_SPLIT_PART.fullmatch(rest[0]) if len(rest) == 1 else None
+    if split:
+        return f"<volume>/{split.group(1)}-NN.md"
     if rest[0] == TOPICS_DIR:
         return f"<volume>/{TOPICS_DIR}/"
     m = re.fullmatch(r"([a-z])[0-9]{3,}.*\.md", rest[-1]) if rest[0] == "Principles" and len(rest) == 2 else None

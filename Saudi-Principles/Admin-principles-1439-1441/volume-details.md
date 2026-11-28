@@ -1,6 +1,6 @@
 ---
-collection_name_ar: "مجموعة المبادئ التي قررتها المحكمة الإدارية العليا أعوام 1439-1440-1441"
-collection_name_en: "Principles Decided by the Supreme Administrative Court years 1439-1440-1441"
+collection_name_ar: "مجموعة المبادئ التي قررتها المحكمة الإدارية العليا"
+collection_name_en: "Principles Decided by the Supreme Administrative Court"
 volume_id: "Admin-principles-1439-1441"
 year_hijri: "1439-1440-1441"
 publisher_ar: "ديوان المظالم"
@@ -11,7 +11,7 @@ source_files:
 
 <div dir="rtl">
 
-# مجموعة المبادئ التي قررتها المحكمة الإدارية العليا أعوام 1439-1440-1441: بيانات المجلد
+# مجموعة المبادئ التي قررتها المحكمة الإدارية العليا للأعوام 1439-1440-1441هـ: بيانات المجلد
 
 ## الغلاف
 

@@ -1,6 +1,6 @@
 ---
-collection_name_ar: "مجموعة المبادئ التي قررتها المحكمة الإدارية العليا عام 1443"
-collection_name_en: "Principles Decided by the Supreme Administrative Court year 1443"
+collection_name_ar: "مجموعة المبادئ التي قررتها المحكمة الإدارية العليا"
+collection_name_en: "Principles Decided by the Supreme Administrative Court"
 volume_number: "6"
 volume_id: "Admin-principles-1443-v6"
 volume_ordinal_ar: "المجلد السادس"
@@ -17,7 +17,7 @@ source_files:
 
 <div dir="rtl">
 
-# مجموعة المبادئ التي قررتها المحكمة الإدارية العليا عام 1443 — المجلد السادس: بيانات المجلد
+# مجموعة المبادئ التي قررتها المحكمة الإدارية العليا لعام 1443هـ — المجلد السادس: بيانات المجلد
 
 ## الغلاف
 

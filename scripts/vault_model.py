@@ -599,7 +599,7 @@ def resolve_relations(principles: dict[str, Principle], parses, volume_id: str) 
     for key, p in by_key.items():
         for r in p.references:
             refs.setdefault(r.ref_ar, set()).add(key)
-    for ref, keys in refs.items():
+    for _ref, keys in refs.items():
         if len(keys) > 1:
             for a in keys:
                 for b in keys:

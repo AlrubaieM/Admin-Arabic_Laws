@@ -1,6 +1,6 @@
 ---
-collection_name_ar: "مجموعة المبادئ التي قررتها المحكمة الإدارية العليا عام 1444"
-collection_name_en: "Principles Decided by the Supreme Administrative Court year 1444"
+collection_name_ar: "مجموعة المبادئ التي قررتها المحكمة الإدارية العليا"
+collection_name_en: "Principles Decided by the Supreme Administrative Court"
 volume_number: "6"
 volume_id: "Admin-principles-1444-v6"
 index_kind: "instruments"

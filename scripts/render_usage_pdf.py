@@ -1,8 +1,9 @@
 r"""Render USAGE.md to USAGE.pdf with PyMuPDF Story (HarfBuzz shaping for Arabic; fonts from C:\Windows\Fonts).
 
-Usage: uv run --no-project --no-managed-python --no-python-downloads --python .venv\Scripts\python.exe scripts\render_usage_pdf.py USAGE.md USAGE.pdf
+Usage: uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe scripts\render_usage_pdf.py USAGE.md USAGE.pdf
 """
 import html
+import io
 import re
 import sys
 from pathlib import Path
@@ -78,8 +79,8 @@ td {font-size: 8.8pt; padding: 3pt; border: 1px solid #d5dee2;}
 """
 archive = pymupdf.Archive(r"C:\Windows\Fonts")
 story = pymupdf.Story(html="<body>" + "\n".join(parts) + "</body>", user_css=css, archive=archive)
-tmp = out.with_suffix(".raw.pdf")
-writer = pymupdf.DocumentWriter(str(tmp))
+raw = io.BytesIO()  # the unnumbered pages, in memory: no temporary file is left behind
+writer = pymupdf.DocumentWriter(raw)
 mediabox = pymupdf.paper_rect("a4")
 where = mediabox + (42, 42, -42, -48)
 page_no = 0
@@ -92,11 +93,10 @@ while more:
     page_no += 1
 writer.close()
 # page numbers
-doc = pymupdf.open(str(tmp))
+doc = pymupdf.open("pdf", raw.getvalue())
 for k, page in enumerate(doc, 1):
     page.insert_text((mediabox.width / 2 - 10, mediabox.height - 24), f"{k} / {len(doc)}", fontsize=8, color=(0.4, 0.4, 0.4))
 doc.set_metadata({"title": "USAGE: building the principles memory vault with uv", "author": "Admin-Pr project"})
 doc.save(str(out), garbage=3, deflate=True)
 doc.close()
-tmp.unlink()
 print(out, page_no, "pages")

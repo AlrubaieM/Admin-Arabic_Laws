@@ -3,8 +3,8 @@
 RESULT: PASS
 
 - [x] two consecutive builds give an identical manifest
-- [x] published files equal a fresh derivation from the sources: 224 files
-- [x] YAML parses with duplicate-key rejection: 217 files
+- [x] published files equal a fresh derivation from the sources: 316 files
+- [x] YAML parses with duplicate-key rejection: 221 files
 - [x] no \u escapes of Arabic
 - [x] no U+FFFD in any published file
 - [x] Western digits and no presentation forms
@@ -14,7 +14,7 @@ RESULT: PASS
 - [x] required frontmatter keys and key order
 - [x] ID grammar, filenames and numbers
 - [x] body heading equals principle_title_ar
-- [x] 0 broken relative links or anchors: 1688 links
+- [x] 0 broken relative links or anchors: 1696 links
 - [x] frontmatter equals the records: 160 principle files
 - [x] every reciprocal relation is reciprocal: 669 relations over 160 principles
 - [x] every generated ID matches the ID grammar
@@ -27,7 +27,10 @@ RESULT: PASS
 - [x] no published principle without wording
 - [x] normalized source text equals normalized output text (0 mismatches): 602 facets
 - [x] each topic file holds exactly the index rows of its topic: 53 topic files
-- [x] every navigation file is at most 30000 bytes: 53 files, largest 15732 bytes
+- [x] each topic file links the index part that holds its topic: 53 topic files
+- [x] every navigation file is at most 30000 bytes: 53 files, largest 15743 bytes
+- [x] every vault file is at most 30000 bytes: 221 files, largest 29659 bytes
+- [x] parts concatenated equal the unsplit rendering: 1 split files, 4 parts
 - [x] printed columns of the table indexes equal the printed tables
 - [x] generated links of the table indexes equal their joins: 228 rows linked
 - [x] every generated link of the table indexes resolves
@@ -35,12 +38,19 @@ RESULT: PASS
 - [x] generated links agree with the linked files' pages and numbers
 - [x] source anomalies are published as recorded: 0 recorded
 - [x] fixture comparison: no fixture file
-- [x] mutated temporary copy is rejected: index wording: rejected (normalized source text equals normalized output text (0 mismatches)); body wording: not applicable; YAML: rejected (YAML parses with duplicate-key rejection); link: rejected (0 broken relative links or anchors); ruling reference: rejected (normalized source text equals normalized output text (0 mismatches)); number: rejected (ID grammar, filenames and numbers); page label: rejected (frontmatter equals the records); citation: rejected (frontmatter equals the records); topic row: rejected (0 broken relative links or anchors); table cell: rejected (printed columns of the table indexes equal the printed tables); table link: rejected (0 broken relative links or anchors)
+- [x] mutated temporary copy is rejected: index wording: rejected (normalized source text equals normalized output text (0 mismatches)); body wording: not applicable; YAML: rejected (YAML parses with duplicate-key rejection); link: rejected (0 broken relative links or anchors); ruling reference: rejected (normalized source text equals normalized output text (0 mismatches)); number: rejected (ID grammar, filenames and numbers); page label: rejected (frontmatter equals the records); citation: rejected (frontmatter equals the records); topic row: rejected (0 broken relative links or anchors); table cell: rejected (parts concatenated equal the unsplit rendering); table link: rejected (0 broken relative links or anchors)
 - [x] guide and pointer files equal their template rendering: 4 files
 - [x] guide files are NFC, LF, one trailing newline and at most the navigation cap
-- [x] AGENTS.md and README.md name every published file kind: 14 kinds
+- [x] AGENTS.md and README.md name every published file kind: 19 kinds
 - [x] 0 broken links in the guide files
-- [x] collection README, registry and topic catalog are valid
+- [x] principles.sqlite settings (page size 4096, rollback journal, integrity, schema 2): (4096, 'delete', 'ok'), meta (2, '["Admin-principles-1439-1441","Admin-principles-1442","Admin-principles-1443-v6","Admin-principles-1444-v6"]')
+- [x] principles.sqlite rows equal the published Markdown values: 1 volumes, 602 listings
+- [x] principles.sqlite pages, letters, topics and instrument links equal the published index rows: 1 volumes
+- [x] principles.sqlite full-text search returns every listing for each of its own title words: 602 listings, 822 words queried
+- [x] principles.sqlite rows equal a fresh derivation from the records: 1 volumes
+- [x] clean vault (only the named file kinds, each file named by a generated list): 1587 named paths
+- [x] two consecutive builds give identical principles.sqlite bytes
+- [x] collection README, registry, topic catalog and word index are valid
 - [x] held principles: 0
 - [x] review items: 0 open, 1 total
 - [x] OCR confirmation: 0 unacknowledged disagreements: confirmed 973, disagreeing 2266, kept automatically (second reader confirms) 2266, unacknowledged 0

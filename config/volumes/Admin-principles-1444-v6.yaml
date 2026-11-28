@@ -98,6 +98,21 @@ ruling_reference_components: null  # meaning of (prefix letter / number / year) 
 
 body_sections: {}  # established on the first principle file (Appendix B); none supplied yet
 
-source_anomalies: []
+# Revision 28/11/2026-b (7): the page of P0039 differs between the index and the rulings index; kept as printed.
+# The same index row gives page 197 to P0002 (the pages of the two numbers are swapped against the rulings index),
+# so P0002 is recorded too.
+source_anomalies:
+  - principle: "39"
+    location: "page[80]:r9:c2:L0"
+    observed: "197،6"
+    suspected_reading: "197"
+    reason: "the index row page[80]:r9 prints the numbers «2، 39» with the pages «197،6», giving page 6 (G0006) to P0039; the rulings index prints row 39 on page 197 and row 2 on page 6, the page that carries P0002; kept as printed"
+    note_ar: "طبع الفهرس للمبدأ رقم (39) الصفحة 6، بينما طبع فهرس الأحكام الصف 39 على الصفحة 197، والصفحة 6 تحمل المبدأ رقم (2)؛ أُثبتت الصفحة كما طُبعت."
+  - principle: "2"
+    location: "page[80]:r9:c2:L0"
+    observed: "197،6"
+    suspected_reading: "6"
+    reason: "the index row page[80]:r9 prints the numbers «2، 39» with the pages «197،6», giving page 197 (G0197) to P0002; the rulings index prints row 2 on page 6 and row 39 on page 197, the page that carries P0039; kept as printed"
+    note_ar: "طبع الفهرس للمبدأ رقم (2) الصفحة 197 في الصف الذي طبع فيه للمبدأ رقم (39) الصفحة 6، بينما طبع فهرس الأحكام الصف 2 على الصفحة 6، والصفحة 197 تحمل المبدأ رقم (39)؛ أُثبتت الصفحة كما طُبعت."
 
 decisions: {}

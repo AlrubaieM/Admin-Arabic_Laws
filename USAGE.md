@@ -13,7 +13,9 @@ This guide shows how to turn the Arabic index PDFs of the Supreme Administrative
 | Tesseract OCR with Arabic data | `ocr-confirm` (checking the text against the page images) | `C:\Program Files\Tesseract-OCR\tesseract.exe` |
 | Poppler pdftotext | `crosscheck` and the automatic OCR confirmation | `C:\Program Files\Poppler\Library\bin\pdftotext.exe` |
 
-Python packages: `pymupdf`, `PyYAML`, `fontTools` and `Pillow` come from the system Python; `hijridate` is installed into the project environment once (step 2).
+Python packages: `pymupdf`, `PyYAML` and `fontTools` come from the system Python; `hijridate` is installed into the project environment once (step 2).
+
+`pyproject.toml` declares these packages pinned to the versions that built the published vault (`pymupdf 1.28.2`, `PyYAML 6.0.3`, `fontTools 4.67.0`, `hijridate 2.6.0`), the development tools `ruff` and `ty`, and the ruff settings; `uv.lock` records them. The commands below still run through the spec's template with `--no-project --no-sync`, so uv never changes `.venv`; the vault is byte-identical only for the pinned versions. The project is marked `managed = false`, so a plain `uv run` or `uv sync` refuses to touch it. After changing a pin, refresh the lock with `scripts\check.py --lock` (it runs `uv lock` on a scratch copy).
 
 ## 2. One-time setup
 
@@ -39,7 +41,7 @@ $env:PRINCIPLES_VAULT_PDFTOTEXT = "C:\Program Files\Poppler\Library\bin\pdftotex
 Every command runs through this uv template (shown once; the examples below repeat it in full):
 
 ```powershell
-uv run --no-project --no-managed-python --no-python-downloads --python .venv\Scripts\python.exe <script> <arguments>
+uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe <script> <arguments>
 ```
 
 ## 3. Where the PDFs go
@@ -67,13 +69,13 @@ Each year folder is its own volume. The configured volumes are:
 Build every configured volume:
 
 ```powershell
-uv run --no-project --no-managed-python --no-python-downloads --python .venv\Scripts\python.exe scripts\pipeline.py build --all
+uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe scripts\pipeline.py build --all
 ```
 
 Build one volume only:
 
 ```powershell
-uv run --no-project --no-managed-python --no-python-downloads --python .venv\Scripts\python.exe scripts\pipeline.py build --volume Admin-principles-1443-v6
+uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe scripts\pipeline.py build --volume Admin-principles-1443-v6
 ```
 
 A build prints one line per volume, for example:
@@ -89,7 +91,7 @@ The build writes to `work/staging/` first, checks every file, and only then repl
 Verify a volume (two builds must be identical, every source line must reach the vault, wording must equal the source, links must work, OCR must be settled):
 
 ```powershell
-uv run --no-project --no-managed-python --no-python-downloads --python .venv\Scripts\python.exe scripts\pipeline.py verify --volume Admin-principles-1443-v6
+uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe scripts\pipeline.py verify --volume Admin-principles-1443-v6
 ```
 
 The report is `work\reports\Admin-principles-1443-v6-verify.md` and starts with `RESULT: PASS` or `RESULT: FAIL`.
@@ -97,13 +99,13 @@ The report is `work\reports\Admin-principles-1443-v6-verify.md` and starts with 
 Cross-check a volume with the second reader (Poppler):
 
 ```powershell
-uv run --no-project --no-managed-python --no-python-downloads --python .venv\Scripts\python.exe scripts\pipeline.py crosscheck --volume Admin-principles-1443-v6
+uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe scripts\pipeline.py crosscheck --volume Admin-principles-1443-v6
 ```
 
 Confirm the text against the page images with OCR (Tesseract; about 30 minutes for all four volumes):
 
 ```powershell
-uv run --no-project --no-managed-python --no-python-downloads --python .venv\Scripts\python.exe scripts\pipeline.py ocr-confirm --volume Admin-principles-1443-v6
+uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe scripts\pipeline.py ocr-confirm --volume Admin-principles-1443-v6
 ```
 
 OCR misreads (Arabic-Indic digits, the «في» ligature) are kept automatically when the second reader confirms the published line. Rebuild after `ocr-confirm`, then verify again.
@@ -113,13 +115,13 @@ OCR misreads (Arabic-Indic digits, the «في» ligature) are kept automatically
 Make the review page for a volume:
 
 ```powershell
-uv run --no-project --no-managed-python --no-python-downloads --python .venv\Scripts\python.exe scripts\ocr_sheet.py sheet Admin-principles-1442
+uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe scripts\ocr_sheet.py sheet Admin-principles-1442
 ```
 
 Open `work\review\ocr-sheet-Admin-principles-1442.html` in a browser, mark each line `keep` (the vault text matches the crop) or `flag`, and click **Download decisions**. Then apply the downloaded file and rebuild:
 
 ```powershell
-uv run --no-project --no-managed-python --no-python-downloads --python .venv\Scripts\python.exe scripts\ocr_sheet.py apply Admin-principles-1442 "$HOME\Downloads\ocr-decisions-Admin-principles-1442.yaml"
+uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe scripts\ocr_sheet.py apply Admin-principles-1442 "$HOME\Downloads\ocr-decisions-Admin-principles-1442.yaml"
 ```
 
 All other open items are in `work\review\<volume_id>.yaml`. Fix them only through `decisions:` or `glyph_repairs` in `config\volumes\<volume_id>.yaml`, never by editing `Saudi-Principles/`.
@@ -151,36 +153,51 @@ Get-ChildItem Input -Recurse -Filter *.pdf | ForEach-Object { "{0}  {1}" -f (Get
 3. Inventory the glyphs; glyphs that no font or other volume resolves get a crop under `work\calibration\<volume_id>\crops\`:
 
 ```powershell
-uv run --no-project --no-managed-python --no-python-downloads --python .venv\Scripts\python.exe scripts\pipeline.py calibrate --volume Admin-principles-1445
+uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe scripts\pipeline.py calibrate --volume Admin-principles-1445
 ```
 
 4. For each unresolved glyph, add a `glyph_repairs` entry under its font in the configuration, read from the crop. Render a closer crop of any line with:
 
 ```powershell
-uv run --no-project --no-managed-python --no-python-downloads --python .venv\Scripts\python.exe scripts\review_crop.py Admin-principles-1445 12 "<words of the line>" crop.png
+uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe scripts\review_crop.py Admin-principles-1445 12 "<words of the line>" crop.png
 ```
 
 5. Build, OCR-confirm, rebuild and verify (steps 4 and 5).
 
-## 8. Run the tests
+## 8. Run the tests and all checks
+
+The tests alone:
 
 ```powershell
-uv run --no-project --no-managed-python --no-python-downloads --python .venv\Scripts\python.exe -m unittest discover -s tests -v
+uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+Every check in one command: the tests, ruff and ty (through `uvx`, in their own tool environment, so `.venv` is not changed; ty is a report only), then with `--vault` verify and crosscheck of all volumes, and with `--build` a `build --all` first. It stops at the first failure, and only a run with `--vault` or `--build` ends with «all checks passed»:
+
+```powershell
+uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe scripts\check.py --build
 ```
 
 ## 9. What the vault contains
 
 ```text
 Saudi-Principles\
+  AGENTS.md                        the guide for an AI reader (CLAUDE.md, GEMINI.md and llms.txt point to it)
   index.md                         registry of the volumes
   README.md                        short reader guide
+  topics.md                        catalog of every topic file
+  words.md, words\<letter>.md      word index: every word of the index entries -> its principle_ids
+  principles.sqlite                optional SQL copy of the same records (SQLite, FTS5 table listings_fts)
   <volume_id>\
     index.md                       the volume's principles by letter and topic, with the IDs P / G / GI
     volume-details.md              cover or half-title lines, cataloging block, source file
     rulings-index.md               the rulings index as printed (verbatim table)
     instruments-index.md           the instruments index as printed (verbatim table)
+    topics\<topic>.md              the index rows of one topic
     Principles\pNNN.md             one file per principle number (dNNN.md for a decision)
 ```
+
+No Markdown file is over 30,000 bytes: a larger `index.md`, `rulings-index.md`, `instruments-index.md`, topic or word file is published as parts `<name>-NN.md`, which its base file lists. The Markdown is the authority; `principles.sqlite` is checked against it on every build and verify. Nothing else may sit in `Saudi-Principles/`: build and verify fail on an unknown file or folder.
 
 `rulings-index.md` holds «فهرس الأحكام» (in 1443: «فهرس القضايا والأحكام») and `instruments-index.md` holds «فهرس مستند الحكم». A decision «قرار (N)» listed in the index has its own file `dNNN.md`.
 

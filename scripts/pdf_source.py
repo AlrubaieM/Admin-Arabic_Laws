@@ -22,12 +22,12 @@ configuration; nothing here hard-codes sample values.
 """
 from __future__ import annotations
 
+import itertools
+import logging
 import re
 import unicodedata
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Iterable
-
-import logging
 
 import pymupdf
 
@@ -221,7 +221,7 @@ def load_font_maps(doc: pymupdf.Document, references: dict[str, dict[int, str]] 
                     tu_xref = int(tu[1].split()[0])
                     try:
                         cmap = parse_tounicode(doc.xref_stream(tu_xref).decode("latin-1", errors="replace"))
-                    except Exception:  # pragma: no cover - defensive
+                    except Exception:  # pragma: no cover - defensive  # noqa: BLE001
                         cmap = {}
                     kind = "identity" if "Identity" in (encoding or "") else "simple"
                     if kind == "simple":
@@ -306,7 +306,7 @@ def _program_glyph_ids(doc: pymupdf.Document, xref: int) -> dict[str, int]:
             from fontTools.ttLib import TTFont
 
             order = TTFont(io.BytesIO(buf), lazy=True).getGlyphOrder()
-    except Exception:  # pragma: no cover - an unreadable program: no glyph id is proven
+    except Exception:  # pragma: no cover - an unreadable program: no glyph id is proven  # noqa: BLE001
         return {}
     out: dict[str, int] = {}
     for gid, name in enumerate(order):
@@ -405,7 +405,7 @@ def glyph_ink_extents(doc: pymupdf.Document, xref: int) -> dict[int, tuple[float
                 continue
             g.recalcBounds(glyf)
             out[gid] = (g.xMin / upm, g.xMax / upm)
-    except Exception:  # pragma: no cover - defensive: an unreadable program gives no evidence
+    except Exception:  # pragma: no cover - defensive: an unreadable program gives no evidence  # noqa: BLE001
         return {}
     return out
 
@@ -475,7 +475,7 @@ class ReferenceCandidate:
 
     label: str  # e.g. "<volume_id>/<file name>"
     path: str
-    repairs: dict[tuple[str, int], "RepairRule"] = field(default_factory=dict)
+    repairs: dict[tuple[str, int], RepairRule] = field(default_factory=dict)
 
 
 _HASH_CACHE: dict[tuple[str, str], tuple[dict[int, str], dict[int, int]]] = {}
@@ -509,7 +509,7 @@ def _candidate_fonts(cand: ReferenceCandidate) -> list[tuple[str, dict[int, str]
 
 
 def discover_references(doc: pymupdf.Document, candidates: list[ReferenceCandidate], min_glyphs: int = 10,
-                        min_ratio: float = 0.5) -> tuple[dict[str, dict[int, str]], dict[tuple[str, int], "RepairRule"], list[dict]]:
+                        min_ratio: float = 0.5) -> tuple[dict[str, dict[int, str]], dict[tuple[str, int], RepairRule], list[dict]]:
     """Find, for every embedded font of `doc`, the candidate fonts that are the same font program: at least
     `min_glyphs` glyphs whose outlines (with advance width) are byte-identical, whatever their glyph ids, and at least
     `min_ratio` of the smaller font's glyphs (a renamed, re-subset or renumbered copy: a re-printed extract, or an
@@ -641,7 +641,7 @@ class ReaderSettings:
     drop_overlapping_spaces: bool = True  # two space glyphs drawn over each other are one space (configured correction)
 
     @classmethod
-    def from_config(cls, cfg: dict | None) -> "ReaderSettings":
+    def from_config(cls, cfg: dict | None) -> ReaderSettings:
         cfg = cfg or {}
         return cls(
             space_gap_ratio=float(cfg.get("space_gap_ratio", 0.3)),
@@ -653,7 +653,7 @@ class ReaderSettings:
             drop_overlapping_spaces=bool(cfg.get("drop_overlapping_spaces", True)),
         )
 
-    def for_page(self, pno: int) -> "ReaderSettings":
+    def for_page(self, pno: int) -> ReaderSettings:
         """Settings with the overrides configured for this physical page applied."""
         out = self
         for ov in self.page_overrides:
@@ -1279,7 +1279,7 @@ def segment_table(page_no: int, rulings: list[Ruling], glyphs: list[Glyph], sett
             continue
         inner = [x for x in col_x[1:-1] if any(abs(v.pos - x) <= 2.0 and v.start <= top.pos + 2 and v.end >= bottom.pos - 2 for v in vs)]
         bounds = [col_x[0]] + inner + [col_x[-1]]
-        spans = list(zip(bounds[:-1], bounds[1:]))[::-1]
+        spans = list(itertools.pairwise(bounds))[::-1]
         cells = [Cell(page_no, len(rows), ci, cx0, top.pos, cx1, bottom.pos) for ci, (cx0, cx1) in enumerate(spans)]
         rows.append(Row(page_no, len(rows), top.pos, bottom.pos, top.dashed, cells, not inner))
     outside: list[Glyph] = []
