@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from typing import cast
 
 from vault_index import EntryBlock, IndexParse, RulingRef
 
@@ -236,7 +237,7 @@ def letter_slug_of_prefix(prefix: str) -> str | None:
     """Slug of a ruling-reference prefix: one letter («ب» → b) or several joined by «/» («د/س» → ds)."""
     parts = [p for p in re.split(r"\s*/\s*", prefix.strip()) if p]
     slugs = [letter_slug(p) for p in parts]
-    return "".join(slugs) if parts and all(slugs) else None
+    return "".join(cast("list[str]", slugs)) if parts and all(slugs) else None  # all(slugs): no None left
 
 
 def ruling_ref_id(volume_id: str, ref: RulingRef) -> str | None:
@@ -373,7 +374,7 @@ def _evidence_order(numbers: list[str], keys: list[set], evidence: dict[str, set
         return None  # a number whose own evidence names other items cannot take the remainder
     if extra and any(i not in choice and i in c for c in cand for i in range(len(keys))):
         return None  # an item left over that a number's evidence also names: which of the two is its own is not settled
-    return choice
+    return cast("list[int]", choice)  # None in choice returned above
 
 
 def own_paragraphs(numbers: list[str], block, ref_order: list[int], confirmed: bool) -> list[int] | None:

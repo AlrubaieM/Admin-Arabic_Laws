@@ -23,6 +23,7 @@ import re
 import shutil
 import sys
 from pathlib import Path
+from typing import Any
 
 import pymupdf
 
@@ -750,7 +751,7 @@ def _wording_of_file(text: str) -> list[str]:
 
 def update_ledger(project: Project, vb: VolumeBuild, files: dict[str, str], previous: dict[str, str]) -> int:
     path = project.work / "ledger" / f"{vb.vid}.yaml"
-    ledger = read_yaml(path) if path.exists() else {"volume_id": vb.vid, "run_counter": 0, "principles": {}}
+    ledger: dict[str, Any] = read_yaml(path) if path.exists() else {"volume_id": vb.vid, "run_counter": 0, "principles": {}}
     ledger["run_counter"] = int(ledger.get("run_counter", 0)) + 1
     run = ledger["run_counter"]
     old_sources = {s.get("file"): s.get("sha256") for s in ledger.get("sources") or []}

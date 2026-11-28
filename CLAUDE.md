@@ -14,6 +14,6 @@ These rules hold for every task in this project. They come from the user's decis
 4. **Run through uv** with the project `.venv` (spec section 3). Fix script errors in the scripts, test first, and keep all tests passing.
    - Template: `uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv/Scripts/python.exe python -B <script> <arguments>` (set `PRINCIPLES_VAULT_TESSERACT` and `PRINCIPLES_VAULT_PDFTOTEXT` first).
    - `scripts/check.py [--vault] [--build]` runs the tests, ruff and ty (via `uvx`, `.venv` untouched), and with `--vault`/`--build` verify and crosscheck of all volumes; only those runs end with «all checks passed».
-   - `pyproject.toml` pins the package versions that built the vault and holds the ruff settings; `uv.lock` records them (refresh with `scripts/check.py --lock`). The project is `managed = false`: never `uv sync` into `.venv` (spec section 3: reuse it and its inherited packages). Keep `ruff check` clean.
+   - `pyproject.toml` pins the package versions that built the vault and holds the ruff settings; `uv.lock` records them (refresh with `scripts/check.py --lock`). The project is `managed = false`: never `uv sync` into `.venv` (spec section 3: reuse it and its inherited packages). Keep `ruff check` and `ty check scripts` clean.
    - Claude writes and runs these uv commands itself and reports the outcome (user rule, 28/11/2026).
 5. **Never hand-edit `Saudi-Principles/`.** Every manual fix is a decision in the volume configuration.

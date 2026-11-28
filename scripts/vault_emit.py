@@ -14,6 +14,8 @@ import unicodedata
 from dataclasses import dataclass, field
 
 import yaml
+import yaml.constructor  # already loaded by `import yaml`; named so the submodule access type-checks
+import yaml.resolver
 
 from vault_index import IndexParse
 from vault_model import (
@@ -550,7 +552,7 @@ def split_file(doc: SplitDoc, cap: int = NAV_MAX_BYTES) -> dict[str, str]:
         content = _strip_blank([body[i] for i in idx])
         first_row = next((i for i in idx if body[i] != ""), None)
         repeated = first_row is not None and pages[first_row] is not None and first_row in head_of
-        row_pages = sorted({pages[i] for i in idx if pages[i] is not None})
+        row_pages = sorted({p for i in idx if (p := pages[i]) is not None})
         front: dict = {k: doc.front[k] for k in ("volume_id",) if k in doc.front}
         front |= {"part_of": doc.name, "part": f"{n:02d}"}
         if page is not None:
@@ -1138,11 +1140,13 @@ def table_index_joins(parse: IndexParse, principles: dict[str, Principle], held:
                 if kind == "rulings":
                     key, basis, reason = _join_ruling_row(row, header, principles)
                     if key is not None and key in held:
+                        assert basis is not None  # _join_ruling_row gives a basis with every key
                         key, reason = None, f"the {basis.replace('_', ' ')} joins {p_id(key)}, which is held"
                     if key is None:
                         joins.counts[kind]["unjoined"] += 1
                         joins.notes.append(f"{rel} {loc} not joined: {reason}")
                         continue
+                    assert basis is not None  # _join_ruling_row gives a basis with every key
                     joins.counts[kind][basis] += 1
                     joins.links[loc] = [key]
                     entry: dict = {"section_ar": table["section"]} if table["section"] else {}
@@ -1169,6 +1173,7 @@ def table_index_joins(parse: IndexParse, principles: dict[str, Principle], held:
                         why = f"it resolves to {', '.join(p_id(k) for k in keys)}, held" if keys else reason
                         joins.notes.append(f"{rel} {loc} page {page} not linked: {why}")
                         continue
+                    assert basis is not None  # _link_instrument_page gives a basis with every non-empty keys
                     joins.counts[kind][basis] += 1
                     joins.page_links.setdefault(loc, []).append((page, published, basis))
                     linked += [k for k in published if k not in linked]

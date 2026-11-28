@@ -172,7 +172,7 @@ The tests alone:
 uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Every check in one command: the tests, ruff and ty (through `uvx`, in their own tool environment, so `.venv` is not changed; ty is a report only), then with `--vault` verify and crosscheck of all volumes, and with `--build` a `build --all` first. It stops at the first failure, and only a run with `--vault` or `--build` ends with «all checks passed»:
+Every check in one command: the tests, ruff and ty (through `uvx`, in their own tool environment, so `.venv` is not changed; both must be clean), then with `--vault` verify and crosscheck of all volumes, and with `--build` a `build --all` first. It stops at the first failure, and only a run with `--vault` or `--build` ends with «all checks passed»:
 
 ```powershell
 uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe scripts\check.py --build

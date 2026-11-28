@@ -94,7 +94,7 @@ while more:
 writer.close()
 # page numbers
 doc = pymupdf.open("pdf", raw.getvalue())
-for k, page in enumerate(doc, 1):
+for k, page in enumerate(doc, 1):  # ty: ignore[invalid-argument-type]  # pymupdf Document is iterable via __getitem__/__len__, stubs lack __iter__
     page.insert_text((mediabox.width / 2 - 10, mediabox.height - 24), f"{k} / {len(doc)}", fontsize=8, color=(0.4, 0.4, 0.4))
 doc.set_metadata({"title": "USAGE: building the principles memory vault with uv", "author": "Admin-Pr project"})
 doc.save(str(out), garbage=3, deflate=True)

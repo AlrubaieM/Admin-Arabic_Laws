@@ -5,7 +5,7 @@
 Runs, in order, and stops at the first failure:
   1. the test suite (unittest, tests.test_units and tests.test_pipeline) on the project .venv;
   2. ruff, with the settings of pyproject.toml, through `uvx` (an isolated tool environment; the .venv is not changed);
-  3. ty, the type checker, the same way: a report only (its findings do not fail the run);
+  3. ty, the type checker, the same way (kept clean: a diagnostic fails the run);
   4. with --vault: pipeline verify --all and crosscheck --all;
   5. with --build: pipeline build --all first (before step 4).
 With --lock it only refreshes uv.lock from pyproject.toml and exits: the project is `managed = false` (uv never syncs it
@@ -73,7 +73,7 @@ def main() -> int:
     os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
     _run("tests", _uv_run("python", "-B", "-m", "unittest", "tests.test_units", "tests.test_pipeline"))
     _run("ruff", ["uvx", "--no-managed-python", "--no-python-downloads", RUFF, "check"])
-    _run("ty (report only)", ["uvx", "--no-managed-python", "--no-python-downloads", TY, "check", "scripts"], must_pass=False)
+    _run("ty", ["uvx", "--no-managed-python", "--no-python-downloads", TY, "check", "scripts"])
     if opts.build:
         _run("build --all", _uv_run("python", "-B", "scripts/pipeline.py", "build", "--all"))
     if opts.vault or opts.build:

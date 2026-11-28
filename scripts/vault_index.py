@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from typing import cast
 
 import pymupdf
 
@@ -488,7 +489,8 @@ def parse_index_file(doc: pymupdf.Document, file_name: str, fm: ps.FontMaps, rep
                         current_topic.outline.append(l.text)
                         current_topic.outline_locs.append(sl.loc)
                         prev_outline = l
-                    elif prev_outline is not None and outline_wraps(current_topic.outline[-1], prev_outline.bold_ratio, l.text, l.bold_ratio):
+                    elif prev_outline is not None and outline_wraps(cast(TopicRecord, current_topic).outline[-1], prev_outline.bold_ratio, l.text, l.bold_ratio):
+                        assert current_topic is not None  # prev_outline is set only while a topic is current
                         sl.cls = "outline"  # a wrapped outline item: one item, the wrap joined by one space (section 4)
                         current_topic.outline[-1] = current_topic.outline[-1] + " " + l.text
                         prev_outline = l
@@ -499,7 +501,7 @@ def parse_index_file(doc: pymupdf.Document, file_name: str, fm: ps.FontMaps, rep
                             issue("boundary", sl.loc, l.text, "topic row before any letter row")
                             hier = Hierarchy(letter="?", letter_label="?")
                             letters.append(LetterRecord("?", "?", pno, r.index, sl.loc))
-                        current_topic = TopicRecord(hier.letter, hier.letter_label, l.text, pno, r.index, title_loc=sl.loc)
+                        current_topic = TopicRecord(cast(str, hier.letter), cast(str, hier.letter_label), l.text, pno, r.index, title_loc=sl.loc)
                         letters[-1].topics.append(current_topic)
                         hier = Hierarchy(letter=hier.letter, letter_label=hier.letter_label, topic=l.text)
                     all_lines.append(sl)
@@ -516,6 +518,7 @@ def parse_index_file(doc: pymupdf.Document, file_name: str, fm: ps.FontMaps, rep
                         block.opener_lines.append(lines0[q])
                     opener = " ".join(l.text for l in lines0[i:j + 1]).rstrip().rstrip(":").strip()
                     m = RE_ORDINAL_LINE.match(opener)
+                    assert m is not None  # the opener starts with the ordinal line matched above; m.group would fail anyway
                     block.hierarchy.subtopic_label = m.group("ord") + m.group("sep")
                     block.hierarchy.subtopic_title = m.group("rest").strip()
                     hier = Hierarchy(**vars(block.hierarchy))
@@ -562,6 +565,7 @@ def parse_index_file(doc: pymupdf.Document, file_name: str, fm: ps.FontMaps, rep
                 # in printed order; a reference wrapped over two lines belongs to the line that opens it
                 for ref in refs:
                     m = RE_REF.fullmatch(ref)
+                    assert m is not None  # split_references yields only RE_REF matches; m.group would fail anyway
                     block.references.append(RulingRef(ref, re.sub(r"\s+", "", m.group("prefix") or ""), m.group("num") or m.group("plain"),
                                                       m.group("year"), sl.loc))
             # wording paragraphs: separate trailing references (logged), join layout wraps

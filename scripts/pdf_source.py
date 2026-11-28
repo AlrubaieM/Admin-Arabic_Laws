@@ -28,6 +28,7 @@ import re
 import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+from typing import cast
 
 import pymupdf
 
@@ -397,7 +398,7 @@ def glyph_ink_extents(doc: pymupdf.Document, xref: int) -> dict[int, tuple[float
         if ext != "ttf" or not buf:
             return {}
         tt = TTFont(io.BytesIO(buf), lazy=True)
-        glyf, upm = tt["glyf"], float(tt["head"].unitsPerEm)
+        glyf, upm = tt["glyf"], float(tt["head"].unitsPerEm)  # ty: ignore[missing-attribute]  # fontTools table stubs omit head fields
         out: dict[int, tuple[float, float]] = {}
         for gid, gname in enumerate(tt.getGlyphOrder()):
             g = glyf[gname]
@@ -689,7 +690,7 @@ def resolve_glyph_text(fm: FontMaps, pno: int, font: str, gid: int, traced: str 
         # two objects of one font on a page (e.g. two subsets): resolved when every object that maps the glyph
         # gives the same usable text
         texts = [o.cmap.get(gid) for o in own]
-        found = set(texts) - {None}
+        found = cast("set[str]", set(texts) - {None})
         # an object without an entry for the glyph may be the one that drew it: the only text found is then taken
         # only when the decoded text agrees with it (or none was decoded), never over a different decoded text
         agreeing = [t for t in found if _traced_agrees(traced, t)]
@@ -980,6 +981,7 @@ def _closes_quote(tokens: list[Glyph | None], settings: ReaderSettings) -> bool:
     if len(tokens) < 2 or tokens[-2] is None or tokens[-2].text == " ":
         return False
     before, quote = tokens[-2], tokens[-1]
+    assert quote is not None  # the quote is a glyph: None here would already fail on quote.x1
     return before.x0 - quote.x1 <= settings.space_gap_ratio * max(before.size, quote.size)
 
 
@@ -1012,7 +1014,7 @@ def _line_tokens(cluster: list[Glyph], settings: ReaderSettings) -> list[Glyph |
                 if u is not None and _is_digit_glyph(u):
                     j += 1
                 elif (u is not None and u.text in settings.digit_run_joiners and j + 1 < len(tokens)
-                      and tokens[j + 1] is not None and _is_digit_glyph(tokens[j + 1])):
+                      and tokens[j + 1] is not None and _is_digit_glyph(cast("Glyph", tokens[j + 1]))):
                     j += 1
                 else:
                     break
@@ -1061,7 +1063,7 @@ def _attach_marks(cluster: list[Glyph], marks: list[Glyph]) -> dict[int, list[Gl
             for b in letters or [b for b in cluster if b.text not in ("", " ")]:
                 if b.x0 - margin * b.size <= mx <= b.x1 + margin * b.size:
                     d = abs(((b.x0 + b.x1) / 2) - mx)
-                    if best is None or d < best_d:
+                    if best is None or d < cast("float", best_d):
                         best, best_d = b, d
             if best is not None:
                 break
@@ -1150,7 +1152,7 @@ def page_rulings(page: pymupdf.Page, min_len: float = 20.0, join_tol: float = 1.
     rule drawn cell by cell keeps its piece beside a row lower than the minimum length (a one-line row)."""
     rulings: list[Ruling] = []
     short: list[Ruling] = []
-    pno = page.number + 1
+    pno = cast("int", page.number) + 1
     for d in page.get_drawings():
         color = d.get("color")
         if color is None or _is_white(color):

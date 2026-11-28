@@ -27,6 +27,7 @@ import subprocess
 import tempfile
 import unicodedata
 from pathlib import Path
+from typing import cast
 
 import pymupdf
 
@@ -1116,7 +1117,7 @@ def table_joins(vb) -> em.TableJoins:
     joins = getattr(vb, "table_joins", None)
     if joins is None:
         parse = getattr(vb, "parse", None)
-        joins = em.table_index_joins(parse, vb.principles, vb.held) if getattr(parse, "table_pages", None) else em.TableJoins()
+        joins = em.table_index_joins(cast("vi.IndexParse", parse), vb.principles, vb.held) if getattr(parse, "table_pages", None) else em.TableJoins()
     return joins
 
 
@@ -1197,6 +1198,7 @@ def check_table_indexes(vb, files: dict[str, str], rep: Report) -> None:
     if not getattr(parse, "table_pages", None):
         rep.add("printed columns of the table indexes equal the printed tables", True, "no table index")
         return
+    parse = cast("vi.IndexParse", parse)  # not None: getattr(None, "table_pages", None) returned above
     printed = em.table_indexes(vb.cfg, parse)
     joins = table_joins(vb)
     linked = em.table_indexes(vb.cfg, parse, joins.links, joins.page_links)
@@ -1317,7 +1319,7 @@ def check_links_against_files(files: dict[str, str], rep: Report) -> None:
     def within_span(page: str, rel: str) -> bool:
         if em.page_value(page) is None or carriers(page):
             return False
-        n = em.page_value(page)
+        n = cast(int, em.page_value(page))  # not None: checked on the line above
         own = [s for s in labels[rel] if s <= n]
         if not own:
             return False
@@ -1767,7 +1769,7 @@ def cmd_crosscheck(project, volume_ids: list[str]) -> int:
                 # the reverse direction: words of the second reader's rendering of this facet's lines absent from the vault,
                 # with the reader's known defects filtered (ligature reversals: same letters in another order)
                 vault_sorted = collections.Counter("".join(sorted(w)) for w in words)
-                block = vb.parse.blocks[f.block_index]
+                block = cast("vi.IndexParse", vb.parse).blocks[f.block_index]
                 block_text = " ".join(l.text for l in block.wording_lines)
                 for w in reader_words:
                     if w and len(w) > 2 and w not in vm.skeleton(block_text) and vault_sorted["".join(sorted(w))] == 0 and w in page_skeleton:
