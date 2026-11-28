@@ -1,9 +1,9 @@
 volume_id: "Admin-principles-1439-1441"
 confirmed: 973
-disagreeing: 2267
-decided: 0
+disagreeing: 2266
+decided: 1
 auto_kept: 2266
-unacknowledged: 1
+unacknowledged: 0
 items:
 - item_id: "22fe991dc259"
   issue_type: "wording"
@@ -404,7 +404,7 @@ items:
 - item_id: "772bf7a26b9c"
   issue_type: "wording"
   location: "page[5]:r4:c0:L6"
-  published: "اعتبار أنها تنظر الدعوى بصفة استثنائية. (أ/س 11/1438)"
+  published: "اعتبار أنها تنظر الدعوى بصفة استثنائية. (أ/س11/1438)"
   ocr: "اعتبار أنها تنظر الدعوى بصفة استثنائية. (أرس )1 \"1/11 | اعتبار أنها تنظر الدعوى بصفة استثنائية. (أ/س11 )1498/1"
   crop: "work/review/crops/Admin-principles-1439-1441/772bf7a26b9c.png"
   options:
@@ -2043,7 +2043,7 @@ items:
 - item_id: "dd620006fb42"
   issue_type: "wording"
   location: "page[11]:r4:c0:L3"
-  published: "فإنها تكون ملكاً للدولة. (ب/س 223/2/1433)"
+  published: "فإنها تكون ملكاً للدولة. (ب/س223/2/1433)"
   ocr: "فانها تكون ملكاً للدولة. 0 | فانها تكون ملكا للدولة. (ب/ سج"
   crop: "work/review/crops/Admin-principles-1439-1441/dd620006fb42.png"
   options:
@@ -2087,7 +2087,7 @@ items:
 - item_id: "374ac1242ecf"
   issue_type: "wording"
   location: "page[11]:r5:c0:L2"
-  published: "التعويض عنها لمجرد وضع يده عليها. (ج/س 223/2/1433)"
+  published: "التعويض عنها لمجرد وضع يده عليها. (ج/س223/2/1433)"
   ocr: "التعويض عنها لمجرد وضع يده عليها. (ج/س؟؟؟/ ؟/ 15 ) | التعويض عنها لمجرد وضع يده عليها. (ج/ سن ؟؟؟/ ؟/ 11"
   crop: "work/review/crops/Admin-principles-1439-1441/374ac1242ecf.png"
   options:
@@ -2120,7 +2120,7 @@ items:
 - item_id: "18a637cf3697"
   issue_type: "wording"
   location: "page[11]:r6:c0:L2"
-  published: "الأراضي البور. (د/س 223/2/1433)"
+  published: "الأراضي البور. (د/س223/2/1433)"
   ocr: "الأراضي البور. 00 | الأراضي البور. (د//س1478/9/975)."
   crop: "work/review/crops/Admin-principles-1439-1441/18a637cf3697.png"
   options:
@@ -2428,7 +2428,7 @@ items:
 - item_id: "0c5b0c890c58"
   issue_type: "wording"
   location: "page[13]:r2:c0:L4"
-  published: "العقوبات عليها، وبينّ الجهة التي تنظر في المخالفات وتوقع العقوبات، وهي"
+  published: "العقوبات عليها، وبيّن الجهة التي تنظر في المخالفات وتوقع العقوبات، وهي"
   ocr: "العقوبات عليهاء وبين الجهة التي تنظر ب المخالفات وتوقع العقوبات. وهي | العقوبات عليها. وبيّن الجهة التي تنظر # المخالفات وتوقع العقوبات. وهي"
   crop: "work/review/crops/Admin-principles-1439-1441/0c5b0c890c58.png"
   options:
@@ -2604,7 +2604,7 @@ items:
 - item_id: "426d39ab0c2d"
   issue_type: "wording"
   location: "page[14]:r2:c0:L3"
-  published: "تنفي فيها ذلك الاعتماد؛ إذ العبرة بالواقع فعلاً. (هـ/س 2272/1437)"
+  published: "تنفي فيها ذلك الاعتماد؛ إذ العبرة بالواقع فعلاً. (هـ/س2272/1437)"
   ocr: "تنفي فيها ذلك الاعتماد؛ إذ العبرة بالواقع فعلاً. ها/رس 1107/77 ) | تنفي فيها ذلك الاعتماد؛ إذ العبرة بالواقع فعلاً. (هارس1457/5777)."
   crop: "work/review/crops/Admin-principles-1439-1441/426d39ab0c2d.png"
   options:
@@ -2648,7 +2648,7 @@ items:
 - item_id: "1f6310154b96"
   issue_type: "wording"
   location: "page[14]:r3:c0:L3"
-  published: "(ج/س 2272/1437)"
+  published: "(ج/س2272/1437)"
   ocr: ")15717/77077س/ج( | لجسلا"
   crop: "work/review/crops/Admin-principles-1439-1441/1f6310154b96.png"
   options:
@@ -2692,7 +2692,7 @@ items:
 - item_id: "553419e5beee"
   issue_type: "wording"
   location: "page[14]:r4:c0:L2"
-  published: "أراضٍ بور. (د/س 2272/1437)"
+  published: "أراضٍ بور. (د/س2272/1437)"
   ocr: "أراض بور. 0000 | أراض بور. (د/س185007/990)."
   crop: "work/review/crops/Admin-principles-1439-1441/553419e5beee.png"
   options:
@@ -3550,7 +3550,7 @@ items:
 - item_id: "07f4c4de3470"
   issue_type: "wording"
   location: "page[18]:r3:c0:L0"
-  published: "• راجع: (حرف د/ دعوى - دعوى التعويض) (د/س 710/1436)"
+  published: "• راجع: (حرف د/ دعوى - دعوى التعويض) (د/س710/1436)"
   ocr: "» راجع: (حرف د/ دعوى - دعوى التعويض) (د/س101751/1071) | * راجع: (حرف د/ دعوى - دعوى التعويض) (دارس11255/01):"
   crop: "work/review/crops/Admin-principles-1439-1441/07f4c4de3470.png"
   options:
@@ -3616,7 +3616,7 @@ items:
 - item_id: "0dba620ad7de"
   issue_type: "wording"
   location: "page[18]:r5:c0:L2"
-  published: "سببية بينهما.(أ/س 2272/1437)"
+  published: "سببية بينهما.(أ/س2272/1437)"
   ocr: "سببية بينهما. (أ/,س 1107/97 ) | سببية بينهما. (//س14507/9907)/"
   crop: "work/review/crops/Admin-principles-1439-1441/0dba620ad7de.png"
   options:
@@ -3660,7 +3660,7 @@ items:
 - item_id: "6ba64027ed08"
   issue_type: "wording"
   location: "page[18]:r6:c0:L1"
-  published: "وبسقوطه تسقط بقية الأركان تبعاً له. (ب/س 2272/1437)"
+  published: "وبسقوطه تسقط بقية الأركان تبعاً له. (ب/س2272/1437)"
   ocr: "وبسقوطه تسقط بقية الأركان تبعاً له. (ب/,س11907/95075)."
   crop: "work/review/crops/Admin-principles-1439-1441/6ba64027ed08.png"
   options:
@@ -3858,7 +3858,7 @@ items:
 - item_id: "e149e6cd5345"
   issue_type: "wording"
   location: "page[19]:r3:c0:L4"
-  published: "يرافقهما من إثباتٍ منتِج، وليس للدائرة إثارة ما لم يُثرَ في سبيل نظرها"
+  published: "يرافقهما من إثباتٍ منتِج، وليس للدائرة إثارة ما لم يُثَر في سبيل نظرها"
   ocr: "يرافقهما من إثبات منتج؛ وليس للدائرة إثارة ما لم يثري سبيل نظرها | يرافقهما من إثبات منتج؛ وليس للدائرة إثارة ما لم يكرك سبيل نظرها"
   crop: "work/review/crops/Admin-principles-1439-1441/e149e6cd5345.png"
   options:
@@ -4056,7 +4056,7 @@ items:
 - item_id: "8d6d9241665c"
   issue_type: "wording"
   location: "page[20]:r1:c0:L3"
-  published: "(ل/س 710/1436)"
+  published: "(ل/س710/1436)"
   ocr: "(ل/سء الا/6؟غ1) | لل سارل"
   crop: "work/review/crops/Admin-principles-1439-1441/8d6d9241665c.png"
   options:
@@ -6696,7 +6696,7 @@ items:
 - item_id: "b39a21225d6e"
   issue_type: "wording"
   location: "page[30]:r6:c0:L3"
-  published: "للمحكمة التصدي له من تلقاء ذاتها. (ط/س 710/1436)"
+  published: "للمحكمة التصدي له من تلقاء ذاتها. (ط/س710/1436)"
   ocr: "للمحكمة التصدي له من تلقاء ذاتها. (ط//رس )14 57/701 | للمحكمة التصدي له من تلقاء ذاتها. (ط/رس10(1455/90)."
   crop: "work/review/crops/Admin-principles-1439-1441/b39a21225d6e.png"
   options:
@@ -6740,7 +6740,7 @@ items:
 - item_id: "aa4399fcb576"
   issue_type: "wording"
   location: "page[30]:r7:c0:L2"
-  published: "الدعوى. (ح/س 710/1436)"
+  published: "الدعوى. (ح/س710/1436)"
   ocr: "الدعوى. (ح/رس11477/171) | الدعوى. (ح//س101851/0)/"
   crop: "work/review/crops/Admin-principles-1439-1441/aa4399fcb576.png"
   options:
@@ -6993,7 +6993,7 @@ items:
 - item_id: "df7707d2d182"
   issue_type: "wording"
   location: "page[31]:r6:c0:L0"
-  published: "- الصفة شرط لقبول الدعوى والاستمرار فيها. (ز/س 710/1436)"
+  published: "- الصفة شرط لقبول الدعوى والاستمرار فيها. (ز/س710/1436)"
   ocr: "- الصفة شرط لقيول الدعوى والاستمرار فيها. (ز/رس1145/1071) | - الصفة شرط لقبول الدعوى والاستمرار فيها. (ز/رس10/1451/8)."
   crop: "work/review/crops/Admin-principles-1439-1441/df7707d2d182.png"
   options:
@@ -7290,7 +7290,7 @@ items:
 - item_id: "b9172e6fb7a1"
   issue_type: "wording"
   location: "page[32]:r3:c0:L4"
-  published: "(هـ/س 710/1436)"
+  published: "(هـ/س710/1436)"
   ocr: ")1 1/1 (ه/رس: | ماس 1 الات/ ا"
   crop: "work/review/crops/Admin-principles-1439-1441/b9172e6fb7a1.png"
   options:
@@ -7323,7 +7323,7 @@ items:
 - item_id: "d7849704615d"
   issue_type: "wording"
   location: "page[32]:r4:c0:L2"
-  published: "(و/س 710/1436)"
+  published: "(و/س710/1436)"
   ocr: ")1غ 55/701 (و/برس | 115/1 (و/س"
   crop: "work/review/crops/Admin-principles-1439-1441/d7849704615d.png"
   options:
@@ -7543,7 +7543,7 @@ items:
 - item_id: "a46cdbba89ee"
   issue_type: "wording"
   location: "page[33]:r1:c2:L1"
-  published: "472،70"
+  published: "472، 70"
   ocr: "701 | 0"
   crop: "work/review/crops/Admin-principles-1439-1441/a46cdbba89ee.png"
   options:
@@ -7950,7 +7950,7 @@ items:
 - item_id: "9e55152bbbd8"
   issue_type: "wording"
   location: "page[34]:r4:c0:L1"
-  published: "لا يعتبر المدُخَل من قبل المحكمة خصماً في الدعوى، فضلاً عن الحكم عليه؛"
+  published: "لا يعتبر المُدخَل من قبل المحكمة خصماً في الدعوى، فضلاً عن الحكم عليه؛"
   ocr: "لايعتبر المدخَل من قبل المحكمة خصماً د الدعوى. فضلاً عن الحكم عليه؛"
   crop: "work/review/crops/Admin-principles-1439-1441/9e55152bbbd8.png"
   options:
@@ -8786,7 +8786,7 @@ items:
 - item_id: "690290bbef5d"
   issue_type: "wording"
   location: "page[37]:r1:c0:L4"
-  published: "الإدارة المختصة في المحكمة، أو بكتاب مسجَّل مع إشعار بتسلمُّ المدعي"
+  published: "الإدارة المختصة في المحكمة، أو بكتاب مسجَّل مع إشعار بتسلُّم المدعي"
   ocr: "الإدارة المختصة 3 المحكمة. أو بكتاب مسجل مع إشعار بتسلم المدعي | الإدارة المختصة خ المحكمة؛ أو بكتاب مسجل مع إشعار بتسلم المدعي"
   crop: "work/review/crops/Admin-principles-1439-1441/690290bbef5d.png"
   options:
@@ -11162,7 +11162,7 @@ items:
 - item_id: "e96391f06e76"
   issue_type: "wording"
   location: "page[43]:r2:c1:L1"
-  published: "128،130"
+  published: "128، 130"
   ocr: "1101 156"
   crop: "work/review/crops/Admin-principles-1439-1441/e96391f06e76.png"
   options:
@@ -11470,7 +11470,7 @@ items:
 - item_id: "03b476bb06e8"
   issue_type: "wording"
   location: "page[43]:r7:c2:L1"
-  published: "198،490"
+  published: "198، 490"
   ocr: "2351"
   crop: "work/review/crops/Admin-principles-1439-1441/03b476bb06e8.png"
   options:
@@ -13263,7 +13263,7 @@ items:
 - item_id: "b54c8dc105f6"
   issue_type: "wording"
   location: "page[48]:r4:c1:L1"
-  published: "129،144"
+  published: "129، 144"
   ocr: "126 | 4"
   crop: "work/review/crops/Admin-principles-1439-1441/b54c8dc105f6.png"
   options:
@@ -14869,7 +14869,7 @@ items:
 - item_id: "56ed0d28c78e"
   issue_type: "wording"
   location: "page[53]:r2:c1:L2"
-  published: "104،107،"
+  published: "104، 107،"
   ocr: ",3 | 0"
   crop: "work/review/crops/Admin-principles-1439-1441/56ed0d28c78e.png"
   options:
@@ -14936,7 +14936,7 @@ items:
   issue_type: "wording"
   location: "page[53]:r2:c2:L4"
   published: "563،"
-  ocr: "617"
+  ocr: "617 | 0"
   crop: "work/review/crops/Admin-principles-1439-1441/77d64302285a.png"
   options:
   - "keep the text-layer reading (decision keep)"
@@ -15177,7 +15177,7 @@ items:
 - item_id: "121586151ecb"
   issue_type: "wording"
   location: "page[53]:r6:c1:L1"
-  published: "73،78،145"
+  published: "73، 78، 145"
   ocr: "16 | 0"
   crop: "work/review/crops/Admin-principles-1439-1441/121586151ecb.png"
   options:
@@ -15254,7 +15254,7 @@ items:
 - item_id: "277691caa556"
   issue_type: "wording"
   location: "page[53]:r7:c0:L1"
-  published: "خطأ الحكم القضائي في تكييف الواقعة يعد سبباً من الأسباب التي تجُيز"
+  published: "خطأ الحكم القضائي في تكييف الواقعة يعد سبباً من الأسباب التي تُجيز"
   ocr: "خطأ الحكم القضائي © تكييف الواقعة يعد سببآ من الأسباب التي تجيز | خطأ الحكم القضائي ب تكييف الواقعة يعد سبباً من الأسباب التي تجيز"
   crop: "work/review/crops/Admin-principles-1439-1441/277691caa556.png"
   options:
@@ -15650,7 +15650,7 @@ items:
 - item_id: "87eedc61bd94"
   issue_type: "wording"
   location: "page[55]:r1:c0:L1"
-  published: "• لا تقبل دعوى التعويض إلا ممن أصابه الضرر. (د/س 710/1436)"
+  published: "• لا تقبل دعوى التعويض إلا ممن أصابه الضرر. (د/س710/1436)"
   ocr: ")1:55/170101سر,/د( لا تقبل دعوى التعويض إلا ممن أصابه الضرر. 0 | * لا تقبل دعوى التعويض إلا ممن أصابه الضرر. (دارس10145/0)."
   crop: "work/review/crops/Admin-principles-1439-1441/87eedc61bd94.png"
   options:
@@ -15749,7 +15749,7 @@ items:
 - item_id: "e785c4d97b8b"
   issue_type: "wording"
   location: "page[55]:r3:c0:L3"
-  published: "عليها في نظام المرافعات الشرعية.(أ/س 710/1436)"
+  published: "عليها في نظام المرافعات الشرعية.(أ/س710/1436)"
   ocr: "عليها 4 نظام المرافعات الشرعية.(1/,رس11477/171) | عليها  نظام المرافعات الشرعية. (]/رس101477//01)."
   crop: "work/review/crops/Admin-principles-1439-1441/e785c4d97b8b.png"
   options:
@@ -15826,7 +15826,7 @@ items:
 - item_id: "82fe3992b340"
   issue_type: "wording"
   location: "page[55]:r4:c0:L9"
-  published: "(ب/س 710/1436)"
+  published: "(ب/س710/1436)"
   ocr: ") 147/001 (ب/رس | (بارس 1ر115"
   crop: "work/review/crops/Admin-principles-1439-1441/82fe3992b340.png"
   options:
@@ -15914,7 +15914,7 @@ items:
 - item_id: "5fcaf295ab85"
   issue_type: "wording"
   location: "page[55]:r5:c0:L7"
-  published: "يندرج من المنازعات في ولايتها القضائية. (ج/س 710/1436)"
+  published: "يندرج من المنازعات في ولايتها القضائية. (ج/س710/1436)"
   ocr: "يندرج من المنازعات # ولايتها القضائية. (ج/س. 1/1 ) | يندرج من المنازعات  ولايتها القضائية. (ج//س10/1451/9)."
   crop: "work/review/crops/Admin-principles-1439-1441/5fcaf295ab85.png"
   options:
@@ -15958,7 +15958,7 @@ items:
 - item_id: "2908c6e5ccb4"
   issue_type: "wording"
   location: "page[56]:r2:c0:L2"
-  published: "(د/س 11/1438)"
+  published: "(د/س11/1438)"
   ocr: ")1:؟مك/11سر/د( | درس اا"
   crop: "work/review/crops/Admin-principles-1439-1441/2908c6e5ccb4.png"
   options:
@@ -16068,7 +16068,7 @@ items:
 - item_id: "048a427b73bb"
   issue_type: "wording"
   location: "page[56]:r5:c0:L6"
-  published: "ولا قيد. (ج/س 11/1438)"
+  published: "ولا قيد. (ج/س11/1438)"
   ocr: "ولا قيد. (ج/س11498/11) | ولا قيد. (ج//س11 )1191/1"
   crop: "work/review/crops/Admin-principles-1439-1441/048a427b73bb.png"
   options:
@@ -17256,7 +17256,7 @@ items:
 - item_id: "a15436b34736"
   issue_type: "wording"
   location: "page[60]:r4:c1:L0"
-  published: "2،8"
+  published: "2، 8"
   ocr: "4"
   crop: "work/review/crops/Admin-principles-1439-1441/a15436b34736.png"
   options:
@@ -17267,7 +17267,7 @@ items:
 - item_id: "4241b5927e7c"
   issue_type: "wording"
   location: "page[60]:r4:c2:L0"
-  published: "18،49"
+  published: "18، 49"
   ocr: "23"
   crop: "work/review/crops/Admin-principles-1439-1441/4241b5927e7c.png"
   options:
@@ -18158,7 +18158,7 @@ items:
 - item_id: "28b039596d64"
   issue_type: "wording"
   location: "page[63]:r2:c0:L6"
-  published: "(أ/س 223/2/1433)"
+  published: "(أ/س223/2/1433)"
   ocr: ") 11 (آرس؟؟؟/؟/ | 000"
   crop: "work/review/crops/Admin-principles-1439-1441/28b039596d64.png"
   options:
@@ -19082,7 +19082,7 @@ items:
 - item_id: "cb975f33bb6b"
   issue_type: "wording"
   location: "page[67]:r4:c0:L6"
-  published: "كأصل عام. (هـ/س 11/1438)"
+  published: "كأصل عام. (هـ/س11/1438)"
   ocr: ") 11 ؟1/111سر//اه( كأصل عام. | كأصل عام. (ه/رس11/ )1498"
   crop: "work/review/crops/Admin-principles-1439-1441/cb975f33bb6b.png"
   options:
@@ -20391,7 +20391,7 @@ items:
 - item_id: "29fa52978916"
   issue_type: "wording"
   location: "page[71]:r5:c0:L4"
-  published: "هي المعتبرَة في العقد. (ب/561/1439)"
+  published: "هي المعتبَرة في العقد. (ب/561/1439)"
   ocr: "هى المعتبّرة 2 العقد. (ب/4594/0311) | اه المعتبّرة 2 العقد. (ب/ )1459/031"
   crop: "work/review/crops/Admin-principles-1439-1441/29fa52978916.png"
   options:
@@ -21337,7 +21337,7 @@ items:
 - item_id: "f487f92c4aad"
   issue_type: "wording"
   location: "page[75]:r3:c0:L3"
-  published: "تحقيق مصلحة عامة. (ب/س 11/1438)"
+  published: "تحقيق مصلحة عامة. (ب/س11/1438)"
   ocr: "تحقيق مصاحة عامة. (ب//رس1 00 | تحقيق مصلحة عامة. (ب/س111491/1)."
   crop: "work/review/crops/Admin-principles-1439-1441/f487f92c4aad.png"
   options:
@@ -21876,7 +21876,7 @@ items:
 - item_id: "4294e5fcdf0e"
   issue_type: "wording"
   location: "page[77]:r4:c0:L6"
-  published: "(ك/س 710/1436)"
+  published: "(ك/س710/1436)"
   ocr: "كرس 1ر11 | كرس ار"
   crop: "work/review/crops/Admin-principles-1439-1441/4294e5fcdf0e.png"
   options:
@@ -21931,7 +21931,7 @@ items:
 - item_id: "488eaad155fd"
   issue_type: "wording"
   location: "page[77]:r5:c0:L3"
-  published: "إلغاءه. (ل/س 710/1436)"
+  published: "إلغاءه. (ل/س710/1436)"
   ocr: "الغاءه. (ل/ س1075/07غ1) | الغاءه. (ل//س 15/01"
   crop: "work/review/crops/Admin-principles-1439-1441/488eaad155fd.png"
   options:
@@ -22052,7 +22052,7 @@ items:
 - item_id: "84ae2ebf1a09"
   issue_type: "wording"
   location: "page[78]:r1:c0:L2"
-  published: "(ي/س 710/1436)"
+  published: "(ي/س710/1436)"
   ocr: ")1غ55/701س/ى( | 000"
   crop: "work/review/crops/Admin-principles-1439-1441/84ae2ebf1a09.png"
   options:
@@ -22247,15 +22247,6 @@ items:
   - "publish the OCR reading (decision ocr)"
   resolution: "auto_keep"
   basis: "the second reader (Poppler pdftotext) finds every number and word of the published line on the page; OCR misreads it"
-- item_id: "65ed4cadfac7"
-  issue_type: "wording"
-  location: "page[78]:r5:c0:L2"
-  published: "ابتداءً بناء على أمر سامٍ - محكمة الاستئناف بعد صدور نظام المرافعات"
-  ocr: "ابتداءً بناء على أمر سام - محكمة الاستثناف بعد صدور نظام المرافمات"
-  crop: "work/review/crops/Admin-principles-1439-1441/65ed4cadfac7.png"
-  options:
-  - "keep the text-layer reading (decision keep)"
-  - "publish the OCR reading (decision ocr)"
 - item_id: "3c675480dc40"
   issue_type: "wording"
   location: "page[78]:r5:c0:L5"
@@ -24217,7 +24208,7 @@ items:
 - item_id: "37b1fb16a8c3"
   issue_type: "wording"
   location: "page[86]:r2:c0:L4"
-  published: "(أ/س 223/2/1433)"
+  published: "(أ/س223/2/1433)"
   ocr: "0 | س5"
   crop: "work/review/crops/Admin-principles-1439-1441/37b1fb16a8c3.png"
   options:

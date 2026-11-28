@@ -248,24 +248,25 @@ extraction:
   glyphs_by_status:
     cmap: 93474
     compose: 3021
-    drop:duplicate_space: 58
+    drop:duplicate_space: 2
     drop:hamza_mark: 3021
     drop:ligature_continuation: 4538
     drop:tail: 4636
     repair: 14674
-    space: 20277
-  wrap_joins: 1087
-  reference_separations: 334
-  geometry_spaces: 29
+    space: 20333
+  wrap_joins: 1085
+  reference_separations: 383
+  geometry_spaces: 0
   tatweel_runs_removed: 0
-  duplicate_space_glyphs_dropped: 58
+  duplicate_space_glyphs_dropped: 2
+  covered_space_glyphs_dropped: 0
   font_objects:
   - xref: 18118
     name: "TELLKM+GESSTextUltraLight-UltraLight"
     base: "GESSTextUltraLight-UltraLight"
     encoding: "WinAnsiEncoding"
     kind: "simple"
-    cmap_entries: 11
+    cmap_entries: 10
     pages:
     - 1
     - 2
@@ -4060,9 +4061,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[5]:r4:c0:L6"
   class: "index_wording"
-  text: "اعتبار أنها تنظر الدعوى بصفة استثنائية. (أ/س 11/1438)"
+  text: "اعتبار أنها تنظر الدعوى بصفة استثنائية. (أ/س11/1438)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[6]:L0"
@@ -4290,7 +4291,7 @@ lines:
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[6]:r5:c0:L3"
-  class: "index_wording"
+  class: "ruling_reference"
   text: "(155/1439)"
   bold: 0.0
   gap_spaces: 0
@@ -5830,7 +5831,7 @@ lines:
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[11]:r2:c0:L5"
-  class: "index_wording"
+  class: "ruling_reference"
   text: "(أ/ط/ت/2/1440)"
   bold: 0.0
   gap_spaces: 0
@@ -5929,9 +5930,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[11]:r4:c0:L3"
   class: "index_wording"
-  text: "فإنها تكون ملكاً للدولة. (ب/س 223/2/1433)"
+  text: "فإنها تكون ملكاً للدولة. (ب/س223/2/1433)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[11]:r5:c1:L0"
@@ -5964,9 +5965,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[11]:r5:c0:L2"
   class: "index_wording"
-  text: "التعويض عنها لمجرد وضع يده عليها. (ج/س 223/2/1433)"
+  text: "التعويض عنها لمجرد وضع يده عليها. (ج/س223/2/1433)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[11]:r6:c1:L0"
@@ -5999,9 +6000,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[11]:r6:c0:L2"
   class: "index_wording"
-  text: "الأراضي البور. (د/س 223/2/1433)"
+  text: "الأراضي البور. (د/س223/2/1433)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[12]:L0"
@@ -6433,14 +6434,14 @@ lines:
   tatweel_removed: 0
 - loc: "page[13]:r2:c0:L3"
   class: "index_wording"
-  text: "الصحيون، وبينّ الأخطاء المهنية التي تنشأ عنها المسؤولية التأديبية، وحدد"
+  text: "الصحيون، وبيّن الأخطاء المهنية التي تنشأ عنها المسؤولية التأديبية، وحدد"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[13]:r2:c0:L4"
   class: "index_wording"
-  text: "العقوبات عليها، وبينّ الجهة التي تنظر في المخالفات وتوقع العقوبات، وهي"
+  text: "العقوبات عليها، وبيّن الجهة التي تنظر في المخالفات وتوقع العقوبات، وهي"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -6692,9 +6693,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[14]:r2:c0:L3"
   class: "index_wording"
-  text: "تنفي فيها ذلك الاعتماد؛ إذ العبرة بالواقع فعلاً. (هـ/س 2272/1437)"
+  text: "تنفي فيها ذلك الاعتماد؛ إذ العبرة بالواقع فعلاً. (هـ/س2272/1437)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[14]:r3:c1:L0"
@@ -6734,9 +6735,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[14]:r3:c0:L3"
   class: "ruling_reference"
-  text: "(ج/س 2272/1437)"
+  text: "(ج/س2272/1437)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[14]:r4:c1:L0"
@@ -6769,9 +6770,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[14]:r4:c0:L2"
   class: "index_wording"
-  text: "أراضٍ بور. (د/س 2272/1437)"
+  text: "أراضٍ بور. (د/س2272/1437)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[14]:r5:c1:L0"
@@ -7910,9 +7911,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[18]:r3:c0:L0"
   class: "index_wording"
-  text: "• راجع: (حرف د/ دعوى - دعوى التعويض) (د/س 710/1436)"
+  text: "• راجع: (حرف د/ دعوى - دعوى التعويض) (د/س710/1436)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[18]:r4:c1:L0"
@@ -7980,9 +7981,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[18]:r5:c0:L2"
   class: "index_wording"
-  text: "سببية بينهما.(أ/س 2272/1437)"
+  text: "سببية بينهما.(أ/س2272/1437)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[18]:r6:c1:L0"
@@ -8008,9 +8009,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[18]:r6:c0:L1"
   class: "index_wording"
-  text: "وبسقوطه تسقط بقية الأركان تبعاً له. (ب/س 2272/1437)"
+  text: "وبسقوطه تسقط بقية الأركان تبعاً له. (ب/س2272/1437)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[18]:r7:c1:L0"
@@ -8190,7 +8191,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[19]:r3:c0:L4"
   class: "index_wording"
-  text: "يرافقهما من إثباتٍ منتِج، وليس للدائرة إثارة ما لم يُثرَ في سبيل نظرها"
+  text: "يرافقهما من إثباتٍ منتِج، وليس للدائرة إثارة ما لم يُثَر في سبيل نظرها"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -8463,9 +8464,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[20]:r1:c0:L3"
   class: "ruling_reference"
-  text: "(ل/س 710/1436)"
+  text: "(ل/س710/1436)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[20]:r2:c1:L0"
@@ -11669,9 +11670,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[30]:r6:c0:L3"
   class: "index_wording"
-  text: "للمحكمة التصدي له من تلقاء ذاتها. (ط/س 710/1436)"
+  text: "للمحكمة التصدي له من تلقاء ذاتها. (ط/س710/1436)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[30]:r7:c1:L0"
@@ -11704,9 +11705,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[30]:r7:c0:L2"
   class: "index_wording"
-  text: "الدعوى. (ح/س 710/1436)"
+  text: "الدعوى. (ح/س710/1436)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[31]:L0"
@@ -11949,9 +11950,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[31]:r6:c0:L0"
   class: "index_wording"
-  text: "- الصفة شرط لقبول الدعوى والاستمرار فيها. (ز/س 710/1436)"
+  text: "- الصفة شرط لقبول الدعوى والاستمرار فيها. (ز/س710/1436)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[31]:r7:c1:L0"
@@ -12067,7 +12068,7 @@ lines:
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[31]:r9:c0:L3"
-  class: "index_wording"
+  class: "ruling_reference"
   text: "(618/1439)"
   bold: 0.0
   gap_spaces: 0
@@ -12243,9 +12244,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[32]:r3:c0:L4"
   class: "ruling_reference"
-  text: "(هـ/س 710/1436)"
+  text: "(هـ/س710/1436)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[32]:r4:c1:L0"
@@ -12278,9 +12279,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[32]:r4:c0:L2"
   class: "ruling_reference"
-  text: "(و/س 710/1436)"
+  text: "(و/س710/1436)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[32]:r5:c1:L0"
@@ -12418,7 +12419,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[33]:r1:c2:L1"
   class: "page_label"
-  text: "472،70"
+  text: "472، 70"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -12845,7 +12846,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[34]:r3:c0:L0"
   class: "title"
-  text: "• عدم قبول التدخل حال انتفاء صفة المدُخَل:"
+  text: "• عدم قبول التدخل حال انتفاء صفة المُدخَل:"
   bold: 0.97
   gap_spaces: 0
   unresolved: 0
@@ -12894,14 +12895,14 @@ lines:
   tatweel_removed: 0
 - loc: "page[34]:r4:c0:L0"
   class: "title"
-  text: "• اختصام الطرف المدُخل والحكم عليه:"
+  text: "• اختصام الطرف المُدخل والحكم عليه:"
   bold: 0.96
   gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[34]:r4:c0:L1"
   class: "index_wording"
-  text: "لا يعتبر المدُخَل من قبل المحكمة خصماً في الدعوى، فضلاً عن الحكم عليه؛"
+  text: "لا يعتبر المُدخَل من قبل المحكمة خصماً في الدعوى، فضلاً عن الحكم عليه؛"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -12950,7 +12951,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[34]:r5:c0:L1"
   class: "title"
-  text: "المدُخل من قبل محكمة الاستئناف:"
+  text: "المُدخل من قبل محكمة الاستئناف:"
   bold: 1.0
   gap_spaces: 0
   unresolved: 0
@@ -13741,7 +13742,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[37]:r1:c0:L4"
   class: "index_wording"
-  text: "الإدارة المختصة في المحكمة، أو بكتاب مسجَّل مع إشعار بتسلمُّ المدعي"
+  text: "الإدارة المختصة في المحكمة، أو بكتاب مسجَّل مع إشعار بتسلُّم المدعي"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -14874,7 +14875,7 @@ lines:
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[40]:r5:c0:L2"
-  class: "index_wording"
+  class: "ruling_reference"
   text: "(301/1440)"
   bold: 0.0
   gap_spaces: 0
@@ -15665,7 +15666,7 @@ lines:
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[42]:r5:c0:L2"
-  class: "index_wording"
+  class: "ruling_reference"
   text: "(951/1439)"
   bold: 0.0
   gap_spaces: 0
@@ -15862,7 +15863,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[43]:r2:c1:L1"
   class: "number"
-  text: "128،130"
+  text: "128، 130"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -16121,7 +16122,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[43]:r7:c2:L1"
   class: "page_label"
-  text: "198،490"
+  text: "198، 490"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -17766,7 +17767,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[48]:r4:c1:L1"
   class: "number"
-  text: "129،144"
+  text: "129، 144"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -19306,7 +19307,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[53]:r2:c1:L2"
   class: "number"
-  text: "104،107،"
+  text: "104، 107،"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -19544,7 +19545,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[53]:r6:c1:L1"
   class: "number"
-  text: "73،78،145"
+  text: "73، 78، 145"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -19649,7 +19650,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[53]:r7:c0:L1"
   class: "index_wording"
-  text: "خطأ الحكم القضائي في تكييف الواقعة يعد سبباً من الأسباب التي تجُيز"
+  text: "خطأ الحكم القضائي في تكييف الواقعة يعد سبباً من الأسباب التي تُجيز"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -20055,9 +20056,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[55]:r1:c0:L1"
   class: "index_wording"
-  text: "• لا تقبل دعوى التعويض إلا ممن أصابه الضرر. (د/س 710/1436)"
+  text: "• لا تقبل دعوى التعويض إلا ممن أصابه الضرر. (د/س710/1436)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[55]:r2:c1:L0"
@@ -20125,9 +20126,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[55]:r3:c0:L3"
   class: "index_wording"
-  text: "عليها في نظام المرافعات الشرعية.(أ/س 710/1436)"
+  text: "عليها في نظام المرافعات الشرعية.(أ/س710/1436)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[55]:r4:c1:L0"
@@ -20209,9 +20210,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[55]:r4:c0:L9"
   class: "ruling_reference"
-  text: "(ب/س 710/1436)"
+  text: "(ب/س710/1436)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[55]:r5:c1:L0"
@@ -20279,9 +20280,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[55]:r5:c0:L7"
   class: "index_wording"
-  text: "يندرج من المنازعات في ولايتها القضائية. (ج/س 710/1436)"
+  text: "يندرج من المنازعات في ولايتها القضائية. (ج/س710/1436)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[56]:L0"
@@ -20363,9 +20364,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[56]:r2:c0:L2"
   class: "ruling_reference"
-  text: "(د/س 11/1438)"
+  text: "(د/س11/1438)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[56]:r3:c0:L0"
@@ -20482,9 +20483,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[56]:r5:c0:L6"
   class: "index_wording"
-  text: "ولا قيد. (ج/س 11/1438)"
+  text: "ولا قيد. (ج/س11/1438)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[56]:r6:c0:L0"
@@ -20741,7 +20742,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[57]:r3:c0:L1"
   class: "index_wording"
-  text: "السلطات الضبطية التي تمُكِّن الجهة الإدارية من حمل الأفراد على تطبيق"
+  text: "السلطات الضبطية التي تُمكِّن الجهة الإدارية من حمل الأفراد على تطبيق"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -21721,14 +21722,14 @@ lines:
   tatweel_removed: 0
 - loc: "page[60]:r4:c1:L0"
   class: "number"
-  text: "2،8"
+  text: "2، 8"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[60]:r4:c2:L0"
   class: "page_label"
-  text: "18،49"
+  text: "18، 49"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -22658,10 +22659,10 @@ lines:
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[63]:r2:c0:L6"
-  class: "index_wording"
-  text: "(أ/س 223/2/1433)"
+  class: "ruling_reference"
+  text: "(أ/س223/2/1433)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[63]:r3:c1:L0"
@@ -23470,7 +23471,7 @@ lines:
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[66]:r4:c0:L5"
-  class: "index_wording"
+  class: "ruling_reference"
   text: "(280/1440)"
   bold: 0.0
   gap_spaces: 0
@@ -23743,7 +23744,7 @@ lines:
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[67]:r3:c0:L3"
-  class: "index_wording"
+  class: "ruling_reference"
   text: "(151/1439)"
   bold: 0.0
   gap_spaces: 0
@@ -23807,9 +23808,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[67]:r4:c0:L6"
   class: "index_wording"
-  text: "كأصل عام. (هـ/س 11/1438)"
+  text: "كأصل عام. (هـ/س11/1438)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[67]:r5:c1:L0"
@@ -23946,7 +23947,7 @@ lines:
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[68]:r1:c0:L2"
-  class: "index_wording"
+  class: "ruling_reference"
   text: "(301/1440)"
   bold: 0.0
   gap_spaces: 0
@@ -24758,7 +24759,7 @@ lines:
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[70]:r2:c0:L14"
-  class: "index_wording"
+  class: "ruling_reference"
   text: "(168/1440)"
   bold: 0.0
   gap_spaces: 0
@@ -25130,7 +25131,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[71]:r5:c0:L4"
   class: "index_wording"
-  text: "هي المعتبرَة في العقد. (ب/561/1439)"
+  text: "هي المعتبَرة في العقد. (ب/561/1439)"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -26341,9 +26342,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[75]:r3:c0:L3"
   class: "index_wording"
-  text: "تحقيق مصلحة عامة. (ب/س 11/1438)"
+  text: "تحقيق مصلحة عامة. (ب/س11/1438)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[75]:r4:c1:L0"
@@ -26978,9 +26979,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[77]:r4:c0:L6"
   class: "ruling_reference"
-  text: "(ك/س 710/1436)"
+  text: "(ك/س710/1436)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[77]:r5:c1:L0"
@@ -27020,9 +27021,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[77]:r5:c0:L3"
   class: "index_wording"
-  text: "إلغاءه. (ل/س 710/1436)"
+  text: "إلغاءه. (ل/س710/1436)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[77]:r6:c1:L0"
@@ -27181,9 +27182,9 @@ lines:
   tatweel_removed: 0
 - loc: "page[78]:r1:c0:L2"
   class: "ruling_reference"
-  text: "(ي/س 710/1436)"
+  text: "(ي/س710/1436)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[78]:r2:c1:L0"
@@ -28406,7 +28407,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[82]:r1:c0:L2"
   class: "index_wording"
-  text: "على درجتين عند الحكم على الطرف المدُخل من قبل محكمة الاستئناف)"
+  text: "على درجتين عند الحكم على الطرف المُدخل من قبل محكمة الاستئناف)"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -29315,7 +29316,7 @@ lines:
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[85]:r1:c0:L3"
-  class: "index_wording"
+  class: "ruling_reference"
   text: "(937/1440)"
   bold: 0.0
   gap_spaces: 0
@@ -29672,10 +29673,10 @@ lines:
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[86]:r2:c0:L4"
-  class: "index_wording"
-  text: "(أ/س 223/2/1433)"
+  class: "ruling_reference"
+  text: "(أ/س223/2/1433)"
   bold: 0.0
-  gap_spaces: 1
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[86]:r3:c1:L0"
@@ -30176,7 +30177,7 @@ lines:
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[87]:r6:c0:L2"
-  class: "index_wording"
+  class: "ruling_reference"
   text: "(951/1439)"
   bold: 0.0
   gap_spaces: 0
@@ -30491,7 +30492,7 @@ lines:
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[88]:r6:c0:L2"
-  class: "index_wording"
+  class: "ruling_reference"
   text: "(301/1440)"
   bold: 0.0
   gap_spaces: 0
@@ -30611,7 +30612,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[90]:r0:c3:L0"
   class: "table_header"
-  text: "رقمالحكمفي"
+  text: "رقم الحكم في"
   bold: 1.0
   gap_spaces: 0
   unresolved: 0
@@ -31199,7 +31200,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[91]:r0:c3:L0"
   class: "table_header"
-  text: "رقمالحكمفي"
+  text: "رقم الحكم في"
   bold: 1.0
   gap_spaces: 0
   unresolved: 0
@@ -31787,7 +31788,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[92]:r0:c3:L0"
   class: "table_header"
-  text: "رقمالحكمفي"
+  text: "رقم الحكم في"
   bold: 1.0
   gap_spaces: 0
   unresolved: 0
@@ -32375,7 +32376,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[93]:r0:c3:L0"
   class: "table_header"
-  text: "رقمالحكمفي"
+  text: "رقم الحكم في"
   bold: 1.0
   gap_spaces: 0
   unresolved: 0
@@ -32963,7 +32964,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[94]:r0:c3:L0"
   class: "table_header"
-  text: "رقمالحكمفي"
+  text: "رقم الحكم في"
   bold: 1.0
   gap_spaces: 0
   unresolved: 0
@@ -33551,7 +33552,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[95]:r0:c3:L0"
   class: "table_header"
-  text: "رقمالحكمفي"
+  text: "رقم الحكم في"
   bold: 1.0
   gap_spaces: 0
   unresolved: 0
@@ -34139,7 +34140,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[96]:r0:c3:L0"
   class: "table_header"
-  text: "رقمالحكمفي"
+  text: "رقم الحكم في"
   bold: 1.0
   gap_spaces: 0
   unresolved: 0
@@ -34727,7 +34728,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[97]:r0:c3:L0"
   class: "table_header"
-  text: "رقمالحكمفي"
+  text: "رقم الحكم في"
   bold: 1.0
   gap_spaces: 0
   unresolved: 0
@@ -35315,7 +35316,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[98]:r0:c3:L0"
   class: "table_header"
-  text: "رقمالحكمفي"
+  text: "رقم الحكم في"
   bold: 1.0
   gap_spaces: 0
   unresolved: 0
@@ -35903,7 +35904,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[99]:r0:c3:L0"
   class: "table_header"
-  text: "رقمالحكمفي"
+  text: "رقم الحكم في"
   bold: 1.0
   gap_spaces: 0
   unresolved: 0
@@ -39724,7 +39725,7 @@ blocks:
   labels:
   - "290"
   references:
-  - "(أ/س 11/1438)"
+  - "(أ/س11/1438)"
   title_ar: "أثر اختصاص المحكمة بنظر الدعوى بموجب أمر استثنائي"
   title_basis: "bullet_title"
   hierarchy:
@@ -39778,7 +39779,8 @@ blocks:
   - "38"
   labels:
   - "214"
-  references: []
+  references:
+  - "(199/1439)"
   title_ar: "الدعاوى المتعلقة بالعقود الإدارية"
   title_basis: "bullet_title"
   hierarchy:
@@ -39788,10 +39790,11 @@ blocks:
     subtopic_label: "أولاً/"
     subtopic_title: "الاختصاص الولائي"
   paragraphs:
-  - "- إذا اقتصر طلب الجهة الإدارية على طلب الحكم بمبلغ عقد موثق فإن ذلك مما يختص به قاضي التنفيذ.(199/1439)"
+  - "- إذا اقتصر طلب الجهة الإدارية على طلب الحكم بمبلغ عقد موثق فإن ذلك مما يختص به قاضي التنفيذ."
   wrap_joins:
   - "page[6]:r2:c0:L2 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[6]:r2:c0:L2"
   continues_block: null
 - loc: "page[6]:r3"
   kind: "sibling"
@@ -39849,7 +39852,8 @@ blocks:
   - "5"
   labels:
   - "29"
-  references: []
+  references:
+  - "(155/1439)"
   title_ar: "عقود جمعيات النفع العام"
   title_basis: "bullet_title"
   hierarchy:
@@ -39860,7 +39864,6 @@ blocks:
     subtopic_title: "الاختصاص الولائي"
   paragraphs:
   - "العقود المبرمة من جمعيات النفع العام مع الشركات التجارية لا تعد عقوداً إدارية، فلا تختص محاكم الديوان بنظر المنازعة في تلك العقود."
-  - "(155/1439)"
   wrap_joins:
   - "page[6]:r5:c0:L2 joined to previous line"
   reference_separations: []
@@ -40064,7 +40067,8 @@ blocks:
   - "86"
   labels:
   - "476"
-  references: []
+  references:
+  - "(942/1439)"
   title_ar: "الدعاوى المتعلقة بالعقار"
   title_basis: "bullet_title"
   hierarchy:
@@ -40074,11 +40078,12 @@ blocks:
     subtopic_label: "أولاً/"
     subtopic_title: "الاختصاص الولائي"
   paragraphs:
-  - "- المحاكم الإدارية تختص بكافة دعاوى الاعتراض على القرارات الإدارية، دون أن يؤثر على ذلك كون القرار الإداري متعلقاً بعقار؛ لشمول ولاية المحاكم الإدارية لذلك وفقاً للنظام. (942/1439)"
+  - "- المحاكم الإدارية تختص بكافة دعاوى الاعتراض على القرارات الإدارية، دون أن يؤثر على ذلك كون القرار الإداري متعلقاً بعقار؛ لشمول ولاية المحاكم الإدارية لذلك وفقاً للنظام."
   wrap_joins:
   - "page[7]:r5:c0:L1 joined to previous line"
   - "page[7]:r5:c0:L2 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[7]:r5:c0:L2"
   continues_block: 21
 - loc: "page[7]:r6"
   kind: "sibling"
@@ -40282,7 +40287,8 @@ blocks:
   - "111"
   labels:
   - "596"
-  references: []
+  references:
+  - "(1326/1440)"
   title_ar: "الدعاوى المتعلقة بنظام مكافحة الغش التجاري"
   title_basis: "bullet_title"
   hierarchy:
@@ -40292,7 +40298,7 @@ blocks:
     subtopic_label: "أولاً/"
     subtopic_title: "الاختصاص الولائي"
   paragraphs:
-  - "انتهاء الحكم محل الاعتراض إلى عدم الاختصاص الولائي؛ تأسيساً على أن محل الدعوى من الأمور الضبطية- موضوع الدعوى مطالبة تعويضٍ ناشئةٍ عن تطبيق أحكام نظام مكافحة الغش التجاري- الثابت تعديل النظام بما يفيد إلغاء اختصاص ديوان المظالم بنظر هذه الدعاوى، وإحالة ذلك إلى المحكمة المختصة بالفصل في الدعاوى والمخالفات المتعلقة بالأنظمة التجارية، والتي لها علاقة مباشرة بالمنازعات التجارية ممثلة بالقضاء التجاري؛ فبانت نتيجة الحكم صحيحة مع تعديل سببه إلى خروج المنازعة عن الاختصاص الولائي للقضاء الإداري، ودخولها في ولاية القضاء العام؛ بناء على تعديل نظام مكافحة الغش التجاري. (1326/1440)"
+  - "انتهاء الحكم محل الاعتراض إلى عدم الاختصاص الولائي؛ تأسيساً على أن محل الدعوى من الأمور الضبطية- موضوع الدعوى مطالبة تعويضٍ ناشئةٍ عن تطبيق أحكام نظام مكافحة الغش التجاري- الثابت تعديل النظام بما يفيد إلغاء اختصاص ديوان المظالم بنظر هذه الدعاوى، وإحالة ذلك إلى المحكمة المختصة بالفصل في الدعاوى والمخالفات المتعلقة بالأنظمة التجارية، والتي لها علاقة مباشرة بالمنازعات التجارية ممثلة بالقضاء التجاري؛ فبانت نتيجة الحكم صحيحة مع تعديل سببه إلى خروج المنازعة عن الاختصاص الولائي للقضاء الإداري، ودخولها في ولاية القضاء العام؛ بناء على تعديل نظام مكافحة الغش التجاري."
   wrap_joins:
   - "page[9]:r1:c0:L2 joined to previous line"
   - "page[9]:r1:c0:L3 joined to previous line"
@@ -40302,7 +40308,8 @@ blocks:
   - "page[9]:r1:c0:L7 joined to previous line"
   - "page[9]:r1:c0:L8 joined to previous line"
   - "page[9]:r1:c0:L9 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[9]:r1:c0:L9"
   continues_block: null
 - loc: "page[9]:r2"
   kind: "entry"
@@ -40395,9 +40402,9 @@ blocks:
     subtopic_label: "أولاً/"
     subtopic_title: "الاختصاص الولائي"
   paragraphs:
-  - "راجع: (حرف ت/ تراخيص - بلدية - التضرر من الترخيص لعقار مجاور"
-  - "- المختص بنظره)"
-  wrap_joins: []
+  - "راجع: (حرف ت/ تراخيص - بلدية - التضرر من الترخيص لعقار مجاور - المختص بنظره)"
+  wrap_joins:
+  - "page[9]:r5:c0:L2 joined to previous line"
   reference_separations:
   - "page[9]:r5:c0:L2"
   continues_block: null
@@ -40462,7 +40469,9 @@ blocks:
   labels:
   - "62"
   - "390"
-  references: []
+  references:
+  - "(240/1439)"
+  - "(737/1439)"
   title_ar: "شرط إقامة الدليل على تعلق الدعوى بفرع المدعى عليها"
   title_basis: "bullet_title"
   hierarchy:
@@ -40472,12 +40481,13 @@ blocks:
     subtopic_label: "ثانياً/"
     subtopic_title: "الاختصاص المكاني"
   paragraphs:
-  - "مقتضى نص النظام في الاختصاص المكاني لمحاكم الديوان أن الاختصاص المكاني يكون للمحكمة التي يقع في دائرة اختصاصها مقر المدعى عليها، ما لم يقم دليل من الأوراق على أن الدعوى متعلقة بفرع من فروع المدعى عليها.(240/1439) (737/1439)"
+  - "مقتضى نص النظام في الاختصاص المكاني لمحاكم الديوان أن الاختصاص المكاني يكون للمحكمة التي يقع في دائرة اختصاصها مقر المدعى عليها، ما لم يقم دليل من الأوراق على أن الدعوى متعلقة بفرع من فروع المدعى عليها."
   wrap_joins:
   - "page[10]:r2:c0:L2 joined to previous line"
   - "page[10]:r2:c0:L3 joined to previous line"
   - "page[10]:r2:c0:L4 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[10]:r2:c0:L4"
   continues_block: null
 - loc: "page[10]:r3"
   kind: "entry"
@@ -40485,7 +40495,8 @@ blocks:
   - "88"
   labels:
   - "484"
-  references: []
+  references:
+  - "(ب/ط/ت/2/1440)"
   title_ar: "معيار تحديد المحكمة المختصة مكانياً بنظر الدعوى العقدية"
   title_basis: "bullet_title"
   hierarchy:
@@ -40495,11 +40506,12 @@ blocks:
     subtopic_label: "ثانياً/"
     subtopic_title: "الاختصاص المكاني"
   paragraphs:
-  - "ينحصر الاختصاص المكاني بمكان المقر الرئيسي للجهة الإدارية المتعاقدة، أو فرعها شريطة أن يتعلق العقد بذلك الفرع؛ ولا اعتبار لمكان توقيع العقد ولا تنفيذه بمفردهما في تحديد الاختصاص المكاني. (ب/ط/ت/2/1440)"
+  - "ينحصر الاختصاص المكاني بمكان المقر الرئيسي للجهة الإدارية المتعاقدة، أو فرعها شريطة أن يتعلق العقد بذلك الفرع؛ ولا اعتبار لمكان توقيع العقد ولا تنفيذه بمفردهما في تحديد الاختصاص المكاني."
   wrap_joins:
   - "page[10]:r3:c0:L2 joined to previous line"
   - "page[10]:r3:c0:L3 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[10]:r3:c0:L3"
   continues_block: null
 - loc: "page[10]:r4"
   kind: "entry"
@@ -40604,7 +40616,8 @@ blocks:
   - "88"
   labels:
   - "484"
-  references: []
+  references:
+  - "(أ/ط/ت/2/1440)"
   title_ar: "المختص بالفصل فيه"
   title_basis: "bullet_title"
   hierarchy:
@@ -40615,7 +40628,6 @@ blocks:
     subtopic_title: "تنازع الاختصاص بين محاكم ديوان المظالم"
   paragraphs:
   - "تختص المحكمة الإدارية العليا بالفصل في تنازع الاختصاص النوعي والمكاني بين محاكم ديوان المظالم، أما الاختصاص الولائي فمرده إلى لجنة تنازع الاختصاص المنصوص عليها في نظام ديوان المظالم."
-  - "(أ/ط/ت/2/1440)"
   wrap_joins:
   - "page[11]:r2:c0:L3 joined to previous line"
   - "page[11]:r2:c0:L4 joined to previous line"
@@ -40627,7 +40639,8 @@ blocks:
   - "53"
   labels:
   - "316"
-  references: []
+  references:
+  - "(ب/س223/2/1433)"
   title_ar: "ضابط ملكية الدولة للأراضي الخالية من الملكية"
   title_basis: "subtopic_line"
   hierarchy:
@@ -40637,11 +40650,12 @@ blocks:
     subtopic_label: "أولاً/"
     subtopic_title: "ضابط ملكية الدولة للأراضي الخالية من الملكية"
   paragraphs:
-  - "الأراضي التي لا يملك عليها أصحابها صكوكاً شرعية تثبت ملكيتهم لها، أو مستمسكات شرعية تبرر وضع اليد عليها من إقطاع، أو منح، أو نحوهما، فإنها تكون ملكاً للدولة. (ب/س 223/2/1433)"
+  - "الأراضي التي لا يملك عليها أصحابها صكوكاً شرعية تثبت ملكيتهم لها، أو مستمسكات شرعية تبرر وضع اليد عليها من إقطاع، أو منح، أو نحوهما، فإنها تكون ملكاً للدولة."
   wrap_joins:
   - "page[11]:r4:c0:L2 joined to previous line"
   - "page[11]:r4:c0:L3 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[11]:r4:c0:L3"
   continues_block: null
 - loc: "page[11]:r5"
   kind: "entry"
@@ -40649,7 +40663,8 @@ blocks:
   - "53"
   labels:
   - "316"
-  references: []
+  references:
+  - "(ج/س223/2/1433)"
   title_ar: "وضع اليد على الأراضي المملوكة للدولة"
   title_basis: "subtopic_line"
   hierarchy:
@@ -40659,10 +40674,11 @@ blocks:
     subtopic_label: "ثانياً/"
     subtopic_title: "وضع اليد على الأراضي المملوكة للدولة"
   paragraphs:
-  - "ليس لواضع اليد على الأراضي المملوكة للدولة حق في استغلالها، أو التعويض عنها لمجرد وضع يده عليها. (ج/س 223/2/1433)"
+  - "ليس لواضع اليد على الأراضي المملوكة للدولة حق في استغلالها، أو التعويض عنها لمجرد وضع يده عليها."
   wrap_joins:
   - "page[11]:r5:c0:L2 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[11]:r5:c0:L2"
   continues_block: null
 - loc: "page[11]:r6"
   kind: "entry"
@@ -40670,7 +40686,8 @@ blocks:
   - "53"
   labels:
   - "316"
-  references: []
+  references:
+  - "(د/س223/2/1433)"
   title_ar: "الطريق النظامي لوضع اليد على الأراضي البور"
   title_basis: "subtopic_line"
   hierarchy:
@@ -40680,10 +40697,11 @@ blocks:
     subtopic_label: "ثالثاً/"
     subtopic_title: "الطريق النظامي لوضع اليد على الأراضي البور"
   paragraphs:
-  - "لا يجوز وضع اليد على الأراضي بحجة إحيائها إلا وفقاً لأحكام نظام توزيع الأراضي البور. (د/س 223/2/1433)"
+  - "لا يجوز وضع اليد على الأراضي بحجة إحيائها إلا وفقاً لأحكام نظام توزيع الأراضي البور."
   wrap_joins:
   - "page[11]:r6:c0:L2 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[11]:r6:c0:L2"
   continues_block: null
 - loc: "page[12]:r1"
   kind: "entry"
@@ -40847,7 +40865,7 @@ blocks:
     subtopic_label: "ثانياً/"
     subtopic_title: "تأديب الممارس الصحي"
   paragraphs:
-  - "تضمن نظام مزاولة المهن الصحية القواعد الإجرائية المنظمة للمسؤولية التأديبية للموظفين الذين ينطبق عليهم هذا النظام وهم الممارسون الصحيون، وبينّ الأخطاء المهنية التي تنشأ عنها المسؤولية التأديبية، وحدد العقوبات عليها، وبينّ الجهة التي تنظر في المخالفات وتوقع العقوبات، وهي لجان النظر في المخالفات الطبية في وزارة الصحة المنصوص عليها في النظام، إلى جانب المحاكم الإدارية كجهة طعن في قرارات هذه اللجان."
+  - "تضمن نظام مزاولة المهن الصحية القواعد الإجرائية المنظمة للمسؤولية التأديبية للموظفين الذين ينطبق عليهم هذا النظام وهم الممارسون الصحيون، وبيّن الأخطاء المهنية التي تنشأ عنها المسؤولية التأديبية، وحدد العقوبات عليها، وبيّن الجهة التي تنظر في المخالفات وتوقع العقوبات، وهي لجان النظر في المخالفات الطبية في وزارة الصحة المنصوص عليها في النظام، إلى جانب المحاكم الإدارية كجهة طعن في قرارات هذه اللجان."
   wrap_joins:
   - "page[13]:r2:c0:L2 joined to previous line"
   - "page[13]:r2:c0:L3 joined to previous line"
@@ -40913,7 +40931,7 @@ blocks:
   labels:
   - "263"
   references:
-  - "(هـ/س 2272/1437)"
+  - "(هـ/س2272/1437)"
   title_ar: "المعتبر حال تناقض إفادة الجهة الإدارية عن اعتماد المخطط من عدمه"
   title_basis: "subtopic_line"
   hierarchy:
@@ -40936,7 +40954,7 @@ blocks:
   labels:
   - "263"
   references:
-  - "(ج/س 2272/1437)"
+  - "(ج/س2272/1437)"
   title_ar: "اعتبار اعتماد المخطط قرينةً للتملك"
   title_basis: "subtopic_line"
   hierarchy:
@@ -40958,7 +40976,7 @@ blocks:
   labels:
   - "263"
   references:
-  - "(د/س 2272/1437)"
+  - "(د/س2272/1437)"
   title_ar: "إزالة مزارع غير معتمدة"
   title_basis: "subtopic_line"
   hierarchy:
@@ -41028,7 +41046,8 @@ blocks:
   - "43"
   labels:
   - "240"
-  references: []
+  references:
+  - "(ج/هـ37/ت/4/1422)"
   title_ar: "اعتماد المخططات على الأراضي المحملة بحقوق الارتفاق"
   title_basis: "subtopic_line"
   hierarchy:
@@ -41038,10 +41057,11 @@ blocks:
     subtopic_label: "أولاً/"
     subtopic_title: "اعتماد المخططات على الأراضي المحملة بحقوق الارتفاق"
   paragraphs:
-  - "تنفيذ المخططات على الأراضي المحتوية على مساييل لا يلزم منه وقوع الضرر على الأملاك المختصة بتلك المساييل. (ج/هـ37/ت/4/1422)"
+  - "تنفيذ المخططات على الأراضي المحتوية على مساييل لا يلزم منه وقوع الضرر على الأملاك المختصة بتلك المساييل."
   wrap_joins:
   - "page[15]:r2:c0:L2 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[15]:r2:c0:L2"
   continues_block: null
 - loc: "page[15]:r3"
   kind: "entry"
@@ -41049,7 +41069,8 @@ blocks:
   - "43"
   labels:
   - "240"
-  references: []
+  references:
+  - "(د/هـ37/ت/4/1422)"
   title_ar: "أثر إلغاء المخططات الواقعة على الأراضي المحملة بحقوق الارتفاق"
   title_basis: "subtopic_line"
   hierarchy:
@@ -41059,14 +41080,15 @@ blocks:
     subtopic_label: "ثانياً/"
     subtopic_title: "أثر إلغاء المخططات الواقعة على الأراضي المحملة بحقوق الارتفاق"
   paragraphs:
-  - "حظر المنظم التصرف في المساييل التي لا تزال الأملاك المختصة بها قائمة، إذا كان ذلك التصرف يحرم المالك من ماء سيله أو يقلله عليه - لا يستقيم الحكم بإلغاء المخطط الواقع على الأرض المحتوية على المساييل استناداً إلى أن مزارع المدعي المختصة بها لا تزال قائمة؛ لأن من شأن ذلك الحكم تمليك المدعي لتلك المساييل وغل يد جهة الإدارة عن التصرف فيها باعتبارها أملاكاً عمومية. (د/هـ37/ت/4/1422)"
+  - "حظر المنظم التصرف في المساييل التي لا تزال الأملاك المختصة بها قائمة، إذا كان ذلك التصرف يحرم المالك من ماء سيله أو يقلله عليه - لا يستقيم الحكم بإلغاء المخطط الواقع على الأرض المحتوية على المساييل استناداً إلى أن مزارع المدعي المختصة بها لا تزال قائمة؛ لأن من شأن ذلك الحكم تمليك المدعي لتلك المساييل وغل يد جهة الإدارة عن التصرف فيها باعتبارها أملاكاً عمومية."
   wrap_joins:
   - "page[15]:r3:c0:L3 joined to previous line"
   - "page[15]:r3:c0:L4 joined to previous line"
   - "page[15]:r3:c0:L5 joined to previous line"
   - "page[15]:r3:c0:L6 joined to previous line"
   - "page[15]:r3:c0:L7 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[15]:r3:c0:L7"
   continues_block: null
 - loc: "page[15]:r4"
   kind: "entry"
@@ -41074,7 +41096,8 @@ blocks:
   - "43"
   labels:
   - "241"
-  references: []
+  references:
+  - "(هـ/هـ37/ت/4/1422)"
   title_ar: "تعويض المتضرر من اعتماد المخططات على الأراضي المحملة بحقوق الارتفاق"
   title_basis: "subtopic_line"
   hierarchy:
@@ -41084,11 +41107,12 @@ blocks:
     subtopic_label: "ثالثاً/"
     subtopic_title: "تعويض المتضرر من اعتماد المخططات على الأراضي المحملة بحقوق الارتفاق"
   paragraphs:
-  - "متى ما ترتب على تنفيذ المخططات على الأراضي المحتوية على المساييل إلحاق أضرار بأصحاب الأملاك المختصة بها فلهم المطالبة بالتعويض عند توافر متطلباته وبحسب الأحوال. (هـ/هـ37/ت/4/1422)"
+  - "متى ما ترتب على تنفيذ المخططات على الأراضي المحتوية على المساييل إلحاق أضرار بأصحاب الأملاك المختصة بها فلهم المطالبة بالتعويض عند توافر متطلباته وبحسب الأحوال."
   wrap_joins:
   - "page[15]:r4:c0:L3 joined to previous line"
   - "page[15]:r4:c0:L4 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[15]:r4:c0:L4"
   continues_block: null
 - loc: "page[15]:r5"
   kind: "see_also"
@@ -41399,7 +41423,7 @@ blocks:
   labels:
   - "83"
   references:
-  - "(د/س 710/1436)"
+  - "(د/س710/1436)"
   title_ar: "الصفة في دعوى التعويض"
   title_basis: "subtopic_line"
   hierarchy:
@@ -41445,7 +41469,7 @@ blocks:
   labels:
   - "263"
   references:
-  - "(أ/س 2272/1437)"
+  - "(أ/س2272/1437)"
   title_ar: "أركان التعويض"
   title_basis: "subtopic_line"
   hierarchy:
@@ -41468,7 +41492,7 @@ blocks:
   labels:
   - "263"
   references:
-  - "(ب/س 2272/1437)"
+  - "(ب/س2272/1437)"
   title_ar: "أركان التعويض"
   title_basis: "subtopic_line"
   hierarchy:
@@ -41573,7 +41597,7 @@ blocks:
     subtopic_label: "ثالثاً/"
     subtopic_title: "المسؤولية في التعويض"
   paragraphs:
-  - "استجلاء حقيقة المسؤولية في المطالبة بالتعويض من جهة تحديد كونها هل هي عقدية أو تقصيرية؟ إنما يكون من خلال الدعوى، والإجابة، وما يرافقهما من إثباتٍ منتِج، وليس للدائرة إثارة ما لم يُثرَ في سبيل نظرها ذلك."
+  - "استجلاء حقيقة المسؤولية في المطالبة بالتعويض من جهة تحديد كونها هل هي عقدية أو تقصيرية؟ إنما يكون من خلال الدعوى، والإجابة، وما يرافقهما من إثباتٍ منتِج، وليس للدائرة إثارة ما لم يُثَر في سبيل نظرها ذلك."
   wrap_joins:
   - "page[19]:r3:c0:L3 joined to previous line"
   - "page[19]:r3:c0:L4 joined to previous line"
@@ -41608,7 +41632,8 @@ blocks:
   - "43"
   labels:
   - "241"
-  references: []
+  references:
+  - "(هـ/هـ37/ت/4/1422)"
   title_ar: "استحقاق التعويض عن حق الارتفاق"
   title_basis: "subtopic_line"
   hierarchy:
@@ -41618,10 +41643,11 @@ blocks:
     subtopic_label: "خامساً/"
     subtopic_title: "استحقاق التعويض عن حق الارتفاق"
   paragraphs:
-  - "راجع: (حرف ت/ تخطيط عمراني - تعويض المتضرر من اعتماد المخططات على الأراضي المحملة بحقوق الارتفاق) (هـ/هـ37/ت/4/1422)"
+  - "راجع: (حرف ت/ تخطيط عمراني - تعويض المتضرر من اعتماد المخططات على الأراضي المحملة بحقوق الارتفاق)"
   wrap_joins:
   - "page[19]:r5:c0:L2 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[19]:r5:c0:L2"
   continues_block: null
 - loc: "page[19]:r6"
   kind: "entry"
@@ -41629,7 +41655,8 @@ blocks:
   - "17"
   labels:
   - "98"
-  references: []
+  references:
+  - "(151/1439)"
   title_ar: "تعويض المتضرر من الوعد بالتعاقد"
   title_basis: "subtopic_line"
   hierarchy:
@@ -41639,7 +41666,7 @@ blocks:
     subtopic_label: "سادساً/"
     subtopic_title: "تعويض المتضرر من الوعد بالتعاقد"
   paragraphs:
-  - "قيام الجهة الإدارية بالإعلان عن رغبتها في استئجار مبنى بمواصفات معينة، مما جعل صاحبة المبنى محل الدعوى تتقدم بعرضها الذي وافقت عليه الجهة الإدارية بعد إجراء التعديلات اللازمة، إلا أن أحد المجاورين تقدم بشكوى ضد صاحبة المبنى لدى المحكمة العامة - صدور حكم قضائي بمنع صاحبة المبنى من تأجير عقارها على الجهة الإدارية، وتنفيذاً للحكم صرفت الجهة الإدارية النظر عن استئجاره - صدور الحكم المعترَض عليه بإلزام الجهة الإدارية بتحمل تبعة تصرفها وذلك بدفع نصف تكاليف إعادة حال المبنى على ما كان عليه - تأسيس المعترضة اعتراضها على القصور في تسبيب الحكم؛ لوجود تعارض بين تحميل الجهة الإدارية تبعة تصرفها ثم إلزامها بدفع نصف التكاليف فقط - انتهاء المحكمة إلى أن ذلك ليس تعارضاً؛ إذ إن تحمل تبعة التصرف يكون بالقدر الذي يساوي تلك التبعة، حيث إن الجهة الإدارية لم يكن لها يد في إنهاء التعاقد؛ لصدور حكم قضائي بمنع المعترضة من تأجير عقارها، مع تقصيرها في الإيفاء بمتطلبات عقد التأجير.(151/1439)"
+  - "قيام الجهة الإدارية بالإعلان عن رغبتها في استئجار مبنى بمواصفات معينة، مما جعل صاحبة المبنى محل الدعوى تتقدم بعرضها الذي وافقت عليه الجهة الإدارية بعد إجراء التعديلات اللازمة، إلا أن أحد المجاورين تقدم بشكوى ضد صاحبة المبنى لدى المحكمة العامة - صدور حكم قضائي بمنع صاحبة المبنى من تأجير عقارها على الجهة الإدارية، وتنفيذاً للحكم صرفت الجهة الإدارية النظر عن استئجاره - صدور الحكم المعترَض عليه بإلزام الجهة الإدارية بتحمل تبعة تصرفها وذلك بدفع نصف تكاليف إعادة حال المبنى على ما كان عليه - تأسيس المعترضة اعتراضها على القصور في تسبيب الحكم؛ لوجود تعارض بين تحميل الجهة الإدارية تبعة تصرفها ثم إلزامها بدفع نصف التكاليف فقط - انتهاء المحكمة إلى أن ذلك ليس تعارضاً؛ إذ إن تحمل تبعة التصرف يكون بالقدر الذي يساوي تلك التبعة، حيث إن الجهة الإدارية لم يكن لها يد في إنهاء التعاقد؛ لصدور حكم قضائي بمنع المعترضة من تأجير عقارها، مع تقصيرها في الإيفاء بمتطلبات عقد التأجير."
   wrap_joins:
   - "page[19]:r6:c0:L2 joined to previous line"
   - "page[19]:r6:c0:L3 joined to previous line"
@@ -41654,7 +41681,8 @@ blocks:
   - "page[19]:r6:c0:L12 joined to previous line"
   - "page[19]:r6:c0:L13 joined to previous line"
   - "page[19]:r6:c0:L14 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[19]:r6:c0:L14"
   continues_block: null
 - loc: "page[20]:r1"
   kind: "see_also"
@@ -41663,7 +41691,7 @@ blocks:
   labels:
   - "84"
   references:
-  - "(ل/س 710/1436)"
+  - "(ل/س710/1436)"
   title_ar: "إبقاء القرار مع أحقية المتضرر منه للتعويض"
   title_basis: "bullet_title"
   hierarchy:
@@ -42277,7 +42305,8 @@ blocks:
   - "25"
   labels:
   - "143"
-  references: []
+  references:
+  - "(381/1439)"
   title_ar: "مناط استحقاقه بدل الابتعاث للأفراد"
   title_basis: "bullet_title"
   hierarchy:
@@ -42287,14 +42316,15 @@ blocks:
     subtopic_label: null
     subtopic_title: null
   paragraphs:
-  - "نصوص نظام خدمة الأفراد ولائحته التنفيذية ما يزت بين الابتعاث لغرض الدراسة وبين الابتعاث لغرض التدريب؛ فأعطت من يبتعث للدراسة خارج المملكة يومياً مبلغاً مقطوعاً، في حين أنه في الابتعاث للدورات التدريبية داخل المملكة نصت على إعطاء المبتعث نسبة من الراتب وليس مبلغاً مقطوعاً؛ مما يعني قصر إعطاء بدل الابتعاث للمبتعث في الداخل على المبتعث للتدريب فقط. (381/1439)"
+  - "نصوص نظام خدمة الأفراد ولائحته التنفيذية ما يزت بين الابتعاث لغرض الدراسة وبين الابتعاث لغرض التدريب؛ فأعطت من يبتعث للدراسة خارج المملكة يومياً مبلغاً مقطوعاً، في حين أنه في الابتعاث للدورات التدريبية داخل المملكة نصت على إعطاء المبتعث نسبة من الراتب وليس مبلغاً مقطوعاً؛ مما يعني قصر إعطاء بدل الابتعاث للمبتعث في الداخل على المبتعث للتدريب فقط."
   wrap_joins:
   - "page[25]:r5:c0:L2 joined to previous line"
   - "page[25]:r5:c0:L3 joined to previous line"
   - "page[25]:r5:c0:L4 joined to previous line"
   - "page[25]:r5:c0:L5 joined to previous line"
   - "page[25]:r5:c0:L6 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[25]:r5:c0:L6"
   continues_block: null
 - loc: "page[26]:r1"
   kind: "entry"
@@ -42869,7 +42899,7 @@ blocks:
   labels:
   - "83"
   references:
-  - "(ط/س 710/1436)"
+  - "(ط/س710/1436)"
   title_ar: "الدفع بها"
   title_basis: "bullet_title"
   hierarchy:
@@ -42893,7 +42923,7 @@ blocks:
   labels:
   - "83"
   references:
-  - "(ح/س 710/1436)"
+  - "(ح/س710/1436)"
   title_ar: "التحقق منها"
   title_basis: "bullet_title"
   hierarchy:
@@ -43035,7 +43065,7 @@ blocks:
   labels:
   - "83"
   references:
-  - "(ز/س 710/1436)"
+  - "(ز/س710/1436)"
   title_ar: "شرط استمرارها"
   title_basis: "bullet_title"
   hierarchy:
@@ -43101,7 +43131,8 @@ blocks:
   - "64"
   labels:
   - "387"
-  references: []
+  references:
+  - "(618/1439)"
   title_ar: "التوكل عن بعض الورثة فيما يخص التركة"
   title_basis: "bullet_title"
   hierarchy:
@@ -43112,7 +43143,6 @@ blocks:
     subtopic_title: "الصفة في الدعوى"
   paragraphs:
   - "الوارث خصم عن باقي الورثة في الدعاوى التي ترفع من أو على التركة شريطة أن يكون الوارث طالباً الحكم للتركة نفسها ولمصلحة التركة ذاتها."
-  - "(618/1439)"
   wrap_joins:
   - "page[31]:r9:c0:L2 joined to previous line"
   reference_separations: []
@@ -43173,7 +43203,7 @@ blocks:
   labels:
   - "83"
   references:
-  - "(هـ/س 710/1436)"
+  - "(هـ/س710/1436)"
   title_ar: "اعتبارها منشأً للصفة فيها"
   title_basis: "bullet_title"
   hierarchy:
@@ -43195,7 +43225,7 @@ blocks:
   labels:
   - "83"
   references:
-  - "(و/س 710/1436)"
+  - "(و/س710/1436)"
   title_ar: "المصلحة المعتبرة"
   title_basis: "bullet_title"
   hierarchy:
@@ -43268,7 +43298,10 @@ blocks:
   - "498"
   - "472"
   - "70"
-  references: []
+  references:
+  - "(809/1440)"
+  - "(449/1440)"
+  - "(275/1439)"
   title_ar: "سلطة المحكمة في تكييف الطلبات"
   title_basis: "bullet_title"
   hierarchy:
@@ -43278,7 +43311,7 @@ blocks:
     subtopic_label: "سادساً/"
     subtopic_title: "الطلبات في الدعوى"
   paragraphs:
-  - "- للدائرة القضائية سلطة فهم وقائع الدعوى واستظهار حقيقة المقصود من الطلبات المقدمة فيها وتكييفها على أساس هذا الفهم، غير مقيدة بحرفية العبارات التي تصاغ بها الطلبات أو ما يسبغه المدعي على الدعوى من تكييف، وذلك مشروط بألا تتجاوز الدائرة في تحديد طلبات المدعي باعتبار أن تكييف الدعوى إنما يكون على أساس المعنى الظاهر لهذه الطلبات، والذي تدل عليها عباراتها، فإذا كانت طلبات المدعي واضحة وصريحة فإنه ليس للدائرة أن تتجاوز في تأويل هذه الطلبات إلى أمر لم يكن محل طلبٍ من المدعي. (809/1440) (449/1440) (275/1439)"
+  - "- للدائرة القضائية سلطة فهم وقائع الدعوى واستظهار حقيقة المقصود من الطلبات المقدمة فيها وتكييفها على أساس هذا الفهم، غير مقيدة بحرفية العبارات التي تصاغ بها الطلبات أو ما يسبغه المدعي على الدعوى من تكييف، وذلك مشروط بألا تتجاوز الدائرة في تحديد طلبات المدعي باعتبار أن تكييف الدعوى إنما يكون على أساس المعنى الظاهر لهذه الطلبات، والذي تدل عليها عباراتها، فإذا كانت طلبات المدعي واضحة وصريحة فإنه ليس للدائرة أن تتجاوز في تأويل هذه الطلبات إلى أمر لم يكن محل طلبٍ من المدعي."
   wrap_joins:
   - "page[33]:r1:c0:L3 joined to previous line"
   - "page[33]:r1:c0:L4 joined to previous line"
@@ -43287,7 +43320,8 @@ blocks:
   - "page[33]:r1:c0:L7 joined to previous line"
   - "page[33]:r1:c0:L8 joined to previous line"
   - "page[33]:r1:c0:L9 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[33]:r1:c0:L9"
   continues_block: null
 - loc: "page[33]:r2"
   kind: "sibling"
@@ -43295,7 +43329,8 @@ blocks:
   - "43"
   labels:
   - "240"
-  references: []
+  references:
+  - "(أ/هـ37/ت/4/1422)"
   title_ar: "سلطة المحكمة في تكييف الطلبات"
   title_basis: "bullet_title"
   hierarchy:
@@ -43305,13 +43340,14 @@ blocks:
     subtopic_label: "سادساً/"
     subtopic_title: "الطلبات في الدعوى"
   paragraphs:
-  - "- يجب أن يصدر الحكم في الدعوى مؤسساً على ما صرح به المدعي في دعواه، وعدم تصويرها على نحو يخرجها عن مضمونها، وما قصده المدعي من ورائها؛ باعتبار أن الدعوى في الأصل من تصريف أصحابها، ولا تتدخل المحكمة في سلامة هذا التصريف ما دام وارداً على نحو صحيح وواضح. (أ/هـ37/ت/4/1422)"
+  - "- يجب أن يصدر الحكم في الدعوى مؤسساً على ما صرح به المدعي في دعواه، وعدم تصويرها على نحو يخرجها عن مضمونها، وما قصده المدعي من ورائها؛ باعتبار أن الدعوى في الأصل من تصريف أصحابها، ولا تتدخل المحكمة في سلامة هذا التصريف ما دام وارداً على نحو صحيح وواضح."
   wrap_joins:
   - "page[33]:r2:c0:L1 joined to previous line"
   - "page[33]:r2:c0:L2 joined to previous line"
   - "page[33]:r2:c0:L3 joined to previous line"
   - "page[33]:r2:c0:L4 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[33]:r2:c0:L4"
   continues_block: 153
 - loc: "page[33]:r3"
   kind: "entry"
@@ -43346,7 +43382,8 @@ blocks:
   - "2"
   labels:
   - "18"
-  references: []
+  references:
+  - "(أ/ط101/158/1439)"
   title_ar: "الغاية منه"
   title_basis: "bullet_title"
   hierarchy:
@@ -43356,11 +43393,12 @@ blocks:
     subtopic_label: "سابعاً/"
     subtopic_title: "الإدخال في الدعوى"
   paragraphs:
-  - "- إدخال من ترى المحكمة إدخاله من تلقاء نفسها لا يكون إلا لاستظهار وجه العدالة أو تقديم مستند تحت يده، ولا يجوز بأي حال مواجهته بالحكم. (أ/ط101/158/1439)"
+  - "- إدخال من ترى المحكمة إدخاله من تلقاء نفسها لا يكون إلا لاستظهار وجه العدالة أو تقديم مستند تحت يده، ولا يجوز بأي حال مواجهته بالحكم."
   wrap_joins:
   - "page[33]:r4:c0:L1 joined to previous line"
   - "page[33]:r4:c0:L2 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[33]:r4:c0:L2"
   continues_block: 155
 - loc: "page[33]:r5"
   kind: "sibling"
@@ -43466,7 +43504,7 @@ blocks:
   - "791"
   references:
   - "(أ/1851/1440)"
-  title_ar: "عدم قبول التدخل حال انتفاء صفة المدُخَل"
+  title_ar: "عدم قبول التدخل حال انتفاء صفة المُدخَل"
   title_basis: "bullet_title"
   hierarchy:
     letter: "د"
@@ -43491,7 +43529,7 @@ blocks:
   - "258"
   references:
   - "(د/158/1439)"
-  title_ar: "اختصام الطرف المدُخل والحكم عليه"
+  title_ar: "اختصام الطرف المُدخل والحكم عليه"
   title_basis: "bullet_title"
   hierarchy:
     letter: "د"
@@ -43500,7 +43538,7 @@ blocks:
     subtopic_label: "سابعاً/"
     subtopic_title: "الإدخال في الدعوى"
   paragraphs:
-  - "لا يعتبر المدُخَل من قبل المحكمة خصماً في الدعوى، فضلاً عن الحكم عليه؛ إذ يقتصر الحكم الموضوعي على الطرف المدعى عليه المختار من قبل المدعي، وليس للقضاء اختيار الطرف الذي يرى أن تتوجه ضده الدعوى."
+  - "لا يعتبر المُدخَل من قبل المحكمة خصماً في الدعوى، فضلاً عن الحكم عليه؛ إذ يقتصر الحكم الموضوعي على الطرف المدعى عليه المختار من قبل المدعي، وليس للقضاء اختيار الطرف الذي يرى أن تتوجه ضده الدعوى."
   wrap_joins:
   - "page[34]:r4:c0:L2 joined to previous line"
   - "page[34]:r4:c0:L3 joined to previous line"
@@ -43514,7 +43552,7 @@ blocks:
   - "258"
   references:
   - "(هـ/158/1439)"
-  title_ar: "الإخلال بمبدأ التقاضي على درجتين عند الحكم على الطرف المدُخل من قبل محكمة الاستئناف"
+  title_ar: "الإخلال بمبدأ التقاضي على درجتين عند الحكم على الطرف المُدخل من قبل محكمة الاستئناف"
   title_basis: "bullet_title"
   hierarchy:
     letter: "د"
@@ -43536,7 +43574,8 @@ blocks:
   - "1"
   labels:
   - "15"
-  references: []
+  references:
+  - "(46/1439)"
   title_ar: "أثر انقطاعها"
   title_basis: "bullet_title"
   hierarchy:
@@ -43546,11 +43585,12 @@ blocks:
     subtopic_label: "ثامناً/"
     subtopic_title: "الخصومة في الدعوى"
   paragraphs:
-  - "إذا توفي أحد الخصوم ولم تتهيأ الدعوى بعد للحكم فإن الخصومة تنقطع بنص النظام، ويترتب على انقطاعها وقف جميع مواعيد المرافعات، وبطلان جميع الإجراءات التي تحصل أثناء الانقطاع. (46/1439)"
+  - "إذا توفي أحد الخصوم ولم تتهيأ الدعوى بعد للحكم فإن الخصومة تنقطع بنص النظام، ويترتب على انقطاعها وقف جميع مواعيد المرافعات، وبطلان جميع الإجراءات التي تحصل أثناء الانقطاع."
   wrap_joins:
   - "page[34]:r6:c0:L3 joined to previous line"
   - "page[34]:r6:c0:L4 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[34]:r6:c0:L4"
   continues_block: null
 - loc: "page[35]:r1"
   kind: "see_also"
@@ -43561,6 +43601,7 @@ blocks:
   - "278"
   - "438"
   references:
+  - "(373/1439)"
   - "(أ/5/1440)"
   title_ar: "أثر زوالها"
   title_basis: "bullet_title"
@@ -43571,9 +43612,9 @@ blocks:
     subtopic_label: "ثامناً/"
     subtopic_title: "الخصومة في الدعوى"
   paragraphs:
-  - "راجع: (حرف ق/ قرار إداري - دعوى الإلغاء - الخصومة في دعوى الإلغاء"
-  - "- استمرارها) (373/1439)"
-  wrap_joins: []
+  - "راجع: (حرف ق/ قرار إداري - دعوى الإلغاء - الخصومة في دعوى الإلغاء - استمرارها)"
+  wrap_joins:
+  - "page[35]:r1:c0:L2 joined to previous line"
   reference_separations:
   - "page[35]:r1:c0:L2"
   continues_block: null
@@ -43759,7 +43800,8 @@ blocks:
   - "81"
   labels:
   - "455"
-  references: []
+  references:
+  - "(334/1439)"
   title_ar: "سبق الفصل فيها"
   title_basis: "bullet_title"
   hierarchy:
@@ -43769,10 +43811,11 @@ blocks:
     subtopic_label: "حادي عشر/"
     subtopic_title: "موانع نظر الدعوى"
   paragraphs:
-  - "- يشترط للحكم بعدم جواز نظر الدعوى لسابقة الفصل فيها أن يتحد النزاع في الدعويين من حيث الأطراف والموضوع والسبب. (334/1439)"
+  - "- يشترط للحكم بعدم جواز نظر الدعوى لسابقة الفصل فيها أن يتحد النزاع في الدعويين من حيث الأطراف والموضوع والسبب."
   wrap_joins:
   - "page[36]:r2:c0:L3 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[36]:r2:c0:L3"
   continues_block: null
 - loc: "page[36]:r3"
   kind: "sibling"
@@ -43888,7 +43931,7 @@ blocks:
     subtopic_label: "ثالث عشر/"
     subtopic_title: "شطب الدعوى"
   paragraphs:
-  - "يلزم لصحة الحكم بشطب الدعوى وترتيب آثاره أن يتم إبلاغ المدعي بموعد الجلسة الأولى المحدد لنظرها، سواء عند تقديم الدعوى عن طريق الإدارة المختصة في المحكمة، أو بكتاب مسجَّل مع إشعار بتسلمُّ المدعي خطاب الإبلاغ."
+  - "يلزم لصحة الحكم بشطب الدعوى وترتيب آثاره أن يتم إبلاغ المدعي بموعد الجلسة الأولى المحدد لنظرها، سواء عند تقديم الدعوى عن طريق الإدارة المختصة في المحكمة، أو بكتاب مسجَّل مع إشعار بتسلُّم المدعي خطاب الإبلاغ."
   wrap_joins:
   - "page[37]:r1:c0:L3 joined to previous line"
   - "page[37]:r1:c0:L4 joined to previous line"
@@ -44049,7 +44092,8 @@ blocks:
   - "32"
   labels:
   - "181"
-  references: []
+  references:
+  - "(320/1439)"
   title_ar: "الخطأ في تكييف الدعوى"
   title_basis: "bullet_title"
   hierarchy:
@@ -44059,12 +44103,13 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "- صدور الحكم محل الاعتراض بعدم جواز نظر الدعوى لسبق الفصل فيها بناءً على تكييف دعوى المعترِض أنها طعن في قرار تعيينه، في حين أن هذا التكييف لا يتفق مع طلبه وهو إلغاء قرار تعديل وضعه الوظيفي؛ مما يكون معه الحكم قد أخطأ في تكييف الواقعة وتعين نقضه. (320/1439)"
+  - "- صدور الحكم محل الاعتراض بعدم جواز نظر الدعوى لسبق الفصل فيها بناءً على تكييف دعوى المعترِض أنها طعن في قرار تعيينه، في حين أن هذا التكييف لا يتفق مع طلبه وهو إلغاء قرار تعديل وضعه الوظيفي؛ مما يكون معه الحكم قد أخطأ في تكييف الواقعة وتعين نقضه."
   wrap_joins:
   - "page[38]:r2:c0:L1 joined to previous line"
   - "page[38]:r2:c0:L2 joined to previous line"
   - "page[38]:r2:c0:L3 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[38]:r2:c0:L3"
   continues_block: 184
 - loc: "page[38]:r3"
   kind: "sibling"
@@ -44312,7 +44357,8 @@ blocks:
   - "111"
   labels:
   - "596"
-  references: []
+  references:
+  - "(1326/1440)"
   title_ar: "تعديل سبب الحكم من قبل المحكمة الإدارية العليا"
   title_basis: "bullet_title"
   hierarchy:
@@ -44322,10 +44368,11 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "- راجع: (حرف أ/ اختصاص - ولائي - الدعاوى المتعلقة بنظام مكافحة الغش التجاري - أثر تعديل النظام في تقرير الاختصاص) (1326/1440)"
+  - "- راجع: (حرف أ/ اختصاص - ولائي - الدعاوى المتعلقة بنظام مكافحة الغش التجاري - أثر تعديل النظام في تقرير الاختصاص)"
   wrap_joins:
   - "page[39]:r7:c0:L1 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[39]:r7:c0:L1"
   continues_block: 195
 - loc: "page[39]:r8"
   kind: "entry"
@@ -44357,7 +44404,8 @@ blocks:
   - "93"
   labels:
   - "511"
-  references: []
+  references:
+  - "(1004/1440)"
   title_ar: "القصور في تسبيب الحكم"
   title_basis: "bullet_title"
   hierarchy:
@@ -44367,11 +44415,12 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "- القصور في أسباب الحكم أو إبهامها وعدم وضوحها على نحو يكفي لاستبانة الأساس الذي بنت عليه المحكمة منطوق حكمها يجعل الحكم معيباً ومستوجباً للنقض.(1004/1440)"
+  - "- القصور في أسباب الحكم أو إبهامها وعدم وضوحها على نحو يكفي لاستبانة الأساس الذي بنت عليه المحكمة منطوق حكمها يجعل الحكم معيباً ومستوجباً للنقض."
   wrap_joins:
   - "page[39]:r9:c0:L2 joined to previous line"
   - "page[39]:r9:c0:L3 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[39]:r9:c0:L3"
   continues_block: null
 - loc: "page[39]:r10"
   kind: "sibling"
@@ -44505,7 +44554,8 @@ blocks:
   - "115"
   labels:
   - "612"
-  references: []
+  references:
+  - "(301/1440)"
   title_ar: "القصور في تسبيب الحكم"
   title_basis: "bullet_title"
   hierarchy:
@@ -44515,10 +44565,9 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "- راجع: (حرف د/ دعوى - الحكم في الدعوى - تسبيب الحكم - القصور فيه - الخطأ في تطبيق النظام - عدم تفسير محل الخلاف في الدعوى) (301/1440)"
+  - "- راجع: (حرف د/ دعوى - الحكم في الدعوى - تسبيب الحكم - القصور فيه - الخطأ في تطبيق النظام - عدم تفسير محل الخلاف في الدعوى)"
   wrap_joins:
   - "page[40]:r5:c0:L1 joined to previous line"
-  - "page[40]:r5:c0:L2 joined to previous line"
   reference_separations: []
   continues_block: 203
 - loc: "page[40]:r6"
@@ -44642,7 +44691,8 @@ blocks:
   - "71"
   labels:
   - "411"
-  references: []
+  references:
+  - "(60/1440)"
   title_ar: "إيراد أسباب مغايرة لموضوع الدعوى"
   title_basis: "bullet_title"
   hierarchy:
@@ -44652,10 +44702,11 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "إذا اقتصرت أسباب الحكم على أسباب لا علاقة لها بموضوع الدعوى فإن الحكم يعد خالياً من الأسباب يصل به إلى درجة البطلان. (60/1440)"
+  - "إذا اقتصرت أسباب الحكم على أسباب لا علاقة لها بموضوع الدعوى فإن الحكم يعد خالياً من الأسباب يصل به إلى درجة البطلان."
   wrap_joins:
   - "page[41]:r1:c0:L2 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[41]:r1:c0:L2"
   continues_block: null
 - loc: "page[41]:r2"
   kind: "entry"
@@ -44663,7 +44714,8 @@ blocks:
   - "143"
   labels:
   - "752"
-  references: []
+  references:
+  - "(893/1439)"
   title_ar: "بناء الحكم على سبب غير موصل"
   title_basis: "bullet_title"
   hierarchy:
@@ -44673,11 +44725,12 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "- عدم بيان المحكمة في حكمها محل الاعتراض الأساس الذي بنت عليه حكمها، وما ذكرته من أسباب لا يوصل إلى النتيجة التي انتهت إليها، بالمخالفة للنظام؛ مما يتعين معه نقضه. (893/1439)"
+  - "- عدم بيان المحكمة في حكمها محل الاعتراض الأساس الذي بنت عليه حكمها، وما ذكرته من أسباب لا يوصل إلى النتيجة التي انتهت إليها، بالمخالفة للنظام؛ مما يتعين معه نقضه."
   wrap_joins:
   - "page[41]:r2:c0:L2 joined to previous line"
   - "page[41]:r2:c0:L3 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[41]:r2:c0:L3"
   continues_block: null
 - loc: "page[41]:r3"
   kind: "sibling"
@@ -44685,7 +44738,8 @@ blocks:
   - "125"
   labels:
   - "657"
-  references: []
+  references:
+  - "(897/1439)"
   title_ar: "بناء الحكم على سبب غير موصل"
   title_basis: "bullet_title"
   hierarchy:
@@ -44695,11 +44749,12 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "- عدم إيصال سبب الحكم إلى النتيجة التي بنيت عليه؛ يجعله هو والعدم سواء، ويغدو الحكم بذلك قد صدر خلواً من الأسباب بالمخالفة للنظام، فيتعين نقضه. (897/1439)"
+  - "- عدم إيصال سبب الحكم إلى النتيجة التي بنيت عليه؛ يجعله هو والعدم سواء، ويغدو الحكم بذلك قد صدر خلواً من الأسباب بالمخالفة للنظام، فيتعين نقضه."
   wrap_joins:
   - "page[41]:r3:c0:L1 joined to previous line"
   - "page[41]:r3:c0:L2 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[41]:r3:c0:L2"
   continues_block: 211
 - loc: "page[41]:r4"
   kind: "entry"
@@ -44754,7 +44809,8 @@ blocks:
   - "143"
   labels:
   - "752"
-  references: []
+  references:
+  - "(893/1439)"
   title_ar: "إغفال أساس الحكم"
   title_basis: "bullet_title"
   hierarchy:
@@ -44764,10 +44820,11 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "- راجع: (حرف د/ دعوى - الحكم في الدعوى - تسبيب الحكم - إغفال أساس الحكم - بناؤه على سبب غير موصل) (893/1439)"
+  - "- راجع: (حرف د/ دعوى - الحكم في الدعوى - تسبيب الحكم - إغفال أساس الحكم - بناؤه على سبب غير موصل)"
   wrap_joins:
   - "page[41]:r6:c0:L1 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[41]:r6:c0:L1"
   continues_block: 214
 - loc: "page[41]:r7"
   kind: "sibling"
@@ -44798,7 +44855,8 @@ blocks:
   - "153"
   labels:
   - "812"
-  references: []
+  references:
+  - "(1978/1440)"
   title_ar: "إغفال مناقشة تناقض المستندات"
   title_basis: "bullet_title"
   hierarchy:
@@ -44808,11 +44866,12 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "عدم مناقشة الحكم القضائي للمستندات المقدمة ورفعه ما يعتريها من تناقض، وإغفاله الإشارة إلى ما تضمنه الاعتراض من دفوع؛ يجعل الحكم مشتملاً على ما يبرر نقضه. (1978/1440)"
+  - "عدم مناقشة الحكم القضائي للمستندات المقدمة ورفعه ما يعتريها من تناقض، وإغفاله الإشارة إلى ما تضمنه الاعتراض من دفوع؛ يجعل الحكم مشتملاً على ما يبرر نقضه."
   wrap_joins:
   - "page[41]:r8:c0:L2 joined to previous line"
   - "page[41]:r8:c0:L3 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[41]:r8:c0:L3"
   continues_block: null
 - loc: "page[41]:r9"
   kind: "entry"
@@ -44941,7 +45000,8 @@ blocks:
   - "147"
   labels:
   - "773"
-  references: []
+  references:
+  - "(951/1439)"
   title_ar: "مخالفة أحكام النظام"
   title_basis: "bullet_title"
   hierarchy:
@@ -44951,10 +45011,9 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "- راجع: (حرف ع/ عقد - قرض - صندوق التنمية العقارية - شرط الانتظام في السداد لإعفاء المقترض عند وفاته - عدم سريانه بأثر رجعي) (951/1439)"
+  - "- راجع: (حرف ع/ عقد - قرض - صندوق التنمية العقارية - شرط الانتظام في السداد لإعفاء المقترض عند وفاته - عدم سريانه بأثر رجعي)"
   wrap_joins:
   - "page[42]:r5:c0:L1 joined to previous line"
-  - "page[42]:r5:c0:L2 joined to previous line"
   reference_separations: []
   continues_block: 222
 - loc: "page[42]:r6"
@@ -45109,7 +45168,8 @@ blocks:
   - "92"
   labels:
   - "507"
-  references: []
+  references:
+  - "(937/1440)"
   title_ar: "الخطأ في تطبيق النظام"
   title_basis: "bullet_title"
   hierarchy:
@@ -45119,13 +45179,14 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "- تأسيس الحكم على أن الدعوى الماثلة من قبيل الخطأ الطبي - تطبيق الحكم للمادة المتعلقة بالخطأ المهني الصحي من نظام مزاولة المهن الصحية - إقامة المدعي دعواه بالتأسيس على الخطأ الوظيفي الذي لا علاقة له بالأصول الفنية لمهنة الطب؛ مما يصم الحكم بالخطأ في تطبيق النظام. (937/1440)"
+  - "- تأسيس الحكم على أن الدعوى الماثلة من قبيل الخطأ الطبي - تطبيق الحكم للمادة المتعلقة بالخطأ المهني الصحي من نظام مزاولة المهن الصحية - إقامة المدعي دعواه بالتأسيس على الخطأ الوظيفي الذي لا علاقة له بالأصول الفنية لمهنة الطب؛ مما يصم الحكم بالخطأ في تطبيق النظام."
   wrap_joins:
   - "page[43]:r3:c0:L1 joined to previous line"
   - "page[43]:r3:c0:L2 joined to previous line"
   - "page[43]:r3:c0:L3 joined to previous line"
   - "page[43]:r3:c0:L4 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[43]:r3:c0:L4"
   continues_block: 229
 - loc: "page[43]:r4"
   kind: "sibling"
@@ -45133,7 +45194,8 @@ blocks:
   - "115"
   labels:
   - "612"
-  references: []
+  references:
+  - "(301/1440)"
   title_ar: "الخطأ في تطبيق النظام"
   title_basis: "bullet_title"
   hierarchy:
@@ -45143,14 +45205,15 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "- دوران معقد النزاع بخصوص العقد المبرم بين طرفي الدعوى حول تفسير أحد الخطابات الصادرة عن المدعى عليها وما يترتب عليه من التزام- عدم تطرق الحكم لتفسير محل الخلاف، مما وصمه بالقصور في التسبيب، وانتهى به إلى القضاء بخلاف المدلول الصحيح للخطاب المذكور، ويكون الحكم بذلك قد أخطأ في تطبيق النص النظامي؛ على اعتبار أن العقد في حكم النص النظامي، مما يتعين معه نقض الحكم. (301/1440)"
+  - "- دوران معقد النزاع بخصوص العقد المبرم بين طرفي الدعوى حول تفسير أحد الخطابات الصادرة عن المدعى عليها وما يترتب عليه من التزام- عدم تطرق الحكم لتفسير محل الخلاف، مما وصمه بالقصور في التسبيب، وانتهى به إلى القضاء بخلاف المدلول الصحيح للخطاب المذكور، ويكون الحكم بذلك قد أخطأ في تطبيق النص النظامي؛ على اعتبار أن العقد في حكم النص النظامي، مما يتعين معه نقض الحكم."
   wrap_joins:
   - "page[43]:r4:c0:L1 joined to previous line"
   - "page[43]:r4:c0:L2 joined to previous line"
   - "page[43]:r4:c0:L3 joined to previous line"
   - "page[43]:r4:c0:L4 joined to previous line"
   - "page[43]:r4:c0:L5 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[43]:r4:c0:L5"
   continues_block: 230
 - loc: "page[43]:r5"
   kind: "sibling"
@@ -45285,7 +45348,8 @@ blocks:
   - "153"
   labels:
   - "812"
-  references: []
+  references:
+  - "(1978/1440)"
   title_ar: "الرد على الدفوع الجوهرية"
   title_basis: "bullet_title"
   hierarchy:
@@ -45295,10 +45359,11 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "- راجع: (حرف د/ دعوى - الحكم في الدعوى - تسبيب الحكم - إغفال مناقشة تناقض المستندات - الرد على الدفوع الجوهرية) (1978/1440)"
+  - "- راجع: (حرف د/ دعوى - الحكم في الدعوى - تسبيب الحكم - إغفال مناقشة تناقض المستندات - الرد على الدفوع الجوهرية)"
   wrap_joins:
   - "page[44]:r3:c0:L1 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[44]:r3:c0:L1"
   continues_block: 236
 - loc: "page[44]:r4"
   kind: "sibling"
@@ -45404,7 +45469,8 @@ blocks:
   - "71"
   labels:
   - "411"
-  references: []
+  references:
+  - "(60/1440)"
   title_ar: "بطلان الحكم القضائي"
   title_basis: "bullet_title"
   hierarchy:
@@ -45414,10 +45480,11 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "- راجع: (حرف د/ دعوى - الحكم في الدعوى - تسبيب الحكم - إيراد أسباب مغايرة لموضوع الدعوى) (60/1440)"
+  - "- راجع: (حرف د/ دعوى - الحكم في الدعوى - تسبيب الحكم - إيراد أسباب مغايرة لموضوع الدعوى)"
   wrap_joins:
   - "page[44]:r8:c0:L2 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[44]:r8:c0:L2"
   continues_block: null
 - loc: "page[45]:r1"
   kind: "continuation"
@@ -45425,7 +45492,8 @@ blocks:
   - "136"
   labels:
   - "713"
-  references: []
+  references:
+  - "(2881/1440)"
   title_ar: "بطلان الحكم القضائي"
   title_basis: "bullet_title"
   hierarchy:
@@ -45435,10 +45503,11 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "- راجع: (حرف د/ دعوى - الحكم في الدعوى - تسبيب الحكم - خلوه من الأسباب) (2881/1440)"
+  - "- راجع: (حرف د/ دعوى - الحكم في الدعوى - تسبيب الحكم - خلوه من الأسباب)"
   wrap_joins:
   - "page[45]:r1:c0:L1 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[45]:r1:c0:L1"
   continues_block: 242
 - loc: "page[45]:r2"
   kind: "sibling"
@@ -45491,7 +45560,8 @@ blocks:
   - "125"
   labels:
   - "657"
-  references: []
+  references:
+  - "(897/1439)"
   title_ar: "انعدام الحكم القضائي"
   title_basis: "bullet_title"
   hierarchy:
@@ -45501,10 +45571,11 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "- راجع: (حرف د/ دعوى - الحكم في الدعوى - تسبيب الحكم - خلوه من الأسباب - بناؤه على سبب غير موصل) (897/1439)"
+  - "- راجع: (حرف د/ دعوى - الحكم في الدعوى - تسبيب الحكم - خلوه من الأسباب - بناؤه على سبب غير موصل)"
   wrap_joins:
   - "page[45]:r4:c0:L1 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[45]:r4:c0:L1"
   continues_block: 245
 - loc: "page[45]:r5"
   kind: "sibling"
@@ -45533,7 +45604,8 @@ blocks:
   - "24"
   labels:
   - "139"
-  references: []
+  references:
+  - "(351/1439)"
   title_ar: "قصور وقائع الحكم وخلوه من الأسباب"
   title_basis: "bullet_title"
   hierarchy:
@@ -45543,13 +45615,14 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "- عدم اشتمال الحكم على مجمل الوقائع بما فيها صحيفة الدعوى وطلبات الأطراف وتلخيص لدفوعهم مع خلوه من الأسباب، يجعل الحكم مخالفاً للنظام ويتعين معه نقضه؛ باعتبار وجوب اشتمال أسباب الحكم على ما يفيد بأن المحكمة قد فحصت الأدلة التي قُدمت إليها، ومن ثَمَّ بنت عليها قضاءها.(351/1439)"
+  - "- عدم اشتمال الحكم على مجمل الوقائع بما فيها صحيفة الدعوى وطلبات الأطراف وتلخيص لدفوعهم مع خلوه من الأسباب، يجعل الحكم مخالفاً للنظام ويتعين معه نقضه؛ باعتبار وجوب اشتمال أسباب الحكم على ما يفيد بأن المحكمة قد فحصت الأدلة التي قُدمت إليها، ومن ثَمَّ بنت عليها قضاءها."
   wrap_joins:
   - "page[45]:r6:c0:L2 joined to previous line"
   - "page[45]:r6:c0:L3 joined to previous line"
   - "page[45]:r6:c0:L4 joined to previous line"
   - "page[45]:r6:c0:L5 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[45]:r6:c0:L5"
   continues_block: null
 - loc: "page[45]:r7"
   kind: "sibling"
@@ -45580,7 +45653,8 @@ blocks:
   - "83"
   labels:
   - "464"
-  references: []
+  references:
+  - "(933/1440)"
   title_ar: "قصور وقائع الحكم وخلوه من الأسباب"
   title_basis: "bullet_title"
   hierarchy:
@@ -45590,10 +45664,11 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "- عدم اشتمال الحكم على الأسباب التي بنت المحكمة عليها قضاءها في الموضوع، بالمخالفة للنظام؛ مما يتعين معه نقضه. (933/1440)"
+  - "- عدم اشتمال الحكم على الأسباب التي بنت المحكمة عليها قضاءها في الموضوع، بالمخالفة للنظام؛ مما يتعين معه نقضه."
   wrap_joins:
   - "page[45]:r8:c0:L1 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[45]:r8:c0:L1"
   continues_block: 249
 - loc: "page[45]:r9"
   kind: "sibling"
@@ -45601,7 +45676,8 @@ blocks:
   - "136"
   labels:
   - "713"
-  references: []
+  references:
+  - "(2881/1440)"
   title_ar: "قصور وقائع الحكم وخلوه من الأسباب"
   title_basis: "bullet_title"
   hierarchy:
@@ -45611,11 +45687,12 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "- خلو الحكم من الأسباب الموضوعية اللازمة لمثله، بالمخالفة للنظام، وبما يصل بالحكم إلى درجة البطلان؛ بوصفه فاقداً لأهم عناصر بنائه، مما يتعين معه نقضه. (2881/1440)"
+  - "- خلو الحكم من الأسباب الموضوعية اللازمة لمثله، بالمخالفة للنظام، وبما يصل بالحكم إلى درجة البطلان؛ بوصفه فاقداً لأهم عناصر بنائه، مما يتعين معه نقضه."
   wrap_joins:
   - "page[45]:r9:c0:L1 joined to previous line"
   - "page[45]:r9:c0:L2 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[45]:r9:c0:L2"
   continues_block: 250
 - loc: "page[45]:r10"
   kind: "sibling"
@@ -45623,7 +45700,8 @@ blocks:
   - "125"
   labels:
   - "657"
-  references: []
+  references:
+  - "(897/1439)"
   title_ar: "قصور وقائع الحكم وخلوه من الأسباب"
   title_basis: "bullet_title"
   hierarchy:
@@ -45633,10 +45711,11 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "- راجع: (حرف د/ دعوى - الحكم في الدعوى - تسبيب الحكم - خلوه من الأسباب - بناؤه على سبب غير موصل) (897/1439)"
+  - "- راجع: (حرف د/ دعوى - الحكم في الدعوى - تسبيب الحكم - خلوه من الأسباب - بناؤه على سبب غير موصل)"
   wrap_joins:
   - "page[45]:r10:c0:L1 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[45]:r10:c0:L1"
   continues_block: 251
 - loc: "page[45]:r11"
   kind: "sibling"
@@ -46129,7 +46208,8 @@ blocks:
   - "43"
   labels:
   - "240"
-  references: []
+  references:
+  - "(ب/هـ37/ت/4/1422)"
   title_ar: "الحكم بأكثر مما طلبه المدعي"
   title_basis: "bullet_title"
   hierarchy:
@@ -46139,10 +46219,11 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "الحكم بأكثر مما يطلبه المدعي في الدعوى مخالف لما تقضي به أصول التقاضي وقواعده. (ب/هـ37/ت/4/1422)"
+  - "الحكم بأكثر مما يطلبه المدعي في الدعوى مخالف لما تقضي به أصول التقاضي وقواعده."
   wrap_joins:
   - "page[49]:r3:c0:L2 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[49]:r3:c0:L2"
   continues_block: null
 - loc: "page[49]:r4"
   kind: "entry"
@@ -46380,7 +46461,8 @@ blocks:
   - "10"
   labels:
   - "59"
-  references: []
+  references:
+  - "(102/1439)"
   title_ar: "فوات مواعيد الطعن"
   title_basis: "bullet_title"
   hierarchy:
@@ -46390,11 +46472,12 @@ blocks:
     subtopic_label: "سادس عشر/"
     subtopic_title: "الاعتراض على الأحكام لدى محكمة الاستئناف"
   paragraphs:
-  - "فوات مواعيد الطعن على الأحكام الصادرة من المحاكم الإدارية دون الاعتراض عليها يكسبها حجية الأمر المقضي به، مما يجعل الاعتراض عليها ممتنعاً.(102/1439)"
+  - "فوات مواعيد الطعن على الأحكام الصادرة من المحاكم الإدارية دون الاعتراض عليها يكسبها حجية الأمر المقضي به، مما يجعل الاعتراض عليها ممتنعاً."
   wrap_joins:
   - "page[51]:r1:c0:L2 joined to previous line"
   - "page[51]:r1:c0:L3 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[51]:r1:c0:L3"
   continues_block: null
 - loc: "page[51]:r2"
   kind: "entry"
@@ -46530,6 +46613,7 @@ blocks:
   - "165"
   - "121"
   references:
+  - "(444/1439)"
   - "(أ/386/1440)"
   title_ar: "ما لا يجوز الاعتراض عليه"
   title_basis: "bullet_title"
@@ -46540,11 +46624,12 @@ blocks:
     subtopic_label: "سابع عشر/"
     subtopic_title: "الاعتراض على الأحكام لدى المحكمة الإدارية العليا"
   paragraphs:
-  - "- مسائل الإثبات من الإطلاقات التي تترخص بها محكمة الموضوع، ولها السلطة المطلقة في التحقق من ثبوت وقائع الدعوى وفي تقديرها، ولا معقب عليها من قبل المحكمة الإدارية العليا في ذلك.(444/1439)"
+  - "- مسائل الإثبات من الإطلاقات التي تترخص بها محكمة الموضوع، ولها السلطة المطلقة في التحقق من ثبوت وقائع الدعوى وفي تقديرها، ولا معقب عليها من قبل المحكمة الإدارية العليا في ذلك."
   wrap_joins:
   - "page[51]:r7:c0:L1 joined to previous line"
   - "page[51]:r7:c0:L2 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[51]:r7:c0:L2"
   continues_block: 287
 - loc: "page[52]:r1"
   kind: "entry"
@@ -46908,7 +46993,7 @@ blocks:
     subtopic_label: "سابع عشر/"
     subtopic_title: "الاعتراض على الأحكام لدى المحكمة الإدارية العليا"
   paragraphs:
-  - "خطأ الحكم القضائي في تكييف الواقعة يعد سبباً من الأسباب التي تجُيز الاعتراض به أمام المحكمة الإدارية العليا وفقاً للنظام."
+  - "خطأ الحكم القضائي في تكييف الواقعة يعد سبباً من الأسباب التي تُجيز الاعتراض به أمام المحكمة الإدارية العليا وفقاً للنظام."
   wrap_joins:
   - "page[53]:r7:c0:L2 joined to previous line"
   reference_separations:
@@ -47039,7 +47124,8 @@ blocks:
   - "137"
   labels:
   - "716"
-  references: []
+  references:
+  - "(801/1440)"
   title_ar: "زوال محل الخصومة بالعدول عن الحكم المعترَض عليه"
   title_basis: "bullet_title"
   hierarchy:
@@ -47049,12 +47135,13 @@ blocks:
     subtopic_label: "سابع عشر/"
     subtopic_title: "الاعتراض على الأحكام لدى المحكمة الإدارية العليا"
   paragraphs:
-  - "قيام الخصومة في الاعتراض واستمرارها أمام المحكمة مناطه وجود الحكم المعترَض عليه حتى الفصل في الاعتراض، فإذا زال الحكم بصدور حكم آخر بالعدول عنه؛ زال محل الخصومة، وصارت غير ذات موضوع، وتعين الحكم بانتهاء الاعتراض؛ لانتهاء الخصومة. (801/1440)"
+  - "قيام الخصومة في الاعتراض واستمرارها أمام المحكمة مناطه وجود الحكم المعترَض عليه حتى الفصل في الاعتراض، فإذا زال الحكم بصدور حكم آخر بالعدول عنه؛ زال محل الخصومة، وصارت غير ذات موضوع، وتعين الحكم بانتهاء الاعتراض؛ لانتهاء الخصومة."
   wrap_joins:
   - "page[54]:r6:c0:L2 joined to previous line"
   - "page[54]:r6:c0:L3 joined to previous line"
   - "page[54]:r6:c0:L4 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[54]:r6:c0:L4"
   continues_block: null
 - loc: "page[54]:r7"
   kind: "entry"
@@ -47062,7 +47149,8 @@ blocks:
   - "66"
   labels:
   - "393"
-  references: []
+  references:
+  - "(783/1439)"
   title_ar: "زوال محل الخصومة بالتنازل عن الاعتراض"
   title_basis: "bullet_title"
   hierarchy:
@@ -47072,12 +47160,13 @@ blocks:
     subtopic_label: "سابع عشر/"
     subtopic_title: "الاعتراض على الأحكام لدى المحكمة الإدارية العليا"
   paragraphs:
-  - "قيام الخصومة واستمرارها أمام هذه المحكمة مناطه وجود اعتراض على الحكم واستمراره حتى الفصل فيه، فإذا جرى تركه والتنازل عنه زال محل الخصومة، وصارت الدعوى غير ذات موضوع، وتعين الحكم بإثبات التنازل، وانتهاء الاعتراض لانتهاء الخصومة.(783/1439)"
+  - "قيام الخصومة واستمرارها أمام هذه المحكمة مناطه وجود اعتراض على الحكم واستمراره حتى الفصل فيه، فإذا جرى تركه والتنازل عنه زال محل الخصومة، وصارت الدعوى غير ذات موضوع، وتعين الحكم بإثبات التنازل، وانتهاء الاعتراض لانتهاء الخصومة."
   wrap_joins:
   - "page[54]:r7:c0:L2 joined to previous line"
   - "page[54]:r7:c0:L3 joined to previous line"
   - "page[54]:r7:c0:L4 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[54]:r7:c0:L4"
   continues_block: null
 - loc: "page[55]:r1"
   kind: "entry"
@@ -47086,7 +47175,7 @@ blocks:
   labels:
   - "83"
   references:
-  - "(د/س 710/1436)"
+  - "(د/س710/1436)"
   title_ar: "دعوى التعويض"
   title_basis: "subtopic_line"
   hierarchy:
@@ -47131,7 +47220,7 @@ blocks:
   labels:
   - "82"
   references:
-  - "(أ/س 710/1436)"
+  - "(أ/س710/1436)"
   title_ar: "شروط قبولها"
   title_basis: "bullet_title"
   hierarchy:
@@ -47154,7 +47243,7 @@ blocks:
   labels:
   - "82"
   references:
-  - "(ب/س 710/1436)"
+  - "(ب/س710/1436)"
   title_ar: "تقييد قبولها في الدعاوى الإدارية"
   title_basis: "bullet_title"
   hierarchy:
@@ -47182,7 +47271,7 @@ blocks:
   labels:
   - "82"
   references:
-  - "(ج/س 710/1436)"
+  - "(ج/س710/1436)"
   title_ar: "أثر قاعدة الفصل بين السلطات على قبول دعوى الحسبة في الدعاوى الإدارية"
   title_basis: "bullet_title"
   hierarchy:
@@ -47209,7 +47298,7 @@ blocks:
   labels:
   - "291"
   references:
-  - "(د/س 11/1438)"
+  - "(د/س11/1438)"
   title_ar: "نوع شخصيتها الاعتبارية"
   title_basis: "bullet_title"
   hierarchy:
@@ -47253,7 +47342,7 @@ blocks:
   labels:
   - "290"
   references:
-  - "(ج/س 11/1438)"
+  - "(ج/س11/1438)"
   title_ar: "حرية الشركات التجارية في معاملاتها التجارية"
   title_basis: "subtopic_line"
   hierarchy:
@@ -47363,7 +47452,7 @@ blocks:
     subtopic_label: "أولاً/"
     subtopic_title: "سلطات جهة الضبط الإداري"
   paragraphs:
-  - "السلطات الضبطية التي تمُكِّن الجهة الإدارية من حمل الأفراد على تطبيق الأنظمة والالتزام باشتراطاتها، لا تصل بها إلى الحلول محل الجهات الإدارية الأخرى المعنية بتطبيق النصوص النظامية وما يتصل بها من إجراءات وجزاءات."
+  - "السلطات الضبطية التي تُمكِّن الجهة الإدارية من حمل الأفراد على تطبيق الأنظمة والالتزام باشتراطاتها، لا تصل بها إلى الحلول محل الجهات الإدارية الأخرى المعنية بتطبيق النصوص النظامية وما يتصل بها من إجراءات وجزاءات."
   wrap_joins:
   - "page[57]:r3:c0:L2 joined to previous line"
   - "page[57]:r3:c0:L3 joined to previous line"
@@ -47559,7 +47648,8 @@ blocks:
   - "43"
   labels:
   - "241"
-  references: []
+  references:
+  - "(و/هـ37/ت/4/1422)"
   title_ar: "معالجة الضرر بضرر أشد منه"
   title_basis: "subtopic_line"
   hierarchy:
@@ -47569,10 +47659,11 @@ blocks:
     subtopic_label: "أولاً/"
     subtopic_title: "معالجة الضرر بضرر أشد منه"
   paragraphs:
-  - "لا يجوز معالجة الضرر بضرر أشد منه، لمخالفة ذلك لأحكام الشرع ومقاصده. (و/هـ37/ت/4/1422)"
+  - "لا يجوز معالجة الضرر بضرر أشد منه، لمخالفة ذلك لأحكام الشرع ومقاصده."
   wrap_joins:
   - "page[59]:r3:c0:L2 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[59]:r3:c0:L2"
   continues_block: null
 - loc: "page[59]:r4"
   kind: "entry"
@@ -47580,7 +47671,8 @@ blocks:
   - "43"
   labels:
   - "241"
-  references: []
+  references:
+  - "(ز/هـ37/ت/4/1422)"
   title_ar: "المتعين عند بحث الضرر المدعى به"
   title_basis: "subtopic_line"
   hierarchy:
@@ -47590,10 +47682,11 @@ blocks:
     subtopic_label: "ثانياً/"
     subtopic_title: "المتعين عند بحث الضرر المدعى به"
   paragraphs:
-  - "يجب بحث عناصر الضرر المدعى به سواء في أصله أو مقداره، وإخضاعه لقواعد الإثبات بحسب الأحوال. (ز/هـ37/ت/4/1422)"
+  - "يجب بحث عناصر الضرر المدعى به سواء في أصله أو مقداره، وإخضاعه لقواعد الإثبات بحسب الأحوال."
   wrap_joins:
   - "page[59]:r4:c0:L2 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[59]:r4:c0:L2"
   continues_block: null
 - loc: "page[59]:r6"
   kind: "entry"
@@ -48218,7 +48311,8 @@ blocks:
   - "53"
   labels:
   - "316"
-  references: []
+  references:
+  - "(أ/س223/2/1433)"
   title_ar: "إثبات ملكية العقار المنزوع بعد صدور الحكم برفض التعويض عنه لعدم إثبات ملكيته"
   title_basis: "bullet_title"
   hierarchy:
@@ -48229,7 +48323,6 @@ blocks:
     subtopic_title: "التماس إعادة النظر"
   paragraphs:
   - "إذا تم رفض دعوى التعويض عن نزع ملكية العقار لعدم إثبات ملكيته، فإن ذلك لا يمنع صاحب الدعوى من المطالبة بالتعويض مرة أخرى عن طريق التماس إعادة النظر في الحكم إذا أثبت ملكيته بعد صدور الحكم."
-  - "(أ/س 223/2/1433)"
   wrap_joins:
   - "page[63]:r2:c0:L4 joined to previous line"
   - "page[63]:r2:c0:L5 joined to previous line"
@@ -48364,7 +48457,8 @@ blocks:
   - "88"
   labels:
   - "484"
-  references: []
+  references:
+  - "(ج/ط/ت/2/1440)"
   title_ar: "عدم اكتمال النزاع"
   title_basis: "bullet_title"
   hierarchy:
@@ -48374,12 +48468,13 @@ blocks:
     subtopic_label: "ثالثاً/"
     subtopic_title: "الفصل في تنازع الاختصاص المكاني"
   paragraphs:
-  - "يجوز نظر طلب الفصل في تنازع الاختصاص المكاني بين محاكم الديوان في حال صدور حكمين من محكمتين إداريتين حاصلهما التنازع في الاختصاص المكاني وإن لم يكتمل ذلك التنازع بعدم العرض على جميع المحاكم ذات العلاقة بموضوع الدعوى. (ج/ط/ت/2/1440)"
+  - "يجوز نظر طلب الفصل في تنازع الاختصاص المكاني بين محاكم الديوان في حال صدور حكمين من محكمتين إداريتين حاصلهما التنازع في الاختصاص المكاني وإن لم يكتمل ذلك التنازع بعدم العرض على جميع المحاكم ذات العلاقة بموضوع الدعوى."
   wrap_joins:
   - "page[64]:r2:c0:L3 joined to previous line"
   - "page[64]:r2:c0:L4 joined to previous line"
   - "page[64]:r2:c0:L5 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[64]:r2:c0:L5"
   continues_block: null
 - loc: "page[65]:r2"
   kind: "entry"
@@ -48387,7 +48482,8 @@ blocks:
   - "38"
   labels:
   - "214"
-  references: []
+  references:
+  - "(199/1439)"
   title_ar: "مناط اختصاص المحاكم الإدارية بالفصل فيها، والاستثناء من ذلك"
   title_basis: "bullet_title"
   hierarchy:
@@ -48397,13 +48493,14 @@ blocks:
     subtopic_label: "أولاً/"
     subtopic_title: "الدعاوى المتعلقة بالعقود الإدارية"
   paragraphs:
-  - "- الأصل هو اختصاص المحاكم الإدارية بالفصل في الدعاوى المتعلقة بالعقود التي تكون جهة الإدارة طرفاً فيها، غير أن ذلك منوط بأن يكون هناك نزاع في موضوع الحق، أما إذا اقتصر طلب الجهة الإدارية على المطالبة بمستحقاتها المحرر بها سنداً تنفيذيّاً فإن ذلك مما يختص به قاضي التنفيذ.(199/1439)"
+  - "- الأصل هو اختصاص المحاكم الإدارية بالفصل في الدعاوى المتعلقة بالعقود التي تكون جهة الإدارة طرفاً فيها، غير أن ذلك منوط بأن يكون هناك نزاع في موضوع الحق، أما إذا اقتصر طلب الجهة الإدارية على المطالبة بمستحقاتها المحرر بها سنداً تنفيذيّاً فإن ذلك مما يختص به قاضي التنفيذ."
   wrap_joins:
   - "page[65]:r2:c0:L3 joined to previous line"
   - "page[65]:r2:c0:L4 joined to previous line"
   - "page[65]:r2:c0:L5 joined to previous line"
   - "page[65]:r2:c0:L6 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[65]:r2:c0:L6"
   continues_block: null
 - loc: "page[66]:r1"
   kind: "continuation"
@@ -48488,7 +48585,8 @@ blocks:
   - "80"
   labels:
   - "452"
-  references: []
+  references:
+  - "(280/1440)"
   title_ar: "مناط ذلك"
   title_basis: "bullet_title"
   hierarchy:
@@ -48499,7 +48597,6 @@ blocks:
     subtopic_title: "ما لا يعد سنداً تنفيذياً"
   paragraphs:
   - "- إذا كانت المطالبة العقدية بنسبة غير محددة المقدار مسبقاً وإنما تزيد وتنقص فإنها تكون نزاعاً في عقد إداري يختص القضاء الإداري بنظره، وتخرج بذلك عن اعتبارها من العقود التي لها قوة السند التنفيذي."
-  - "(280/1440)"
   wrap_joins:
   - "page[66]:r4:c0:L3 joined to previous line"
   - "page[66]:r4:c0:L4 joined to previous line"
@@ -48586,7 +48683,8 @@ blocks:
   - "105"
   labels:
   - "568"
-  references: []
+  references:
+  - "(163/1440)"
   title_ar: "النزاع حول بداية عقد الإجارة واستحقاق الأجرة"
   title_basis: "bullet_title"
   hierarchy:
@@ -48596,14 +48694,15 @@ blocks:
     subtopic_label: "ثالثاً/"
     subtopic_title: "ما لا يعد سنداً تنفيذياً"
   paragraphs:
-  - "قضاء الحكم المعترض عليه بعدم اختصاص محاكم الديوان ولائياً بنظر الدعوى باعتبارها ناشئةً عن عقد إجارةٍ له قوة السند التنفيذي ويختص به قاضي التنفيذ- الثابت قيام النزاع في الدعوى حول تاريخ بداية العقد واستحقاق الأجرة، فتكون الدعوى من المنازعات التي يخضع بيان الحق فيها للقضاء، الأمر الذي يجزم بوجود نزاعٍ في عقدٍ إداري تختص المحاكم الإدارية بالفصل فيه. (163/1440)"
+  - "قضاء الحكم المعترض عليه بعدم اختصاص محاكم الديوان ولائياً بنظر الدعوى باعتبارها ناشئةً عن عقد إجارةٍ له قوة السند التنفيذي ويختص به قاضي التنفيذ- الثابت قيام النزاع في الدعوى حول تاريخ بداية العقد واستحقاق الأجرة، فتكون الدعوى من المنازعات التي يخضع بيان الحق فيها للقضاء، الأمر الذي يجزم بوجود نزاعٍ في عقدٍ إداري تختص المحاكم الإدارية بالفصل فيه."
   wrap_joins:
   - "page[67]:r2:c0:L2 joined to previous line"
   - "page[67]:r2:c0:L3 joined to previous line"
   - "page[67]:r2:c0:L4 joined to previous line"
   - "page[67]:r2:c0:L5 joined to previous line"
   - "page[67]:r2:c0:L6 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[67]:r2:c0:L6"
   continues_block: null
 - loc: "page[67]:r3"
   kind: "see_also"
@@ -48611,7 +48710,8 @@ blocks:
   - "17"
   labels:
   - "98"
-  references: []
+  references:
+  - "(151/1439)"
   title_ar: "ترتب الأضرار على الوعد بالتعاقد"
   title_basis: "bullet_title"
   hierarchy:
@@ -48621,9 +48721,8 @@ blocks:
     subtopic_label: "رابعاً/"
     subtopic_title: "الوعد بالتعاقد"
   paragraphs:
-  - "راجع: (حرف ت/ تعويض - تعويض المتضرر من الوعد بالتعاقد) (151/1439)"
-  wrap_joins:
-  - "page[67]:r3:c0:L3 joined to previous line"
+  - "راجع: (حرف ت/ تعويض - تعويض المتضرر من الوعد بالتعاقد)"
+  wrap_joins: []
   reference_separations: []
   continues_block: null
 - loc: "page[67]:r4"
@@ -48633,7 +48732,7 @@ blocks:
   labels:
   - "291"
   references:
-  - "(هـ/س 11/1438)"
+  - "(هـ/س11/1438)"
   title_ar: "القيود المفروضة على جهة الإدارة في معاملاتها مع الجمهور"
   title_basis: "bullet_title"
   hierarchy:
@@ -48702,7 +48801,8 @@ blocks:
   - "115"
   labels:
   - "612"
-  references: []
+  references:
+  - "(301/1440)"
   title_ar: "حجيتها"
   title_basis: "bullet_title"
   hierarchy:
@@ -48712,10 +48812,9 @@ blocks:
     subtopic_label: "سادساً/"
     subtopic_title: "نصوص العقد"
   paragraphs:
-  - "- راجع: (حرف د/ دعوى - الحكم في الدعوى - تسبيب الحكم - القصور فيه - الخطأ في تطبيق النظام - عدم تفسير محل الخلاف في الدعوى) (301/1440)"
+  - "- راجع: (حرف د/ دعوى - الحكم في الدعوى - تسبيب الحكم - القصور فيه - الخطأ في تطبيق النظام - عدم تفسير محل الخلاف في الدعوى)"
   wrap_joins:
   - "page[68]:r1:c0:L1 joined to previous line"
-  - "page[68]:r1:c0:L2 joined to previous line"
   reference_separations: []
   continues_block: 373
 - loc: "page[68]:r2"
@@ -48901,10 +49000,10 @@ blocks:
     subtopic_label: "ثامناً/"
     subtopic_title: "مستحقات العقد"
   paragraphs:
-  - "- تقرير الحكم محل الاعتراض قيام العلاقة السببية بين التأخر في صرف المستخلصات وتقصير المقاول في توفير عدد العمالة المتفق عليه في العقد"
-  - "- تقرير المحكمة الإدارية العليا انقطاع العلاقة السببية، وأن النقص في عدد العمالة لم يكن بسبب تأخر الصرف؛ لعدم استناد المقاول في دعواه إلى ذلك، ولسده النقص حكماً بتكليف عماله أعمالاً إضافية وكأنه بذلك استكمل عددهم."
+  - "- تقرير الحكم محل الاعتراض قيام العلاقة السببية بين التأخر في صرف المستخلصات وتقصير المقاول في توفير عدد العمالة المتفق عليه في العقد - تقرير المحكمة الإدارية العليا انقطاع العلاقة السببية، وأن النقص في عدد العمالة لم يكن بسبب تأخر الصرف؛ لعدم استناد المقاول في دعواه إلى ذلك، ولسده النقص حكماً بتكليف عماله أعمالاً إضافية وكأنه بذلك استكمل عددهم."
   wrap_joins:
   - "page[69]:r2:c0:L2 joined to previous line"
+  - "page[69]:r2:c0:L3 joined to previous line"
   - "page[69]:r2:c0:L4 joined to previous line"
   - "page[69]:r2:c0:L5 joined to previous line"
   - "page[69]:r2:c0:L6 joined to previous line"
@@ -49077,7 +49176,8 @@ blocks:
   - "108"
   labels:
   - "583"
-  references: []
+  references:
+  - "(168/1440)"
   title_ar: "فروقات التنفيذ وشروطه"
   title_basis: "bullet_title"
   hierarchy:
@@ -49088,7 +49188,6 @@ blocks:
     subtopic_title: "سحب العمل والتنفيذ على الحساب"
   paragraphs:
   - "مطالبة الجهة الإدارية إلزام المتعاقد معها المسحوبة منه الأعمال والمنفذ على حسابه بسداد مبالغ فروقات تنفيذ المشروع، وقضاءُ الحكم بذلك - تأسيس المعترض اعتراضه بأن الجهة خالفت النظام في آلية التنفيذ على حسابه بما يكفل التنفيذ بنفس سعر العقد وبدون فروقات، وبمخالفتها ذلك فإنها لا تستحق المطالبة بمبالغ الفروقات- تقرير المحكمة الإدارية العليا بأن النظام اشترط على الجهة إنْ هي قررت التنفيذ على الحساب أن تتفاوض مع أصحاب العطاء الذين يلون المنفَّذ على حسابه بغية التنفيذ بأسعار العقد نفسها، وبما أن الجهة قامت بذلك، ورفض أصحاب العطاء التنفيذ حسب أسعار العقد، فإنه لا غضاضة عليها إذا هي اتفقت مع أقلهم عطاءً حسب أسعاره التي تقدم بها للمنافسة، وكانت موافقةً للأسعار السائدة حسبما توصلت إليه، ولم يرد ما يثبت خلافه، مما يعني عدم مخالفة الجهة للنظام، وهو ما أسس عليه الحكم محل الاعتراض."
-  - "(168/1440)"
   wrap_joins:
   - "page[70]:r2:c0:L3 joined to previous line"
   - "page[70]:r2:c0:L4 joined to previous line"
@@ -49260,7 +49359,7 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "عقد الأشغال العامة"
   paragraphs:
-  - "حصول التغيير لجدول الكميات الخاص بالمشروع محل التعاقد، وتكليف المقاول بإعداد مواصفات المشروع والتنفيذ في ضوئها، يجعل تلك المواصفات هي المعتبرَة في العقد."
+  - "حصول التغيير لجدول الكميات الخاص بالمشروع محل التعاقد، وتكليف المقاول بإعداد مواصفات المشروع والتنفيذ في ضوئها، يجعل تلك المواصفات هي المعتبَرة في العقد."
   wrap_joins:
   - "page[71]:r5:c0:L3 joined to previous line"
   - "page[71]:r5:c0:L4 joined to previous line"
@@ -49320,7 +49419,8 @@ blocks:
   - "147"
   labels:
   - "773"
-  references: []
+  references:
+  - "(951/1439)"
   title_ar: "عدم سريان شرط الانتظام في السداد لإعفاء المقترض من صندوق التنمية العقارية عند وفاته بأثر رجعي"
   title_basis: "bullet_title"
   hierarchy:
@@ -49330,12 +49430,13 @@ blocks:
     subtopic_label: "سادس عشر/"
     subtopic_title: "عقد القرض"
   paragraphs:
-  - "حاصل الأوامر السامية المنظمة للواقعة محل الدعوى؛ عدم سريان شرط الانتظام في السداد للحصول على الإعفاء عند وفاة المقترض، على الحالات الناشئة قبل صدور تلك الأوامر- صدور الحكم بالمخالفة لذلك؛ مما يجعله غير متفق مع النصوص النظامية، ويتعين نقضه. (951/1439)"
+  - "حاصل الأوامر السامية المنظمة للواقعة محل الدعوى؛ عدم سريان شرط الانتظام في السداد للحصول على الإعفاء عند وفاة المقترض، على الحالات الناشئة قبل صدور تلك الأوامر- صدور الحكم بالمخالفة لذلك؛ مما يجعله غير متفق مع النصوص النظامية، ويتعين نقضه."
   wrap_joins:
   - "page[72]:r1:c0:L4 joined to previous line"
   - "page[72]:r1:c0:L5 joined to previous line"
   - "page[72]:r1:c0:L6 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[72]:r1:c0:L6"
   continues_block: null
 - loc: "page[72]:r2"
   kind: "entry"
@@ -49710,7 +49811,7 @@ blocks:
   labels:
   - "290"
   references:
-  - "(ب/س 11/1438)"
+  - "(ب/س11/1438)"
   title_ar: "تعريفه"
   title_basis: "subtopic_line"
   hierarchy:
@@ -49898,7 +49999,8 @@ blocks:
   - "75"
   labels:
   - "429"
-  references: []
+  references:
+  - "(930/1439)"
   title_ar: "صدور قرار اللجنة الاستئنافية الضريبية بحضور أغلب أعضائها"
   title_basis: "bullet_title"
   hierarchy:
@@ -49908,13 +50010,14 @@ blocks:
     subtopic_label: "سابعاً/"
     subtopic_title: "ركن الشكل"
   paragraphs:
-  - "نص المنظم على العدد في تشكيل اللجنة، وصحح انعقاد اللجنة في حال حضور الأغلبية من أعضائها إذا كان من ضمن الحاضرين الرئيس أو نائبه، فمقتضى النص النظامي أنه لا يشترط حضور جميع أعضاء اللجنة عند إصدار القرار وإنما يكفي أن تحضر الأغلبية على أن يكون الرئيس أو نائبه من بينهم.(930/1439)"
+  - "نص المنظم على العدد في تشكيل اللجنة، وصحح انعقاد اللجنة في حال حضور الأغلبية من أعضائها إذا كان من ضمن الحاضرين الرئيس أو نائبه، فمقتضى النص النظامي أنه لا يشترط حضور جميع أعضاء اللجنة عند إصدار القرار وإنما يكفي أن تحضر الأغلبية على أن يكون الرئيس أو نائبه من بينهم."
   wrap_joins:
   - "page[76]:r6:c0:L3 joined to previous line"
   - "page[76]:r6:c0:L4 joined to previous line"
   - "page[76]:r6:c0:L5 joined to previous line"
   - "page[76]:r6:c0:L6 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[76]:r6:c0:L6"
   continues_block: null
 - loc: "page[77]:r1"
   kind: "entry"
@@ -49992,7 +50095,7 @@ blocks:
   labels:
   - "84"
   references:
-  - "(ك/س 710/1436)"
+  - "(ك/س710/1436)"
   title_ar: "وجوب تقديم المصلحة العامة"
   title_basis: "bullet_title"
   hierarchy:
@@ -50016,7 +50119,7 @@ blocks:
   labels:
   - "84"
   references:
-  - "(ل/س 710/1436)"
+  - "(ل/س710/1436)"
   title_ar: "جبر الضرر بالتعويض"
   title_basis: "bullet_title"
   hierarchy:
@@ -50084,7 +50187,7 @@ blocks:
   labels:
   - "83"
   references:
-  - "(ي/س 710/1436)"
+  - "(ي/س710/1436)"
   title_ar: "الصفة في دعوى الإلغاء"
   title_basis: "bullet_title"
   hierarchy:
@@ -50154,6 +50257,7 @@ blocks:
   - "278"
   - "438"
   references:
+  - "(373/1439)"
   - "(أ/5/1440)"
   title_ar: "الخصومة في دعوى الإلغاء"
   title_basis: "bullet_title"
@@ -50164,7 +50268,7 @@ blocks:
     subtopic_label: "حادي عشر/"
     subtopic_title: "دعوى الإلغاء"
   paragraphs:
-  - "- استمرارها: قيام الخصومة واستمرارها في دعوى الإلغاء أمام المحكمة مناطه وجود القرار المطعون فيه واستمراره حتى الفصل فيها، فإذا زال القرار زال محل الخصومة فيه، وصارت دعوى إلغائه غير ذات موضوع وتعين الحكم بانتهاء الخصومة فيها. (373/1439)"
+  - "- استمرارها: قيام الخصومة واستمرارها في دعوى الإلغاء أمام المحكمة مناطه وجود القرار المطعون فيه واستمراره حتى الفصل فيها، فإذا زال القرار زال محل الخصومة فيه، وصارت دعوى إلغائه غير ذات موضوع وتعين الحكم بانتهاء الخصومة فيها."
   wrap_joins:
   - "page[78]:r4:c0:L1 joined to previous line"
   - "page[78]:r4:c0:L2 joined to previous line"
@@ -50569,9 +50673,9 @@ blocks:
     subtopic_label: "ثالثاً/"
     subtopic_title: "مبدأ التقاضي على درجتين"
   paragraphs:
-  - "- راجع: (حرف د/ دعوى - الحكم في الدعوى - الحكم بعدم قبول الدعوى"
-  - "- أثر نقضه - فصل محكمة أول درجة في موضوعه)"
-  wrap_joins: []
+  - "- راجع: (حرف د/ دعوى - الحكم في الدعوى - الحكم بعدم قبول الدعوى - أثر نقضه - فصل محكمة أول درجة في موضوعه)"
+  wrap_joins:
+  - "page[81]:r5:c0:L1 joined to previous line"
   reference_separations:
   - "page[81]:r5:c0:L1"
   continues_block: 450
@@ -50600,9 +50704,9 @@ blocks:
     subtopic_label: "ثالثاً/"
     subtopic_title: "مبدأ التقاضي على درجتين"
   paragraphs:
-  - "- راجع: (حرف د/ دعوى - الحكم في الدعوى - الحكم بعدم الاختصاص"
-  - "- أثر نقضه - فصل محكمة أول درجة في موضوعه)"
-  wrap_joins: []
+  - "- راجع: (حرف د/ دعوى - الحكم في الدعوى - الحكم بعدم الاختصاص - أثر نقضه - فصل محكمة أول درجة في موضوعه)"
+  wrap_joins:
+  - "page[81]:r6:c0:L1 joined to previous line"
   reference_separations:
   - "page[81]:r6:c0:L1"
   continues_block: 451
@@ -50647,7 +50751,7 @@ blocks:
     subtopic_label: "ثالثاً/"
     subtopic_title: "مبدأ التقاضي على درجتين"
   paragraphs:
-  - "راجع: (حرف د/ دعوى - الإدخال في الدعوى - الإخلال بمبدأ التقاضي على درجتين عند الحكم على الطرف المدُخل من قبل محكمة الاستئناف)"
+  - "راجع: (حرف د/ دعوى - الإدخال في الدعوى - الإخلال بمبدأ التقاضي على درجتين عند الحكم على الطرف المُدخل من قبل محكمة الاستئناف)"
   wrap_joins:
   - "page[82]:r1:c0:L2 joined to previous line"
   reference_separations: []
@@ -51006,9 +51110,9 @@ blocks:
     subtopic_label: "ثانياً/"
     subtopic_title: "مزاولة المهن الصحية"
   paragraphs:
-  - "راجع: (حرف ط/ طلبات قضائية - وقف تنفيذ الحكم - ركن الاستعجال"
-  - "- من صور الأضرار التي يتعذر تداركها)"
-  wrap_joins: []
+  - "راجع: (حرف ط/ طلبات قضائية - وقف تنفيذ الحكم - ركن الاستعجال - من صور الأضرار التي يتعذر تداركها)"
+  wrap_joins:
+  - "page[84]:r8:c0:L2 joined to previous line"
   reference_separations:
   - "page[84]:r8:c0:L2"
   continues_block: null
@@ -51018,7 +51122,8 @@ blocks:
   - "92"
   labels:
   - "507"
-  references: []
+  references:
+  - "(937/1440)"
   title_ar: "التفرقة بين الخطأ الطبي والخطأ الوظيفي"
   title_basis: "bullet_title"
   hierarchy:
@@ -51028,10 +51133,9 @@ blocks:
     subtopic_label: "ثانياً/"
     subtopic_title: "مزاولة المهن الصحية"
   paragraphs:
-  - "راجع: (حرف د/ دعوى - الحكم في الدعوى - تسبيب الحكم - الخطأ في تطبيق النظام - التفرقة بين الخطأ الطبي والخطأ الوظيفي) (937/1440)"
+  - "راجع: (حرف د/ دعوى - الحكم في الدعوى - تسبيب الحكم - الخطأ في تطبيق النظام - التفرقة بين الخطأ الطبي والخطأ الوظيفي)"
   wrap_joins:
   - "page[85]:r1:c0:L2 joined to previous line"
-  - "page[85]:r1:c0:L3 joined to previous line"
   reference_separations: []
   continues_block: null
 - loc: "page[85]:r2"
@@ -51159,7 +51263,8 @@ blocks:
   - "53"
   labels:
   - "316"
-  references: []
+  references:
+  - "(أ/س223/2/1433)"
   title_ar: "إثبات ملكية العقار بعد صدور الحكم برفض دعوى التعويض عن نزعه لعدم إثباته"
   title_basis: "bullet_title"
   hierarchy:
@@ -51169,10 +51274,9 @@ blocks:
     subtopic_label: "ثالثاً/"
     subtopic_title: "استحقاق التعويض"
   paragraphs:
-  - "راجع: (حرف ط/ طلبات قضائية - التماس إعادة النظر - إثبات ملكية العقار المنزوع بعد صدور الحكم برفض التعويض عنه لعدم إثبات ملكيته) (أ/س 223/2/1433)"
+  - "راجع: (حرف ط/ طلبات قضائية - التماس إعادة النظر - إثبات ملكية العقار المنزوع بعد صدور الحكم برفض التعويض عنه لعدم إثبات ملكيته)"
   wrap_joins:
   - "page[86]:r2:c0:L3 joined to previous line"
-  - "page[86]:r2:c0:L4 joined to previous line"
   reference_separations: []
   continues_block: null
 - loc: "page[86]:r3"
@@ -51382,7 +51486,8 @@ blocks:
   - "147"
   labels:
   - "773"
-  references: []
+  references:
+  - "(951/1439)"
   title_ar: "عدم رجعية الأنظمة"
   title_basis: "bullet_title"
   hierarchy:
@@ -51392,10 +51497,9 @@ blocks:
     subtopic_label: "أولاً/"
     subtopic_title: "سريان الأنظمة"
   paragraphs:
-  - "- راجع: (حرف ع/ عقد - قرض - صندوق التنمية العقارية - شرط الانتظام في السداد لإعفاء المقترض عند وفاته - عدم سريانه بأثر رجعي) (951/1439)"
+  - "- راجع: (حرف ع/ عقد - قرض - صندوق التنمية العقارية - شرط الانتظام في السداد لإعفاء المقترض عند وفاته - عدم سريانه بأثر رجعي)"
   wrap_joins:
   - "page[87]:r6:c0:L1 joined to previous line"
-  - "page[87]:r6:c0:L2 joined to previous line"
   reference_separations: []
   continues_block: 484
 - loc: "page[88]:r1"
@@ -51531,7 +51635,8 @@ blocks:
   - "115"
   labels:
   - "612"
-  references: []
+  references:
+  - "(301/1440)"
   title_ar: "نصوص العقد"
   title_basis: "bullet_title"
   hierarchy:
@@ -51541,10 +51646,9 @@ blocks:
     subtopic_label: "رابعاً/"
     subtopic_title: "ما يعتبر في حكم الأنظمة"
   paragraphs:
-  - "- راجع: (حرف د/ دعوى - الحكم في الدعوى - تسبيب الحكم - القصور فيه - الخطأ في تطبيق النظام - عدم تفسير محل الخلاف في الدعوى) (301/1440)"
+  - "- راجع: (حرف د/ دعوى - الحكم في الدعوى - تسبيب الحكم - القصور فيه - الخطأ في تطبيق النظام - عدم تفسير محل الخلاف في الدعوى)"
   wrap_joins:
   - "page[88]:r6:c0:L1 joined to previous line"
-  - "page[88]:r6:c0:L2 joined to previous line"
   reference_separations: []
   continues_block: 490
 summary_rows:
@@ -51919,8 +52023,6 @@ relations:
     relation: "shared_index_entry"
   - principle_id: "Admin-principles-1439-1441:p120"
     relation: "shared_index_entry"
-  - principle_id: "Admin-principles-1439-1441:p047"
-    relation: "same_ruling_reference"
   - principle_id: "Admin-principles-1439-1441:p077"
     relation: "same_ruling_reference"
   Admin-principles-1439-1441:p113:
@@ -51942,9 +52044,7 @@ relations:
   - principle_id: "Admin-principles-1439-1441:p011"
     relation: "shared_index_entry"
   Admin-principles-1439-1441:p088: []
-  Admin-principles-1439-1441:p053:
-  - principle_id: null
-    relation: "see_also"
+  Admin-principles-1439-1441:p053: []
   Admin-principles-1439-1441:p087: []
   Admin-principles-1439-1441:p091:
   - principle_id: "Admin-principles-1439-1441:p032"
@@ -51997,8 +52097,6 @@ relations:
     relation: "sibling_under_title"
   - principle_id: "Admin-principles-1439-1441:p090"
     relation: "sibling_under_title"
-  - principle_id: null
-    relation: "see_also"
   Admin-principles-1439-1441:p048:
   - principle_id: "Admin-principles-1439-1441:p084"
     relation: "shared_index_entry"
@@ -52157,9 +52255,7 @@ relations:
     relation: "sibling_under_title"
   - principle_id: null
     relation: "see_also"
-  Admin-principles-1439-1441:p017:
-  - principle_id: null
-    relation: "see_also"
+  Admin-principles-1439-1441:p017: []
   Admin-principles-1439-1441:p097:
   - principle_id: "Admin-principles-1439-1441:p022"
     relation: "sibling_under_title"
@@ -52431,10 +52527,6 @@ relations:
     relation: "sibling_under_title"
   - principle_id: null
     relation: "see_also"
-  - principle_id: "Admin-principles-1439-1441:p077"
-    relation: "same_ruling_reference"
-  - principle_id: "Admin-principles-1439-1441:p102"
-    relation: "same_ruling_reference"
   Admin-principles-1439-1441:p077:
   - principle_id: "Admin-principles-1439-1441:p047"
     relation: "shared_index_entry"
@@ -52442,8 +52534,6 @@ relations:
     relation: "sibling_under_title"
   - principle_id: null
     relation: "see_also"
-  - principle_id: "Admin-principles-1439-1441:p047"
-    relation: "same_ruling_reference"
   - principle_id: "Admin-principles-1439-1441:p102"
     relation: "same_ruling_reference"
   Admin-principles-1439-1441:p138:
@@ -52541,8 +52631,6 @@ relations:
     relation: "sibling_under_title"
   - principle_id: "Admin-principles-1439-1441:p149"
     relation: "sibling_under_title"
-  - principle_id: "Admin-principles-1439-1441:p029"
-    relation: "same_ruling_reference"
   Admin-principles-1439-1441:p093:
   - principle_id: "Admin-principles-1439-1441:p039"
     relation: "sibling_under_title"
@@ -52859,8 +52947,6 @@ relations:
     relation: "sibling_under_title"
   - principle_id: "Admin-principles-1439-1441:p149"
     relation: "sibling_under_title"
-  - principle_id: "Admin-principles-1439-1441:p021"
-    relation: "same_ruling_reference"
   Admin-principles-1439-1441:p061:
   - principle_id: "Admin-principles-1439-1441:p140"
     relation: "sibling_under_title"

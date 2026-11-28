@@ -1,9 +1,9 @@
 volume_id: "Admin-principles-1442"
-run_counter: 7
+run_counter: 12
 principles:
   Admin-principles-1442:p150:
     first_run: 1
-    wording_sha256: "43fddeea4e1daa813914edf6705efcdf0bf8a6b37a09891030e8963104e21529"
+    wording_sha256: "c4bc131f7457b39605ec42a504db64b339e14b8c28e2f640ff7fd4a113ff28ce"
     facets: 7
     held: false
     page_labels:
@@ -12,9 +12,12 @@ principles:
     - "see_also:حرف أ/ أتعاب محاماة - المختص بالفصل في منازعاتها"
     - "shared_index_entry:Admin-principles-1442:p240"
     - "sibling_under_title:Admin-principles-1442:p240"
+    history:
+    - run: 8
+      previous_wording_sha256: "43fddeea4e1daa813914edf6705efcdf0bf8a6b37a09891030e8963104e21529"
   Admin-principles-1442:p240:
     first_run: 1
-    wording_sha256: "9a59410adbb71def39e12cb38dcaa1fecfeb72a4c3ec6346d6d0a084e2861088"
+    wording_sha256: "d1ee0fd7fa837d4738bb6184fa76736913f2a741c489077383c6b3469fd4eff1"
     facets: 8
     held: false
     page_labels:
@@ -24,6 +27,9 @@ principles:
     - "shared_index_entry:Admin-principles-1442:p150"
     - "sibling_under_title:Admin-principles-1442:p009"
     - "sibling_under_title:Admin-principles-1442:p150"
+    history:
+    - run: 8
+      previous_wording_sha256: "9a59410adbb71def39e12cb38dcaa1fecfeb72a4c3ec6346d6d0a084e2861088"
   Admin-principles-1442:p089:
     first_run: 1
     wording_sha256: "d2b0ac630682c23f875faeb8b7b5c487f3dc6f15b2c858776a58d465e12bf403"
@@ -175,7 +181,6 @@ principles:
     - "1171"
     relations:
     - "see_also:حرف أ/ أوقاف - الدعاوى المتعلقة بالأوقاف التي تقوم بنظارتها الهيئة العامة للأوقاف - خروجها عن اختصاص المحاكم الإدارية"
-    - "see_also:حرف أ/ أوقاف - نوع شخصية الأوقاف الاعتبارية"
     - "shared_index_entry:Admin-principles-1442:p057"
     - "sibling_under_title:Admin-principles-1442:p032"
   Admin-principles-1442:p238:
@@ -189,15 +194,17 @@ principles:
     - "shared_index_entry:Admin-principles-1442:p052"
   Admin-principles-1442:p009:
     first_run: 1
-    wording_sha256: "8e749be1aab86a638d87c87e75ea665439991f7e98100dd7f68805e17e6c1288"
+    wording_sha256: "858961c8849637f746208c525818749cac234f5ff4e4a17f030a0807f29fdc6a"
     facets: 6
     held: false
     page_labels:
     - "61"
     relations:
-    - "see_also:حرف ع/ عقد - الدعاوى المتعلقة بالعقود الإدارية - نطاق اختصاص المحاكم الإدارية بالفصل فيها) (د/854/1440هـ"
     - "shared_index_entry:Admin-principles-1442:p005"
     - "sibling_under_title:Admin-principles-1442:p240"
+    history:
+    - run: 8
+      previous_wording_sha256: "8e749be1aab86a638d87c87e75ea665439991f7e98100dd7f68805e17e6c1288"
   Admin-principles-1442:p007:
     first_run: 1
     wording_sha256: "e686316c2adce1b35b2be943532a78f5b952754e4a42cc9e8937bc5a2653f048"
@@ -273,19 +280,21 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p183"
   Admin-principles-1442:p190:
     first_run: 1
-    wording_sha256: "d91954cef992271fe99a80b76c40fe7212589e02a598db8507ef28d79d9eeda1"
+    wording_sha256: "6e6844de79c3e10199e4b6cb393f0f77cd857dd1833f2423f827a4e1dcd3a1f9"
     facets: 10
     held: false
     page_labels:
     - "1019"
     relations:
-    - "see_also:حرف ش/ شركات - إدارة شركة لمرفق عام - انتفاء وصف الجهة الإدارية) (و/3147، 2554/1441"
     - "sibling_under_title:Admin-principles-1442:p029"
     - "sibling_under_title:Admin-principles-1442:p032"
     - "sibling_under_title:Admin-principles-1442:p055"
     - "sibling_under_title:Admin-principles-1442:p106"
     - "sibling_under_title:Admin-principles-1442:p125"
     - "sibling_under_title:Admin-principles-1442:p157"
+    history:
+    - run: 8
+      previous_wording_sha256: "d91954cef992271fe99a80b76c40fe7212589e02a598db8507ef28d79d9eeda1"
   Admin-principles-1442:p128:
     first_run: 1
     wording_sha256: "8b1d21dad243ab483d3d80887c1cec08ea63b080ba32d6710640af65b48f4047"
@@ -362,12 +371,15 @@ principles:
     relations: []
   Admin-principles-1442:p159:
     first_run: 1
-    wording_sha256: "1dfc9a64fe9958257e1bac680e035bb90ea5288b1918fbb4b331347dde0c54d4"
+    wording_sha256: "9d065a50ff3146ce9d0175bd02bbffc6c32b051e2a1577ed9f4dab6a3fd60dd2"
     facets: 3
     held: false
     page_labels:
     - "852"
     relations: []
+    history:
+    - run: 8
+      previous_wording_sha256: "1dfc9a64fe9958257e1bac680e035bb90ea5288b1918fbb4b331347dde0c54d4"
   Admin-principles-1442:p078:
     first_run: 1
     wording_sha256: "60c1e4a216e669dd441c0276922fb06973d8b5e7be03e7a741f952e98f54e251"
@@ -482,6 +494,7 @@ principles:
     - "735"
     relations:
     - "sibling_under_title:Admin-principles-1442:p017"
+    - "sibling_under_title:Admin-principles-1442:p018"
     - "sibling_under_title:Admin-principles-1442:p021"
     - "sibling_under_title:Admin-principles-1442:p031"
     - "sibling_under_title:Admin-principles-1442:p185"
@@ -517,6 +530,8 @@ principles:
     - "906"
     relations:
     - "shared_index_entry:Admin-principles-1442:p211"
+    - "sibling_under_title:Admin-principles-1442:p031"
+    - "sibling_under_title:Admin-principles-1442:p160"
   Admin-principles-1442:p022:
     first_run: 1
     wording_sha256: "9d0557a0fbc9934d26ee359b18074b6eca341eb1a99dd1458168d151f0c2216a"
@@ -541,6 +556,7 @@ principles:
     - "shared_index_entry:Admin-principles-1442:p021"
     - "sibling_under_title:Admin-principles-1442:p125"
     - "sibling_under_title:Admin-principles-1442:p136"
+    - "sibling_under_title:Admin-principles-1442:p169"
   Admin-principles-1442:p018:
     first_run: 1
     wording_sha256: "29f593c39d0292d033eabe132222d536c4711b4a608bfc61f3db377b49d4233d"
@@ -550,6 +566,8 @@ principles:
     - "120"
     relations:
     - "sibling_under_title:Admin-principles-1442:p014"
+    - "sibling_under_title:Admin-principles-1442:p136"
+    - "sibling_under_title:Admin-principles-1442:p141"
   Admin-principles-1442:p034:
     first_run: 1
     wording_sha256: "121a1d70e958f8e040d94682666ceb3cb965c3308b70e0394d62799fe20973ad"
@@ -591,7 +609,7 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p086"
   Admin-principles-1442:p141:
     first_run: 1
-    wording_sha256: "bb6214a113e6a23c41cc1d4ca89246232bd375cdd24e646271bb1171178cdb0c"
+    wording_sha256: "aa03c151aaa56b913acf249004b8cc6442e093b119625fd7643a3dc268363b13"
     facets: 5
     held: false
     page_labels:
@@ -605,10 +623,14 @@ principles:
     - "shared_index_entry:Admin-principles-1442:p181"
     - "shared_index_entry:Admin-principles-1442:p193"
     - "shared_index_entry:Admin-principles-1442:p224"
+    - "sibling_under_title:Admin-principles-1442:p018"
     - "sibling_under_title:Admin-principles-1442:p048"
     - "sibling_under_title:Admin-principles-1442:p116"
     - "sibling_under_title:Admin-principles-1442:p218"
     - "sibling_under_title:Admin-principles-1442:p230"
+    history:
+    - run: 8
+      previous_wording_sha256: "bb6214a113e6a23c41cc1d4ca89246232bd375cdd24e646271bb1171178cdb0c"
   Admin-principles-1442:p204:
     first_run: 1
     wording_sha256: "71638da5043d842cac08990cf1ee6843ba8e6edc6b3aa23545986e4e9f4462ae"
@@ -916,7 +938,7 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p183"
   Admin-principles-1442:p162:
     first_run: 1
-    wording_sha256: "a3683afcb2683074ceef7a014a6b5e50477a431f10f411bb686a3266fceadced"
+    wording_sha256: "dfac0275362a84cf33c2b73a769c36204b43ead4008196f3d985f692c1e02473"
     facets: 6
     held: false
     page_labels:
@@ -950,6 +972,9 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p183"
     - "sibling_under_title:Admin-principles-1442:p218"
     - "sibling_under_title:Admin-principles-1442:p230"
+    history:
+    - run: 8
+      previous_wording_sha256: "a3683afcb2683074ceef7a014a6b5e50477a431f10f411bb686a3266fceadced"
   Admin-principles-1442:p115:
     first_run: 1
     wording_sha256: "32d81b1ee10c5a0b08861487c33a37042a3220400a77894de1be1da9c22dd00b"
@@ -1032,7 +1057,7 @@ principles:
       previous_wording_sha256: "d5bbae9f81ab5c251a187a2a85797212e6e4a41e98659fcde4715c7ccb9b4859"
   Admin-principles-1442:p193:
     first_run: 1
-    wording_sha256: "0645291170278c259f3899b3609ee02c83474308a8d8cda4c71112b149b63f64"
+    wording_sha256: "22babefde220041bae17b51eab4ff0c9f5e13865da8c28327ea32bbae81879af"
     facets: 2
     held: false
     page_labels:
@@ -1050,6 +1075,9 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p116"
     - "sibling_under_title:Admin-principles-1442:p218"
     - "sibling_under_title:Admin-principles-1442:p230"
+    history:
+    - run: 8
+      previous_wording_sha256: "0645291170278c259f3899b3609ee02c83474308a8d8cda4c71112b149b63f64"
   Admin-principles-1442:p100:
     first_run: 1
     wording_sha256: "2bec3da68070fc38e14a8df7069f1504e382e3bbc9cdcdf322d9ce5f62b532a4"
@@ -1071,12 +1099,15 @@ principles:
     relations: []
   Admin-principles-1442:p063:
     first_run: 1
-    wording_sha256: "2f55c5aa7fa164f38746b6636ccd5b287fdd7a65f6e23aa1471419673d06201c"
+    wording_sha256: "02065a303022913c2947b7c5c5f2b08c0ad430acab4a0054d971b43525989b73"
     facets: 1
     held: false
     page_labels:
     - "349"
     relations: []
+    history:
+    - run: 8
+      previous_wording_sha256: "2f55c5aa7fa164f38746b6636ccd5b287fdd7a65f6e23aa1471419673d06201c"
   Admin-principles-1442:p025:
     first_run: 1
     wording_sha256: "31f711bb1a183c6c4872a23440192d22df8fc508bf56e6fed4dd93050b19401b"
@@ -1221,6 +1252,7 @@ principles:
     - "shared_index_entry:Admin-principles-1442:p120"
     - "shared_index_entry:Admin-principles-1442:p179"
     - "sibling_under_title:Admin-principles-1442:p095"
+    - "sibling_under_title:Admin-principles-1442:p180"
   Admin-principles-1442:p111:
     first_run: 1
     wording_sha256: "ab3429aa4191baecb1b4bf8ef8a72999cd340929dd0cc80022ebceab97ced283"
@@ -1234,6 +1266,7 @@ principles:
     - "shared_index_entry:Admin-principles-1442:p179"
     - "sibling_under_title:Admin-principles-1442:p095"
     - "sibling_under_title:Admin-principles-1442:p112"
+    - "sibling_under_title:Admin-principles-1442:p180"
   Admin-principles-1442:p120:
     first_run: 1
     wording_sha256: "2ead8b419bea59699206a3b4db33500226129a39b887ae9d20aab199248b2d5d"
@@ -1248,6 +1281,7 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p095"
     - "sibling_under_title:Admin-principles-1442:p110"
     - "sibling_under_title:Admin-principles-1442:p146"
+    - "sibling_under_title:Admin-principles-1442:p180"
   Admin-principles-1442:p179:
     first_run: 1
     wording_sha256: "bd89c351a18a6c8bc648303e5f19ac84ff052abb19914f977962653703f074fc"
@@ -1271,6 +1305,9 @@ principles:
     - "966"
     relations:
     - "sibling_under_title:Admin-principles-1442:p096"
+    - "sibling_under_title:Admin-principles-1442:p099"
+    - "sibling_under_title:Admin-principles-1442:p111"
+    - "sibling_under_title:Admin-principles-1442:p120"
     - "sibling_under_title:Admin-principles-1442:p179"
     - "sibling_under_title:Admin-principles-1442:p223"
   Admin-principles-1442:p154:
@@ -1490,13 +1527,16 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p177"
   Admin-principles-1442:p001:
     first_run: 1
-    wording_sha256: "b494f24ca9b429856ff9057056375c121969dfe345fc2958223ab11deb979ab9"
+    wording_sha256: "25ba9abae82f70c7ab18ebb9114351cfd31c9a5842b6bff387a02d219f3f7a0e"
     facets: 5
     held: false
     page_labels:
     - "7"
     relations:
-    - "see_also:حرف د/ دعوى - الحكم في الدعوى - مخالفة أحكام النظام) (ب/183/1441هـ"
+    - "see_also:حرف د/ دعوى - الحكم في الدعوى - مخالفة أحكام النظام"
+    history:
+    - run: 8
+      previous_wording_sha256: "b494f24ca9b429856ff9057056375c121969dfe345fc2958223ab11deb979ab9"
   Admin-principles-1442:p002:
     first_run: 1
     wording_sha256: "4e7badab26dfb600e340d250b607c1f59109096fb07e00b5e53ab324400d99f6"
@@ -1668,7 +1708,7 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p183"
   Admin-principles-1442:p156:
     first_run: 1
-    wording_sha256: "6474898f85d78939e19c27e951d2c0f29dc3a4fcefbb35439a67235918879c5b"
+    wording_sha256: "6b5f3728157b707b22c8f58c988dfece69632e54c3d3771cc9300ef452c53b7d"
     facets: 5
     held: false
     page_labels:
@@ -1689,6 +1729,9 @@ principles:
     - "shared_index_entry:Admin-principles-1442:p172"
     - "shared_index_entry:Admin-principles-1442:p226"
     - "sibling_under_title:Admin-principles-1442:p183"
+    history:
+    - run: 8
+      previous_wording_sha256: "6474898f85d78939e19c27e951d2c0f29dc3a4fcefbb35439a67235918879c5b"
   Admin-principles-1442:p142:
     first_run: 1
     wording_sha256: "81547c13dfcab9963f607443c503d4705c809b89ebf60a2a0ecd52cee85cc58d"
@@ -1737,7 +1780,7 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p230"
   Admin-principles-1442:p230:
     first_run: 1
-    wording_sha256: "9c8e5e74de10d2dedf76ff7d1a0a510a4fcefed0d1e33307971e54d7582cb6d9"
+    wording_sha256: "3bd2600b81f7f633b08e65cd8951fc8b13b2aec7f124a978c9692fdb6fa173e4"
     facets: 3
     held: false
     page_labels:
@@ -1759,6 +1802,9 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p223"
     - "sibling_under_title:Admin-principles-1442:p224"
     - "sibling_under_title:Admin-principles-1442:p228"
+    history:
+    - run: 8
+      previous_wording_sha256: "9c8e5e74de10d2dedf76ff7d1a0a510a4fcefed0d1e33307971e54d7582cb6d9"
   Admin-principles-1442:p124:
     first_run: 1
     wording_sha256: "fa3a5a4a4d0b901f0f635a42b314e043cba7c6a705d94fb740e1270d9bb49d7e"
@@ -1769,7 +1815,7 @@ principles:
     relations: []
   Admin-principles-1442:p039:
     first_run: 1
-    wording_sha256: "ea7d7fc565bf9aab7092f97820daea3c00219dadb2add5b5e820e819a63e7f4c"
+    wording_sha256: "737e139a8ea144dfde9f7466111c4d20ca406776b58718f2f3a8dad3f2cc2dff"
     facets: 3
     held: false
     page_labels:
@@ -1779,9 +1825,12 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p048"
     - "sibling_under_title:Admin-principles-1442:p218"
     - "sibling_under_title:Admin-principles-1442:p230"
+    history:
+    - run: 8
+      previous_wording_sha256: "ea7d7fc565bf9aab7092f97820daea3c00219dadb2add5b5e820e819a63e7f4c"
   Admin-principles-1442:p040:
     first_run: 1
-    wording_sha256: "3982019a1fee1e9cb631000cbacb6389008844eaaa16c00c581a73cbdd08982d"
+    wording_sha256: "02b5a63df92fbfc50f1a0676128b6724161637813e26341240e4eed683a06f94"
     facets: 2
     held: false
     page_labels:
@@ -1791,9 +1840,12 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p048"
     - "sibling_under_title:Admin-principles-1442:p218"
     - "sibling_under_title:Admin-principles-1442:p230"
+    history:
+    - run: 8
+      previous_wording_sha256: "3982019a1fee1e9cb631000cbacb6389008844eaaa16c00c581a73cbdd08982d"
   Admin-principles-1442:p048:
     first_run: 1
-    wording_sha256: "e8ade906cf1bf5724a11dcd76146bcf6518ec7a8251db8158a0f6d54819a69a7"
+    wording_sha256: "d822dc4855c9563b4cf679d01ef5b5b870d634eb25f3ed7cf6e283dea11e59a4"
     facets: 2
     held: false
     page_labels:
@@ -1812,9 +1864,12 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p181"
     - "sibling_under_title:Admin-principles-1442:p193"
     - "sibling_under_title:Admin-principles-1442:p224"
+    history:
+    - run: 8
+      previous_wording_sha256: "e8ade906cf1bf5724a11dcd76146bcf6518ec7a8251db8158a0f6d54819a69a7"
   Admin-principles-1442:p218:
     first_run: 1
-    wording_sha256: "56ce749917d89498d740f253d9756f57c3cdc3b84677d30b9d983788d49498a9"
+    wording_sha256: "ec10ad469845e369b1f7effd72c3c1f73511fdf9f5ae4a4e9e1a3b6e7c6e1cdc"
     facets: 2
     held: false
     page_labels:
@@ -1833,9 +1888,12 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p181"
     - "sibling_under_title:Admin-principles-1442:p193"
     - "sibling_under_title:Admin-principles-1442:p224"
+    history:
+    - run: 8
+      previous_wording_sha256: "56ce749917d89498d740f253d9756f57c3cdc3b84677d30b9d983788d49498a9"
   Admin-principles-1442:p122:
     first_run: 1
-    wording_sha256: "642c78e0f3c5b4fc97d9ad2cbc17b24a2e75dfe92d9fa05f469b5bd3d466f80b"
+    wording_sha256: "a33a86fa982475cbed6dd637723a9bc2fb009c2d5e771a1af8f1b803e7a5c1c6"
     facets: 2
     held: false
     page_labels:
@@ -1855,9 +1913,12 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p158"
     - "sibling_under_title:Admin-principles-1442:p218"
     - "sibling_under_title:Admin-principles-1442:p230"
+    history:
+    - run: 8
+      previous_wording_sha256: "642c78e0f3c5b4fc97d9ad2cbc17b24a2e75dfe92d9fa05f469b5bd3d466f80b"
   Admin-principles-1442:p129:
     first_run: 1
-    wording_sha256: "967ff1b2cb45eebdf98d045b509acc18672a5fb551d7aed0d441fadd64daee71"
+    wording_sha256: "48a368b1ba0e5053dacdf3ebb2d986b09dacda7cbdfe5fcd10eeb7fe51714a98"
     facets: 2
     held: false
     page_labels:
@@ -1875,9 +1936,12 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p116"
     - "sibling_under_title:Admin-principles-1442:p218"
     - "sibling_under_title:Admin-principles-1442:p230"
+    history:
+    - run: 8
+      previous_wording_sha256: "967ff1b2cb45eebdf98d045b509acc18672a5fb551d7aed0d441fadd64daee71"
   Admin-principles-1442:p153:
     first_run: 1
-    wording_sha256: "a41572ce813f2fb5358f543cbeaf54b051a9790b62b651280bb44d2a500c46e8"
+    wording_sha256: "2b5b63c28425286049cc5274cf3106f46842c6605dceaa74c1afb00cdaca5a1b"
     facets: 2
     held: false
     page_labels:
@@ -1895,9 +1959,12 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p116"
     - "sibling_under_title:Admin-principles-1442:p218"
     - "sibling_under_title:Admin-principles-1442:p230"
+    history:
+    - run: 8
+      previous_wording_sha256: "a41572ce813f2fb5358f543cbeaf54b051a9790b62b651280bb44d2a500c46e8"
   Admin-principles-1442:p160:
     first_run: 1
-    wording_sha256: "9f163b0e02b698e9cac76a4eaffe7030b1e7950e00715b3cfa04caae0a8d7c13"
+    wording_sha256: "29cdff3ff9f59da9ff194889664e040cad7a1adcb1611d561c0a83af1bf159bf"
     facets: 2
     held: false
     page_labels:
@@ -1913,11 +1980,16 @@ principles:
     - "shared_index_entry:Admin-principles-1442:p224"
     - "sibling_under_title:Admin-principles-1442:p048"
     - "sibling_under_title:Admin-principles-1442:p116"
+    - "sibling_under_title:Admin-principles-1442:p169"
+    - "sibling_under_title:Admin-principles-1442:p211"
     - "sibling_under_title:Admin-principles-1442:p218"
     - "sibling_under_title:Admin-principles-1442:p230"
+    history:
+    - run: 8
+      previous_wording_sha256: "9f163b0e02b698e9cac76a4eaffe7030b1e7950e00715b3cfa04caae0a8d7c13"
   Admin-principles-1442:p181:
     first_run: 1
-    wording_sha256: "642c78e0f3c5b4fc97d9ad2cbc17b24a2e75dfe92d9fa05f469b5bd3d466f80b"
+    wording_sha256: "a33a86fa982475cbed6dd637723a9bc2fb009c2d5e771a1af8f1b803e7a5c1c6"
     facets: 2
     held: false
     page_labels:
@@ -1937,9 +2009,12 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p158"
     - "sibling_under_title:Admin-principles-1442:p218"
     - "sibling_under_title:Admin-principles-1442:p230"
+    history:
+    - run: 8
+      previous_wording_sha256: "642c78e0f3c5b4fc97d9ad2cbc17b24a2e75dfe92d9fa05f469b5bd3d466f80b"
   Admin-principles-1442:p224:
     first_run: 1
-    wording_sha256: "6fa5e72c016c0dbb9c0e67f2d88681c1084e930fe0efe15530d751ee1c5889d2"
+    wording_sha256: "5b4b9a1c593b2409da896d17c8c681bffe9c700933d0b055d611cefc21d86163"
     facets: 2
     held: false
     page_labels:
@@ -1959,6 +2034,9 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p218"
     - "sibling_under_title:Admin-principles-1442:p228"
     - "sibling_under_title:Admin-principles-1442:p230"
+    history:
+    - run: 8
+      previous_wording_sha256: "6fa5e72c016c0dbb9c0e67f2d88681c1084e930fe0efe15530d751ee1c5889d2"
   Admin-principles-1442:p116:
     first_run: 1
     wording_sha256: "d0236610f16d91deac3aee64e35ff739eda8ede7607a05a5acdab1fda5a5bbb9"
@@ -1975,6 +2053,7 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p153"
     - "sibling_under_title:Admin-principles-1442:p160"
     - "sibling_under_title:Admin-principles-1442:p162"
+    - "sibling_under_title:Admin-principles-1442:p163"
     - "sibling_under_title:Admin-principles-1442:p181"
     - "sibling_under_title:Admin-principles-1442:p192"
     - "sibling_under_title:Admin-principles-1442:p193"
@@ -1982,7 +2061,7 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p224"
   Admin-principles-1442:p192:
     first_run: 1
-    wording_sha256: "fa49ca062ea95482337579a7d8a60376f9048b3e0d74ebbad7306768ece7cc4f"
+    wording_sha256: "8ee5154917b14bda4c6a9e36f051c9c74bd879b759e770ce1d2116a5832871d3"
     facets: 2
     held: false
     page_labels:
@@ -1992,9 +2071,12 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p116"
     - "sibling_under_title:Admin-principles-1442:p164"
     - "sibling_under_title:Admin-principles-1442:p212"
+    history:
+    - run: 8
+      previous_wording_sha256: "fa49ca062ea95482337579a7d8a60376f9048b3e0d74ebbad7306768ece7cc4f"
   Admin-principles-1442:p214:
     first_run: 1
-    wording_sha256: "25df53730eddea51f509ea6c80ea63c2e4c77f44d027df0ca8fa28164561246a"
+    wording_sha256: "af8daae6670415c66afecb8b515cbe65e1e3cff44b82bf4fe0cf56e8509a5467"
     facets: 2
     held: false
     page_labels:
@@ -2006,9 +2088,12 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p116"
     - "sibling_under_title:Admin-principles-1442:p134"
     - "sibling_under_title:Admin-principles-1442:p212"
+    history:
+    - run: 8
+      previous_wording_sha256: "25df53730eddea51f509ea6c80ea63c2e4c77f44d027df0ca8fa28164561246a"
   Admin-principles-1442:p212:
     first_run: 1
-    wording_sha256: "32a962b64034f6daceba76a1afadee7caec25249d1256aa16fd3b4d39eaa9f5b"
+    wording_sha256: "8c285bbf618000615b02def2c84ccf3552a529bbe5a45eae7f62c8eb32b06c03"
     facets: 3
     held: false
     page_labels:
@@ -2020,6 +2105,9 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p192"
     - "sibling_under_title:Admin-principles-1442:p214"
     - "sibling_under_title:Admin-principles-1442:p216"
+    history:
+    - run: 8
+      previous_wording_sha256: "32a962b64034f6daceba76a1afadee7caec25249d1256aa16fd3b4d39eaa9f5b"
   Admin-principles-1442:p076:
     first_run: 1
     wording_sha256: "91d4121e6d88956e64664ad51044f727e597c8f63435a359b28bf31b140c0547"
@@ -2122,6 +2210,8 @@ principles:
     - "shared_index_entry:Admin-principles-1442:p054"
     - "sibling_under_title:Admin-principles-1442:p012"
     - "sibling_under_title:Admin-principles-1442:p054"
+    - "sibling_under_title:Admin-principles-1442:p116"
+    - "sibling_under_title:Admin-principles-1442:p176"
   Admin-principles-1442:p219:
     first_run: 1
     wording_sha256: "9a8fa3fbc9bb0727a32e05c22bf7f7d56bacec24e04d7a115774e926a042694e"
@@ -2220,6 +2310,7 @@ principles:
     - "shared_index_entry:Admin-principles-1442:p172"
     - "shared_index_entry:Admin-principles-1442:p226"
     - "sibling_under_title:Admin-principles-1442:p027"
+    - "sibling_under_title:Admin-principles-1442:p131"
     - "sibling_under_title:Admin-principles-1442:p177"
     - "sibling_under_title:Admin-principles-1442:p183"
   Admin-principles-1442:p172:
@@ -2279,12 +2370,15 @@ principles:
     - "shared_index_entry:Admin-principles-1442:p078"
   Admin-principles-1442:p206:
     first_run: 1
-    wording_sha256: "f6c4a8aa787377627bc81379652d5b87181078efe8ddf85299a2254c90fb17ad"
+    wording_sha256: "c821e1260232937ed2f3186cdb6d9e7ab09cf31393d6fc80d368698f4fe90cde"
     facets: 2
     held: false
     page_labels:
     - "1102"
     relations: []
+    history:
+    - run: 8
+      previous_wording_sha256: "f6c4a8aa787377627bc81379652d5b87181078efe8ddf85299a2254c90fb17ad"
   Admin-principles-1442:p059:
     first_run: 1
     wording_sha256: "9f5070bfd33e9c86cf61f459fa4723c4a04e897e00955f843bc87cd279cfc392"
@@ -2295,12 +2389,15 @@ principles:
     relations: []
   Admin-principles-1442:p196:
     first_run: 1
-    wording_sha256: "42c078c4e98d626d0793ef99ef29c1223ce291bcd7370b50b59145a70775de5d"
+    wording_sha256: "2f26593b4ac54f34bcee1a4552c8ed8a92756a81db65b242b7e10db58dfc1489"
     facets: 1
     held: false
     page_labels:
     - "1050"
     relations: []
+    history:
+    - run: 8
+      previous_wording_sha256: "42c078c4e98d626d0793ef99ef29c1223ce291bcd7370b50b59145a70775de5d"
   Admin-principles-1442:p140:
     first_run: 1
     wording_sha256: "4f6a788123c13a77b7c740174f664d2bc6124cf54265cfb048c92ebc9dd59656"
@@ -2311,12 +2408,15 @@ principles:
     relations: []
   Admin-principles-1442:p051:
     first_run: 1
-    wording_sha256: "2022283a49a9480f0e7eca46e469fa826e17c881a5af3a3215b37a723017c5ad"
+    wording_sha256: "bf095bf5be1f12d4cc71b968d030aa753943fba65387319446e765df95357173"
     facets: 2
     held: false
     page_labels:
     - "290"
     relations: []
+    history:
+    - run: 8
+      previous_wording_sha256: "2022283a49a9480f0e7eca46e469fa826e17c881a5af3a3215b37a723017c5ad"
   Admin-principles-1442:p033:
     first_run: 1
     wording_sha256: "bf7d5706e9cc2c7bde097d4e2897c0d7f4500d4d3f49f80273906f2e1133add9"
@@ -2342,6 +2442,7 @@ principles:
     - "shared_index_entry:Admin-principles-1442:p215"
     - "shared_index_entry:Admin-principles-1442:p221"
     - "sibling_under_title:Admin-principles-1442:p043"
+    - "sibling_under_title:Admin-principles-1442:p138"
   Admin-principles-1442:p085:
     first_run: 1
     wording_sha256: "a6c5a534cb6b1eefe5f095316348e408404169acddb8516bca9943ef3b4f379c"
@@ -2364,6 +2465,7 @@ principles:
     - "shared_index_entry:Admin-principles-1442:p085"
     - "sibling_under_title:Admin-principles-1442:p085"
     - "sibling_under_title:Admin-principles-1442:p105"
+    - "sibling_under_title:Admin-principles-1442:p168"
     - "sibling_under_title:Admin-principles-1442:p170"
     - "sibling_under_title:Admin-principles-1442:p186"
   Admin-principles-1442:p106:
@@ -2427,7 +2529,8 @@ principles:
     held: false
     page_labels:
     - "944"
-    relations: []
+    relations:
+    - "sibling_under_title:Admin-principles-1442:p163"
   Admin-principles-1442:p049:
     first_run: 1
     wording_sha256: "7e7e656b0b9a20717aba2a55b3705cd79a900ca501ce6c68b2c45890b259faa9"
@@ -2554,6 +2657,7 @@ principles:
     - "1124"
     relations:
     - "shared_index_entry:Admin-principles-1442:p169"
+    - "sibling_under_title:Admin-principles-1442:p160"
   Admin-principles-1442:p194:
     first_run: 1
     wording_sha256: "a23e7e9c149f68d80eb9a4de7484a8390e6440750f79188fe5ce81c3dd1e13ce"
@@ -2598,6 +2702,7 @@ principles:
     relations:
     - "shared_index_entry:Admin-principles-1442:p131"
     - "shared_index_entry:Admin-principles-1442:p138"
+    - "sibling_under_title:Admin-principles-1442:p086"
     - "sibling_under_title:Admin-principles-1442:p233"
   Admin-principles-1442:p210:
     first_run: 1
@@ -2752,12 +2857,15 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p038"
   Admin-principles-1442:p003:
     first_run: 1
-    wording_sha256: "0696b4eb2c57574f7d3df94e3d44e8d936abddbdbc6a67e4f8e69c7a3c13374b"
+    wording_sha256: "6501116a5f99b69c501d9a2a7fe448c57fd062b96a5393b07d1f557b850e9c2a"
     facets: 6
     held: false
     page_labels:
     - "21"
     relations: []
+    history:
+    - run: 8
+      previous_wording_sha256: "0696b4eb2c57574f7d3df94e3d44e8d936abddbdbc6a67e4f8e69c7a3c13374b"
   Admin-principles-1442:p174:
     first_run: 1
     wording_sha256: "fdaf70db3038883918f95bc9e4250064c0d8e4b677f6c6f7d8b655384dd74aaf"
@@ -2872,12 +2980,15 @@ principles:
     - "sibling_under_title:Admin-principles-1442:p213"
   Admin-principles-1442:p152:
     first_run: 1
-    wording_sha256: "765cf0327b1d1d5ff65b8e00f4fe240733fdcb25c5150e3b390bce0c80f299f6"
+    wording_sha256: "9e060c5f87ac169eb227b411d4cc0710629f53d6ea50900847b18a036a3db068"
     facets: 4
     held: false
     page_labels:
     - "817"
     relations: []
+    history:
+    - run: 8
+      previous_wording_sha256: "765cf0327b1d1d5ff65b8e00f4fe240733fdcb25c5150e3b390bce0c80f299f6"
   Admin-principles-1442:p237:
     first_run: 1
     wording_sha256: "262a891e605806e1e12cb981ad97547a21c76efda66fcba8b291f0ce40b22684"

@@ -1,9 +1,9 @@
 volume_id: "Admin-principles-1442"
 confirmed: 1428
-disagreeing: 3102
-decided: 0
+disagreeing: 3100
+decided: 2
 auto_kept: 3100
-unacknowledged: 2
+unacknowledged: 0
 items:
 - item_id: "2aceb391b397"
   issue_type: "wording"
@@ -96,7 +96,7 @@ items:
 - item_id: "f027eeab3007"
   issue_type: "wording"
   location: "page[4]:r3:c0:L4"
-  published: "مؤداه تقطيع أوصال القضية بما يؤثر على لحُْمة القضية وسُداها، ولا"
+  published: "مؤداه تقطيع أوصال القضية بما يؤثر على لُحْمة القضية وسُداها، ولا"
   ocr: "مؤداه تقطيع أوصال القضية بما يؤثر على لحمة القضية وسداهاء ولا | مؤداه تقطيع أوصال القضية بما يؤثر على لحم القضية وسُّداهاء ولا"
   crop: "work/review/crops/Admin-principles-1442/f027eeab3007.png"
   options:
@@ -3041,15 +3041,6 @@ items:
   - "publish the OCR reading (decision ocr)"
   resolution: "auto_keep"
   basis: "the second reader (Poppler pdftotext) finds every number and word of the published line on the page; OCR misreads it"
-- item_id: "06d76ad71f5d"
-  issue_type: "wording"
-  location: "page[14]:r5:c0:L0"
-  published: "أولاً/ تأديب أعضاء هيئة التدريس ومن في حكمهم:"
-  ocr: "أولا/ تأديب أعضاء هيئة التدريس ومن 2 حكمهم:"
-  crop: "work/review/crops/Admin-principles-1442/06d76ad71f5d.png"
-  options:
-  - "keep the text-layer reading (decision keep)"
-  - "publish the OCR reading (decision ocr)"
 - item_id: "e29bf800d7ea"
   issue_type: "wording"
   location: "page[14]:r5:c0:L3"
@@ -10984,7 +10975,7 @@ items:
 - item_id: "aa02a6b5515c"
   issue_type: "wording"
   location: "page[45]:r1:c1:L2"
-  published: "135،225"
+  published: "135، 225"
   ocr: "770 6 | 0"
   crop: "work/review/crops/Admin-principles-1442/aa02a6b5515c.png"
   options:
@@ -13217,7 +13208,7 @@ items:
 - item_id: "3d4b956a5080"
   issue_type: "wording"
   location: "page[51]:r6:c0:L1"
-  published: "- يجب على المحكمة بيان الأسباب التي بَنَت عليها حكمها؛ لمِا في ذلك من"
+  published: "- يجب على المحكمة بيان الأسباب التي بَنَت عليها حكمها؛ لِما في ذلك من"
   ocr: "- يجب على المحكمة بيان الأسباب التي بَنْت عليها حكمها؛ لما ِ ذلك من | - يجب على المحكمة بيان الأسباب التي بت عليها حكمها؛ بما لخ ذلك من"
   crop: "work/review/crops/Admin-principles-1442/3d4b956a5080.png"
   options:
@@ -13272,7 +13263,7 @@ items:
 - item_id: "167c1033eb20"
   issue_type: "wording"
   location: "page[52]:r1:c0:L1"
-  published: "حكمها واستيفاء عناصرها؛ لمِا في ذلك من حفظٍ لحقوق المتقاضين،"
+  published: "حكمها واستيفاء عناصرها؛ لِما في ذلك من حفظٍ لحقوق المتقاضين،"
   ocr: "حكمها واستيفاء عناصرها؛ لما بخ ذلك من حفظ لحقوق المتقاضين, | حكمها واستيفاء عناصرها؛ لما ب ذلك من حفظ لحقوق المتقاضين."
   crop: "work/review/crops/Admin-principles-1442/167c1033eb20.png"
   options:
@@ -13360,7 +13351,7 @@ items:
 - item_id: "1f874816b93d"
   issue_type: "wording"
   location: "page[52]:r2:c0:L1"
-  published: "بما يكفي لحمله عليها؛ لمِا في ذلك من حفظٍ لحقوق المتقاضين، وإبرازٍ لعدالة"
+  published: "بما يكفي لحمله عليها؛ لِما في ذلك من حفظٍ لحقوق المتقاضين، وإبرازٍ لعدالة"
   ocr: "بما يكفي لحمله عليها؛ لما ذلك من حفظ لحقوق المتقاضين: وإبراز لعدالة"
   crop: "work/review/crops/Admin-principles-1442/1f874816b93d.png"
   options:
@@ -13580,7 +13571,7 @@ items:
 - item_id: "778abb202b40"
   issue_type: "wording"
   location: "page[52]:r4:c0:L1"
-  published: "التي بنت عليها في حكمها بما يكفي لحمله عليها؛ لمِا في ذلك من حفظٍ"
+  published: "التي بنت عليها في حكمها بما يكفي لحمله عليها؛ لِما في ذلك من حفظٍ"
   ocr: "التي بنت عليها ب حكمها بما يكفي لحمله عليها؛ لما ب ذلك من حفظ | التي بنت عليها ب حكمها بما يكفي لحمله عليها؛ لما ِ ذلك من حفظ"
   crop: "work/review/crops/Admin-principles-1442/778abb202b40.png"
   options:
@@ -13646,7 +13637,7 @@ items:
 - item_id: "737f763e938d"
   issue_type: "wording"
   location: "page[52]:r5:c0:L2"
-  published: "لمِا في ذلك من حفظٍ لحقوق المتقاضين، وإبرازٍ لعدالة الحكم القضائي."
+  published: "لِما في ذلك من حفظٍ لحقوق المتقاضين، وإبرازٍ لعدالة الحكم القضائي."
   ocr: "ماخ ذلك من حفظ لحقوق المتقاضين, وإبراز لعدالة الحكم القضائي. | لما ب ذلك من حفظ لحقوق المتقاضين. وإبراز لعدالة الحكم القضائي."
   crop: "work/review/crops/Admin-principles-1442/737f763e938d.png"
   options:
@@ -13896,15 +13887,6 @@ items:
   - "publish the OCR reading (decision ocr)"
   resolution: "auto_keep"
   basis: "the second reader (Poppler pdftotext) finds every number and word of the published line on the page; OCR misreads it"
-- item_id: "b66f4d49e335"
-  issue_type: "wording"
-  location: "page[53]:r4:c0:L2"
-  published: "إلا إذا اشتمل الحكم على أسباب تستطيع حمل نتيجته. (أ/2934/1441)"
-  ocr: "إلا إذا اشتمل الحكم على أسباب تستطيع حمل التبجته: ةكم 1 144 | إلا إذا اشتمل الحكم على أسباب تستطيع حمل نتيجته. (أ/1441/7554)/"
-  crop: "work/review/crops/Admin-principles-1442/b66f4d49e335.png"
-  options:
-  - "keep the text-layer reading (decision keep)"
-  - "publish the OCR reading (decision ocr)"
 - item_id: "17fda0e64c8d"
   issue_type: "wording"
   location: "page[53]:r4:c0:L3"
@@ -16493,7 +16475,7 @@ items:
 - item_id: "30fc82630964"
   issue_type: "wording"
   location: "page[59]:r4:c0:L2"
-  published: "فصل فيه؛ فإنه يتعينَّ نقضه. (أ/2651/1440)"
+  published: "فصل فيه؛ فإنه يتعيَّن نقضه. (أ/2651/1440)"
   ocr: "فصل فيه؛ فانه يتعيّن نقضه. (1/ )144 1/5501 | فصل فيه؛ فانه يتعرّن نقضه. (1أ/  )144 1/5501"
   crop: "work/review/crops/Admin-principles-1442/30fc82630964.png"
   options:

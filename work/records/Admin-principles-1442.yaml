@@ -318,24 +318,25 @@ extraction:
     cmap: 119933
     cmap_reference: 6671
     compose: 4345
-    drop:duplicate_space: 5
+    drop:duplicate_space: 4
     drop:hamza_mark: 4345
     drop:ligature_continuation: 5976
     drop:tail: 5981
     repair: 19043
-    space: 26716
-  wrap_joins: 1347
-  reference_separations: 528
-  geometry_spaces: 2
+    space: 26717
+  wrap_joins: 1345
+  reference_separations: 545
+  geometry_spaces: 0
   tatweel_runs_removed: 6
-  duplicate_space_glyphs_dropped: 5
+  duplicate_space_glyphs_dropped: 4
+  covered_space_glyphs_dropped: 0
   font_objects:
   - xref: 23446
     name: "RZYHDV+GESSTextUltraLight-UltraLight"
     base: "GESSTextUltraLight-UltraLight"
     encoding: "WinAnsiEncoding"
     kind: "simple"
-    cmap_entries: 11
+    cmap_entries: 10
     pages:
     - 1
     - 2
@@ -4175,6 +4176,7 @@ extraction:
         body: 0
   summary_coverage:
     complete:
+    - "أ"
     - "ت"
     - "ج"
     - "خ"
@@ -4190,10 +4192,8 @@ extraction:
     partial: []
     absent_from_summary: []
     notes:
-    - "page[3]:r0:c1: «حرف (أ):»: only in the detailed index: «المحاكم الإدارية.» (both kept as printed)"
     - "page[3]:r10:c1: «حرف (غ):»: differ only by the article «ال»: «غصب» (summary) / «الغصب» (detailed) (both kept as printed)"
     differs:
-    - "أ"
     - "غ"
 lines:
 - loc: "page[1]:L0"
@@ -4583,7 +4583,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[4]:r3:c0:L4"
   class: "index_wording"
-  text: "مؤداه تقطيع أوصال القضية بما يؤثر على لحُْمة القضية وسُداها، ولا"
+  text: "مؤداه تقطيع أوصال القضية بما يؤثر على لُحْمة القضية وسُداها، ولا"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -7585,7 +7585,7 @@ lines:
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[13]:r5:c0:L5"
-  class: "topic"
+  class: "outline"
   text: "المحاكم الإدارية."
   bold: 0.0
   gap_spaces: 0
@@ -14047,7 +14047,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[34]:r1:c0:L2"
   class: "index_wording"
-  text: "على أن الغياب كان خلال إجازة رسمية، وهي إجازة العيد - النظام بينَّ"
+  text: "على أن الغياب كان خلال إجازة رسمية، وهي إجازة العيد - النظام بيَّن"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -14621,7 +14621,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[36]:r1:c0:L2"
   class: "index_wording"
-  text: "الوقوع، وإنما هي من الأضرار الاحتمالية؛ لأنها لا تمُنح للموظف إلا إذا وقع"
+  text: "الوقوع، وإنما هي من الأضرار الاحتمالية؛ لأنها لا تُمنح للموظف إلا إذا وقع"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -14670,7 +14670,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[36]:r2:c0:L2"
   class: "index_wording"
-  text: "- إلغاء تثبيت الموظف المنُهى خدمته للإصابة بعجز صحي قبل التثبيت:"
+  text: "- إلغاء تثبيت الموظف المُنهى خدمته للإصابة بعجز صحي قبل التثبيت:"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -17435,7 +17435,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[45]:r1:c1:L2"
   class: "number"
-  text: "135،225"
+  text: "135، 225"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -17756,7 +17756,7 @@ lines:
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[45]:r7:c0:L3"
-  class: "index_wording"
+  class: "ruling_reference"
   text: "(ب/183/1441هـ)"
   bold: 0.0
   gap_spaces: 0
@@ -18856,7 +18856,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[49]:r2:c0:L1"
   class: "index_wording"
-  text: "نظام نزع الملكية بينَّ أحكام أجرة المثل وأحوالها؛ وبالتالي لا وجه"
+  text: "نظام نزع الملكية بيَّن أحكام أجرة المثل وأحوالها؛ وبالتالي لا وجه"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -19703,7 +19703,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[51]:r6:c0:L1"
   class: "index_wording"
-  text: "- يجب على المحكمة بيان الأسباب التي بَنَت عليها حكمها؛ لمِا في ذلك من"
+  text: "- يجب على المحكمة بيان الأسباب التي بَنَت عليها حكمها؛ لِما في ذلك من"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -19801,7 +19801,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[52]:r1:c0:L1"
   class: "index_wording"
-  text: "حكمها واستيفاء عناصرها؛ لمِا في ذلك من حفظٍ لحقوق المتقاضين،"
+  text: "حكمها واستيفاء عناصرها؛ لِما في ذلك من حفظٍ لحقوق المتقاضين،"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -19906,7 +19906,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[52]:r2:c0:L1"
   class: "index_wording"
-  text: "بما يكفي لحمله عليها؛ لمِا في ذلك من حفظٍ لحقوق المتقاضين، وإبرازٍ لعدالة"
+  text: "بما يكفي لحمله عليها؛ لِما في ذلك من حفظٍ لحقوق المتقاضين، وإبرازٍ لعدالة"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -20004,7 +20004,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[52]:r4:c0:L1"
   class: "index_wording"
-  text: "التي بنت عليها في حكمها بما يكفي لحمله عليها؛ لمِا في ذلك من حفظٍ"
+  text: "التي بنت عليها في حكمها بما يكفي لحمله عليها؛ لِما في ذلك من حفظٍ"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -20053,7 +20053,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[52]:r5:c0:L2"
   class: "index_wording"
-  text: "لمِا في ذلك من حفظٍ لحقوق المتقاضين، وإبرازٍ لعدالة الحكم القضائي."
+  text: "لِما في ذلك من حفظٍ لحقوق المتقاضين، وإبرازٍ لعدالة الحكم القضائي."
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -22552,7 +22552,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[59]:r4:c0:L2"
   class: "index_wording"
-  text: "فصل فيه؛ فإنه يتعينَّ نقضه. (أ/2651/1440)"
+  text: "فصل فيه؛ فإنه يتعيَّن نقضه. (أ/2651/1440)"
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -29866,7 +29866,7 @@ lines:
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[80]:r5:c0:L4"
-  class: "index_wording"
+  class: "ruling_reference"
   text: "2554/1441)"
   bold: 0.0
   gap_spaces: 0
@@ -29908,7 +29908,7 @@ lines:
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[80]:r6:c0:L3"
-  class: "index_wording"
+  class: "ruling_reference"
   text: "(ح/3147، 2554/1441)"
   bold: 0.0
   gap_spaces: 0
@@ -32015,7 +32015,7 @@ lines:
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[88]:r4:c0:L4"
-  class: "index_wording"
+  class: "ruling_reference"
   text: "1439)"
   bold: 0.0
   gap_spaces: 0
@@ -32820,7 +32820,7 @@ lines:
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[90]:r6:c0:L3"
-  class: "index_wording"
+  class: "ruling_reference"
   text: "1439)"
   bold: 0.0
   gap_spaces: 0
@@ -33723,7 +33723,7 @@ lines:
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[93]:r3:c0:L7"
-  class: "index_wording"
+  class: "ruling_reference"
   text: "2554/1441)"
   bold: 0.0
   gap_spaces: 0
@@ -39016,7 +39016,7 @@ lines:
   tatweel_removed: 0
 - loc: "page[110]:r3:c0:L10"
   class: "outline"
-  text: "تاسعاً/ إخراج مالك العقار من عقاره أو منعه من الانتفاع به قبل تسلمُّ التعويض."
+  text: "تاسعاً/ إخراج مالك العقار من عقاره أو منعه من الانتفاع به قبل تسلُّم التعويض."
   bold: 0.0
   gap_spaces: 0
   unresolved: 0
@@ -49173,9 +49173,23 @@ lines:
   tatweel_removed: 0
 - loc: "page[136]:r5:c0:L0"
   class: "table_cell"
-  text: "5 القاعدة الأصولية: (لا اجتهاد مع النص) 363، 374"
+  text: "5"
   bold: 0.0
-  gap_spaces: 2
+  gap_spaces: 0
+  unresolved: 0
+  tatweel_removed: 0
+- loc: "page[136]:r5:c1:L0"
+  class: "table_cell"
+  text: "القاعدة الأصولية: (لا اجتهاد مع النص)"
+  bold: 0.0
+  gap_spaces: 0
+  unresolved: 0
+  tatweel_removed: 0
+- loc: "page[136]:r5:c2:L0"
+  class: "table_cell"
+  text: "363، 374"
+  bold: 0.0
+  gap_spaces: 0
   unresolved: 0
   tatweel_removed: 0
 - loc: "page[136]:r6:c0:L0"
@@ -52459,7 +52473,7 @@ blocks:
     subtopic_label: "ثانياً/"
     subtopic_title: "ولاية المحاكم الإدارية حيالها"
   paragraphs:
-  - "- قصر اختصاص المحاكم الإدارية في النزاع بين المحامي وموكله حول أتعاب المحاماة عن القضايا المنظورة لديها سلفاً على تقدير الأتعاب فقط؛ لا يستقيم مع النظام، وليس مقصوداً من قبل واضع النظام ما دام أن مؤداه تقطيع أوصال القضية بما يؤثر على لحُْمة القضية وسُداها، ولا يمكن بأي حال أن يكون اختصاص جهة قضائية مجرد رأي خبير أمام جهة قضائية أخرى تأخذ به أو تطرحه بما يخل بحجية الأحكام وقوتها التنفيذية، كما لا يمكن اعتبار تقدير الأتعاب من المسائل الأولية التي تبرر اختلاف الاختصاص بل هو موضوع القضية."
+  - "- قصر اختصاص المحاكم الإدارية في النزاع بين المحامي وموكله حول أتعاب المحاماة عن القضايا المنظورة لديها سلفاً على تقدير الأتعاب فقط؛ لا يستقيم مع النظام، وليس مقصوداً من قبل واضع النظام ما دام أن مؤداه تقطيع أوصال القضية بما يؤثر على لُحْمة القضية وسُداها، ولا يمكن بأي حال أن يكون اختصاص جهة قضائية مجرد رأي خبير أمام جهة قضائية أخرى تأخذ به أو تطرحه بما يخل بحجية الأحكام وقوتها التنفيذية، كما لا يمكن اعتبار تقدير الأتعاب من المسائل الأولية التي تبرر اختلاف الاختصاص بل هو موضوع القضية."
   wrap_joins:
   - "page[4]:r3:c0:L2 joined to previous line"
   - "page[4]:r3:c0:L3 joined to previous line"
@@ -53251,7 +53265,8 @@ blocks:
   - "9"
   labels:
   - "61"
-  references: []
+  references:
+  - "(د/854/1440هـ)"
   title_ar: "الدعاوى المتعلقة بالعقود الإدارية"
   title_basis: "bullet_title"
   hierarchy:
@@ -53261,10 +53276,11 @@ blocks:
     subtopic_label: "أولاً/"
     subtopic_title: "الاختصاص الولائي"
   paragraphs:
-  - "راجع: (حرف ع/ عقد - الدعاوى المتعلقة بالعقود الإدارية - نطاق اختصاص المحاكم الإدارية بالفصل فيها) (د/854/1440هـ)"
+  - "راجع: (حرف ع/ عقد - الدعاوى المتعلقة بالعقود الإدارية - نطاق اختصاص المحاكم الإدارية بالفصل فيها)"
   wrap_joins:
   - "page[9]:r4:c0:L2 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[9]:r4:c0:L2"
   continues_block: null
 - loc: "page[9]:r5"
   kind: "entry"
@@ -53398,7 +53414,8 @@ blocks:
   - "190"
   labels:
   - "1019"
-  references: []
+  references:
+  - "(أ/3147، 2554/1441)"
   title_ar: "الدعاوى المتعلقة بالشركات الحكومية"
   title_basis: "bullet_title"
   hierarchy:
@@ -53408,11 +53425,12 @@ blocks:
     subtopic_label: "أولاً/"
     subtopic_title: "الاختصاص الولائي"
   paragraphs:
-  - "- عدم اختصاص المحاكم الإدارية بنظر الدعاوى المقامة على الشركات التي تملكها الدولة والتي تمارس نشاطها في مرفق تديره في الأساس الجهة الإدارية. (أ/3147، 2554/1441)"
+  - "- عدم اختصاص المحاكم الإدارية بنظر الدعاوى المقامة على الشركات التي تملكها الدولة والتي تمارس نشاطها في مرفق تديره في الأساس الجهة الإدارية."
   wrap_joins:
   - "page[10]:r3:c0:L1 joined to previous line"
   - "page[10]:r3:c0:L2 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[10]:r3:c0:L2"
   continues_block: 39
 - loc: "page[10]:r4"
   kind: "entry"
@@ -53420,7 +53438,8 @@ blocks:
   - "190"
   labels:
   - "1019"
-  references: []
+  references:
+  - "(ب/3147، 2554/1441)"
   title_ar: "منازعات شركة البلد الأمين"
   title_basis: "bullet_title"
   hierarchy:
@@ -53430,10 +53449,11 @@ blocks:
     subtopic_label: "أولاً/"
     subtopic_title: "الاختصاص الولائي"
   paragraphs:
-  - "النزاع الناشئ وفق المركز النظامي لشركة البلد الأمين نزاع تجاري يخرج عن اختصاص القضاء الإداري. (ب/3147، 2554/1441)"
+  - "النزاع الناشئ وفق المركز النظامي لشركة البلد الأمين نزاع تجاري يخرج عن اختصاص القضاء الإداري."
   wrap_joins:
   - "page[10]:r4:c0:L2 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[10]:r4:c0:L2"
   continues_block: null
 - loc: "page[10]:r5"
   kind: "entry"
@@ -53873,7 +53893,7 @@ blocks:
   hierarchy:
     letter: "أ"
     letter_label: "حرف (أ)"
-    topic: "المحاكم الإدارية."
+    topic: "أوقاف"
     subtopic_label: "أولاً/"
     subtopic_title: "نوع شخصية الأوقاف الاعتبارية"
   paragraphs:
@@ -53897,7 +53917,7 @@ blocks:
   hierarchy:
     letter: "أ"
     letter_label: "حرف (أ)"
-    topic: "المحاكم الإدارية."
+    topic: "أوقاف"
     subtopic_label: "ثانياً/"
     subtopic_title: "النظام الحاكم للأوقاف"
   paragraphs:
@@ -53918,7 +53938,7 @@ blocks:
   hierarchy:
     letter: "أ"
     letter_label: "حرف (أ)"
-    topic: "المحاكم الإدارية."
+    topic: "أوقاف"
     subtopic_label: "ثالثاً/"
     subtopic_title: "ما لا يترتب على تولي الهيئة العامة للأوقاف نظارة الوقف"
   paragraphs:
@@ -53949,7 +53969,7 @@ blocks:
   hierarchy:
     letter: "أ"
     letter_label: "حرف (أ)"
-    topic: "المحاكم الإدارية."
+    topic: "أوقاف"
     subtopic_label: "رابعاً/"
     subtopic_title: "خروج الدعاوى المتعلقة بالأوقاف التي تقوم بنظارتها الهيئة العامة للأوقاف عن اختصاص المحاكم الإدارية"
   paragraphs:
@@ -54678,15 +54698,15 @@ blocks:
   reference_separations: []
   continues_block: null
 - loc: "page[20]:r7"
-  kind: "entry"
+  kind: "sibling"
   numbers:
   - "169"
   labels:
   - "906"
   references:
   - "(د/1511/1441)"
-  title_ar: null
-  title_basis: "none"
+  title_ar: "الأصل فيه"
+  title_basis: "bullet_title"
   hierarchy:
     letter: "ت"
     letter_label: "حرف (ت)"
@@ -54697,7 +54717,7 @@ blocks:
   - "الأصل في التعويض أن يكون عن الضرر المباشر للفعل الضار."
   wrap_joins: []
   reference_separations: []
-  continues_block: null
+  continues_block: 92
 - loc: "page[20]:r8"
   kind: "entry"
   numbers:
@@ -54727,8 +54747,8 @@ blocks:
   - "763"
   references:
   - "(ب/1266/1440)"
-  title_ar: null
-  title_basis: "none"
+  title_ar: "ثبوته"
+  title_basis: "bullet_title"
   hierarchy:
     letter: "ت"
     letter_label: "حرف (ت)"
@@ -54741,7 +54761,7 @@ blocks:
   - "page[20]:r9:c0:L1 joined to previous line"
   reference_separations:
   - "page[20]:r9:c0:L1"
-  continues_block: null
+  continues_block: 94
 - loc: "page[20]:r10"
   kind: "entry"
   numbers:
@@ -54864,15 +54884,15 @@ blocks:
   - "page[21]:r4:c0:L2"
   continues_block: null
 - loc: "page[21]:r5"
-  kind: "entry"
+  kind: "sibling"
   numbers:
   - "136"
   labels:
   - "735"
   references:
   - "(ج/3055/1440)"
-  title_ar: null
-  title_basis: "none"
+  title_ar: "الخطأ في تطبيق المسؤولية"
+  title_basis: "bullet_title"
   hierarchy:
     letter: "ت"
     letter_label: "حرف (ت)"
@@ -54885,7 +54905,7 @@ blocks:
   - "page[21]:r5:c0:L1 joined to previous line"
   reference_separations:
   - "page[21]:r5:c0:L1"
-  continues_block: null
+  continues_block: 100
 - loc: "page[21]:r6"
   kind: "sibling"
   numbers:
@@ -54900,8 +54920,8 @@ blocks:
   - "(ب/788/1441)"
   - "(ج/2224/1440)"
   - "(ج/283/1441)"
-  title_ar: null
-  title_basis: "none"
+  title_ar: "الخطأ في تطبيق المسؤولية"
+  title_basis: "bullet_title"
   hierarchy:
     letter: "ت"
     letter_label: "حرف (ت)"
@@ -54923,8 +54943,8 @@ blocks:
   - "667"
   references:
   - "(ب/2458/1441)"
-  title_ar: null
-  title_basis: "none"
+  title_ar: "الخطأ في تطبيق المسؤولية"
+  title_basis: "bullet_title"
   hierarchy:
     letter: "ت"
     letter_label: "حرف (ت)"
@@ -54944,9 +54964,10 @@ blocks:
   - "190"
   labels:
   - "1019"
-  references: []
-  title_ar: null
-  title_basis: "none"
+  references:
+  - "(ج/3147، 2554/1441)"
+  title_ar: "الخطأ في تطبيق المسؤولية"
+  title_basis: "bullet_title"
   hierarchy:
     letter: "ت"
     letter_label: "حرف (ت)"
@@ -54954,10 +54975,11 @@ blocks:
     subtopic_label: "خامساً/"
     subtopic_title: "المسؤولية التقصيرية"
   paragraphs:
-  - "- قواعد المسؤولية التقصيرية من مسائل القانون بحيث يكون الخطأ في تطبيقها خطأ في تطبيق القانون. (ج/3147، 2554/1441)"
+  - "- قواعد المسؤولية التقصيرية من مسائل القانون بحيث يكون الخطأ في تطبيقها خطأ في تطبيق القانون."
   wrap_joins:
   - "page[21]:r8:c0:L1 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[21]:r8:c0:L1"
   continues_block: 103
 - loc: "page[21]:r9"
   kind: "sibling"
@@ -54967,8 +54989,8 @@ blocks:
   - "838"
   references:
   - "(ب/702/1441)"
-  title_ar: null
-  title_basis: "none"
+  title_ar: "الخطأ في تطبيق المسؤولية"
+  title_basis: "bullet_title"
   hierarchy:
     letter: "ت"
     letter_label: "حرف (ت)"
@@ -54990,8 +55012,8 @@ blocks:
   - "844"
   references:
   - "(ب/1004/1441)"
-  title_ar: null
-  title_basis: "none"
+  title_ar: "الخطأ في تطبيق المسؤولية"
+  title_basis: "bullet_title"
   hierarchy:
     letter: "ت"
     letter_label: "حرف (ت)"
@@ -55935,9 +55957,9 @@ blocks:
     subtopic_label: "أولاً/"
     subtopic_title: "أعضاء هيئة التدريس ومن في حكمهم"
   paragraphs:
-  - "- راجع: (حرف ت/ تأديب - تأديب أعضاء هيئة التدريس ومن في حكمهم"
-  - "- النظام الحاكم لإيقاع العقوبات التأديبية - التفرقة بين العقوبات عن المخالفات الوظيفية والعقوبات عن المخالفات الجنائية)"
+  - "- راجع: (حرف ت/ تأديب - تأديب أعضاء هيئة التدريس ومن في حكمهم - النظام الحاكم لإيقاع العقوبات التأديبية - التفرقة بين العقوبات عن المخالفات الوظيفية والعقوبات عن المخالفات الجنائية)"
   wrap_joins:
+  - "page[28]:r5:c0:L2 joined to previous line"
   - "page[28]:r5:c0:L3 joined to previous line"
   reference_separations:
   - "page[28]:r5:c0:L3"
@@ -56092,7 +56114,8 @@ blocks:
   - "190"
   labels:
   - "1019"
-  references: []
+  references:
+  - "(و/3147، 2554/1441)"
   title_ar: "إدارة شركة لمرفق عام"
   title_basis: "bullet_title"
   hierarchy:
@@ -56102,10 +56125,11 @@ blocks:
     subtopic_label: "رابعاً/"
     subtopic_title: "ما لا يعد جهة إدارية"
   paragraphs:
-  - "راجع: (حرف ش/ شركات - إدارة شركة لمرفق عام - انتفاء وصف الجهة الإدارية) (و/3147، 2554/1441)"
+  - "راجع: (حرف ش/ شركات - إدارة شركة لمرفق عام - انتفاء وصف الجهة الإدارية)"
   wrap_joins:
   - "page[30]:r3:c0:L3 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[30]:r3:c0:L3"
   continues_block: null
 - loc: "page[30]:r5"
   kind: "entry"
@@ -56258,15 +56282,15 @@ blocks:
   - "page[31]:r3:c0:L4"
   continues_block: null
 - loc: "page[31]:r4"
-  kind: "entry"
+  kind: "sibling"
   numbers:
   - "189"
   labels:
   - "1012"
   references:
   - "(د/1449/1440)"
-  title_ar: null
-  title_basis: "none"
+  title_ar: "ما لا يدخل في مهمته"
+  title_basis: "bullet_title"
   hierarchy:
     letter: "خ"
     letter_label: "حرف (خ)"
@@ -56282,17 +56306,17 @@ blocks:
   - "page[31]:r4:c0:L4 joined to previous line"
   reference_separations:
   - "page[31]:r4:c0:L4"
-  continues_block: null
+  continues_block: 158
 - loc: "page[31]:r5"
-  kind: "entry"
+  kind: "sibling"
   numbers:
   - "205"
   labels:
   - "1095"
   references:
   - "(ج/2395/1441)"
-  title_ar: null
-  title_basis: "none"
+  title_ar: "ما لا يدخل في مهمته"
+  title_basis: "bullet_title"
   hierarchy:
     letter: "خ"
     letter_label: "حرف (خ)"
@@ -56308,7 +56332,7 @@ blocks:
   - "page[31]:r5:c0:L4 joined to previous line"
   reference_separations:
   - "page[31]:r5:c0:L4"
-  continues_block: null
+  continues_block: 159
 - loc: "page[31]:r6"
   kind: "entry"
   numbers:
@@ -56710,7 +56734,7 @@ blocks:
     subtopic_label: "ثانياً/"
     subtopic_title: "القرارات الوظيفية"
   paragraphs:
-  - "قضاء الحكم المعترض عليه بإلغاء قرار فصل المدعي لغيابه؛ تأسيساً على أن الغياب كان خلال إجازة رسمية، وهي إجازة العيد - النظام بينَّ إجازات الأفراد تفصيلاً، ولم يرد فيه أن أيام الأعياد من الإجازات المقررة للأفراد."
+  - "قضاء الحكم المعترض عليه بإلغاء قرار فصل المدعي لغيابه؛ تأسيساً على أن الغياب كان خلال إجازة رسمية، وهي إجازة العيد - النظام بيَّن إجازات الأفراد تفصيلاً، ولم يرد فيه أن أيام الأعياد من الإجازات المقررة للأفراد."
   wrap_joins:
   - "page[34]:r1:c0:L2 joined to previous line"
   - "page[34]:r1:c0:L3 joined to previous line"
@@ -56934,7 +56958,7 @@ blocks:
     subtopic_label: "ثانياً/"
     subtopic_title: "الحقوق الوظيفية"
   paragraphs:
-  - "فوات الأجر الإضافي وأجور الانتداب لا يعد من الأضرار المستقبلية محققة الوقوع، وإنما هي من الأضرار الاحتمالية؛ لأنها لا تمُنح للموظف إلا إذا وقع التكليف بها فعلاً، وقد يتم التكليف وقد لا يتم بحسب الظروف؛ ففواتها ضرر احتمالي لا يوجب التعويض."
+  - "فوات الأجر الإضافي وأجور الانتداب لا يعد من الأضرار المستقبلية محققة الوقوع، وإنما هي من الأضرار الاحتمالية؛ لأنها لا تُمنح للموظف إلا إذا وقع التكليف بها فعلاً، وقد يتم التكليف وقد لا يتم بحسب الظروف؛ ففواتها ضرر احتمالي لا يوجب التعويض."
   wrap_joins:
   - "page[36]:r1:c0:L2 joined to previous line"
   - "page[36]:r1:c0:L3 joined to previous line"
@@ -56959,7 +56983,7 @@ blocks:
     subtopic_label: "ثالثاً/"
     subtopic_title: "القرارات الوظيفية"
   paragraphs:
-  - "- إلغاء تثبيت الموظف المنُهى خدمته للإصابة بعجز صحي قبل التثبيت:"
+  - "- إلغاء تثبيت الموظف المُنهى خدمته للإصابة بعجز صحي قبل التثبيت:"
   - "الموظف الذي ثبتت إصابته بالمرض الذي أدى إلى عجزه الصحي قبل قرار تثبيته، وتم طي قيده بعد التثبيت لذلك السبب؛ فإنه يتم إلغاء قرار التثبيت لصدوره على وجه غير مشروع، ومن ثم إلغاء ما يترتب عليه من آثار."
   wrap_joins:
   - "page[36]:r2:c0:L4 joined to previous line"
@@ -57799,15 +57823,15 @@ blocks:
   - "page[42]:r3:c0:L7"
   continues_block: 220
 - loc: "page[42]:r4"
-  kind: "entry"
+  kind: "sibling"
   numbers:
   - "180"
   labels:
   - "966"
   references:
   - "(أ/1534/1441)"
-  title_ar: null
-  title_basis: "none"
+  title_ar: "سلطة المحكمة في تكييفها"
+  title_basis: "bullet_title"
   hierarchy:
     letter: "د"
     letter_label: "حرف (د)"
@@ -57824,7 +57848,7 @@ blocks:
   - "page[42]:r4:c0:L5 joined to previous line"
   reference_separations:
   - "page[42]:r4:c0:L5"
-  continues_block: null
+  continues_block: 221
 - loc: "page[42]:r5"
   kind: "sibling"
   numbers:
@@ -57833,8 +57857,8 @@ blocks:
   - "522"
   references:
   - "(أ/3031/1440)"
-  title_ar: null
-  title_basis: "none"
+  title_ar: "سلطة المحكمة في تكييفها"
+  title_basis: "bullet_title"
   hierarchy:
     letter: "د"
     letter_label: "حرف (د)"
@@ -58305,7 +58329,8 @@ blocks:
   - "1"
   labels:
   - "7"
-  references: []
+  references:
+  - "(ب/183/1441هـ)"
   title_ar: "سبق الفصل فيها"
   title_basis: "bullet_title"
   hierarchy:
@@ -58315,9 +58340,8 @@ blocks:
     subtopic_label: "تاسعاً/"
     subtopic_title: "موانع نظر الدعوى"
   paragraphs:
-  - "راجع: (حرف د/ دعوى - الحكم في الدعوى - مخالفة أحكام النظام) (ب/183/1441هـ)"
-  wrap_joins:
-  - "page[45]:r7:c0:L3 joined to previous line"
+  - "راجع: (حرف د/ دعوى - الحكم في الدعوى - مخالفة أحكام النظام)"
+  wrap_joins: []
   reference_separations: []
   continues_block: null
 - loc: "page[46]:r1"
@@ -58508,7 +58532,8 @@ blocks:
   - "1"
   labels:
   - "7"
-  references: []
+  references:
+  - "(أ/183/1441هـ)"
   title_ar: "حجيته"
   title_basis: "bullet_title"
   hierarchy:
@@ -58518,10 +58543,11 @@ blocks:
     subtopic_label: "ثاني عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "الأحكام النهائية تتمتع بالحجية القضائية التي لا يجوز المساس بها بأي حال. (أ/183/1441هـ)"
+  - "الأحكام النهائية تتمتع بالحجية القضائية التي لا يجوز المساس بها بأي حال."
   wrap_joins:
   - "page[47]:r3:c0:L2 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[47]:r3:c0:L2"
   continues_block: null
 - loc: "page[47]:r4"
   kind: "entry"
@@ -58851,7 +58877,7 @@ blocks:
     subtopic_label: "ثاني عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "نظام نزع الملكية بينَّ أحكام أجرة المثل وأحوالها؛ وبالتالي لا وجه للعدول عن نصوص النظام إلى تكييف آخر في المطالبة بأجرة المثل عن استغلال العقار من قِبل الجهة الإدارية أو الشركة التي تدير مرفقاً عامّاً."
+  - "نظام نزع الملكية بيَّن أحكام أجرة المثل وأحوالها؛ وبالتالي لا وجه للعدول عن نصوص النظام إلى تكييف آخر في المطالبة بأجرة المثل عن استغلال العقار من قِبل الجهة الإدارية أو الشركة التي تدير مرفقاً عامّاً."
   wrap_joins:
   - "page[49]:r2:c0:L2 joined to previous line"
   - "page[49]:r2:c0:L3 joined to previous line"
@@ -59284,7 +59310,7 @@ blocks:
     subtopic_label: "ثاني عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "- يجب على المحكمة بيان الأسباب التي بَنَت عليها حكمها؛ لمِا في ذلك من حفظٍ لحقوق المتقاضين، وإبرازٍ لعدالة الحكم القضائي."
+  - "- يجب على المحكمة بيان الأسباب التي بَنَت عليها حكمها؛ لِما في ذلك من حفظٍ لحقوق المتقاضين، وإبرازٍ لعدالة الحكم القضائي."
   wrap_joins:
   - "page[51]:r6:c0:L2 joined to previous line"
   reference_separations:
@@ -59313,7 +59339,7 @@ blocks:
     subtopic_label: "ثاني عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "- يجب على الدائرة مصدرة الحكم بيان الأسباب التي بَنت عليها حكمها واستيفاء عناصرها؛ لمِا في ذلك من حفظٍ لحقوق المتقاضين، وإبرازٍ لعدالة الحكم القضائي."
+  - "- يجب على الدائرة مصدرة الحكم بيان الأسباب التي بَنت عليها حكمها واستيفاء عناصرها؛ لِما في ذلك من حفظٍ لحقوق المتقاضين، وإبرازٍ لعدالة الحكم القضائي."
   wrap_joins:
   - "page[52]:r1:c0:L1 joined to previous line"
   - "page[52]:r1:c0:L2 joined to previous line"
@@ -59361,7 +59387,7 @@ blocks:
     subtopic_label: "ثاني عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "- يجب على الدائرة مصدرة الحكم بيان الأسباب التي بَنت عليها حكمها بما يكفي لحمله عليها؛ لمِا في ذلك من حفظٍ لحقوق المتقاضين، وإبرازٍ لعدالة الحكم القضائي."
+  - "- يجب على الدائرة مصدرة الحكم بيان الأسباب التي بَنت عليها حكمها بما يكفي لحمله عليها؛ لِما في ذلك من حفظٍ لحقوق المتقاضين، وإبرازٍ لعدالة الحكم القضائي."
   wrap_joins:
   - "page[52]:r2:c0:L1 joined to previous line"
   - "page[52]:r2:c0:L2 joined to previous line"
@@ -59413,7 +59439,7 @@ blocks:
     subtopic_label: "ثاني عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "- يجب على المحكمة تسبيب الحكم بإيراد الحجج الواقعية والقانونية التي بنت عليها في حكمها بما يكفي لحمله عليها؛ لمِا في ذلك من حفظٍ لحقوق المتقاضين، وإبرازٍ لعدالة الحكم القضائي."
+  - "- يجب على المحكمة تسبيب الحكم بإيراد الحجج الواقعية والقانونية التي بنت عليها في حكمها بما يكفي لحمله عليها؛ لِما في ذلك من حفظٍ لحقوق المتقاضين، وإبرازٍ لعدالة الحكم القضائي."
   wrap_joins:
   - "page[52]:r4:c0:L1 joined to previous line"
   - "page[52]:r4:c0:L2 joined to previous line"
@@ -59437,7 +59463,7 @@ blocks:
     subtopic_label: "ثاني عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "- يجب على الدائرة مصدرة الحكم بيان الأسباب التي بَنت عليها حكمها بما يكفي لحمله عليها، والرد على الدفوع الجوهرية التي يقدمها الأطراف؛ لمِا في ذلك من حفظٍ لحقوق المتقاضين، وإبرازٍ لعدالة الحكم القضائي."
+  - "- يجب على الدائرة مصدرة الحكم بيان الأسباب التي بَنت عليها حكمها بما يكفي لحمله عليها، والرد على الدفوع الجوهرية التي يقدمها الأطراف؛ لِما في ذلك من حفظٍ لحقوق المتقاضين، وإبرازٍ لعدالة الحكم القضائي."
   wrap_joins:
   - "page[52]:r5:c0:L1 joined to previous line"
   - "page[52]:r5:c0:L2 joined to previous line"
@@ -60186,7 +60212,8 @@ blocks:
   - "1"
   labels:
   - "7"
-  references: []
+  references:
+  - "(ب/183/1441هـ)"
   title_ar: "سبق الفصل في الدعوى"
   title_basis: "bullet_title"
   hierarchy:
@@ -60196,10 +60223,11 @@ blocks:
     subtopic_label: "ثاني عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "الحكم في مسألةٍ سبق الفصل فيها بحكم نهائي؛ يعيب الحكم بمخالفة النظام. (ب/183/1441هـ)"
+  - "الحكم في مسألةٍ سبق الفصل فيها بحكم نهائي؛ يعيب الحكم بمخالفة النظام."
   wrap_joins:
   - "page[56]:r3:c0:L2 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[56]:r3:c0:L2"
   continues_block: null
 - loc: "page[56]:r4"
   kind: "entry"
@@ -60633,13 +60661,13 @@ blocks:
     subtopic_label: "ثاني عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "نص النظام على كون النيابة العامة هي الجهة المعنية بالتحقيق في مخالفات نظام الحراسة الأمنية المدنية الخاصة؛ غايته الدلالة على بيان المختص بالتحقيق في تلك المخالفات فحسب - مباشرة التحقيق يكون وفق نظام الإجراءات الجزائية المتضمن اقتصار وجوب التحقيق على الجرائم الكبيرة، وجوازية التحقيق في غيرها وفق السلطة التقديرية للمحقق"
-  - "- الحكم بإلغاء القرار؛ تأسيساً على عدم تحقيق النيابة في مخالفة نظام الحراسة الأمنية المدنية الخاصة، ودون مراعاة كونها ليست من الجرائم الكبيرة؛ يصم الحكم بالخطأ في تفسير النظام، ويتعين نقضه."
+  - "نص النظام على كون النيابة العامة هي الجهة المعنية بالتحقيق في مخالفات نظام الحراسة الأمنية المدنية الخاصة؛ غايته الدلالة على بيان المختص بالتحقيق في تلك المخالفات فحسب - مباشرة التحقيق يكون وفق نظام الإجراءات الجزائية المتضمن اقتصار وجوب التحقيق على الجرائم الكبيرة، وجوازية التحقيق في غيرها وفق السلطة التقديرية للمحقق - الحكم بإلغاء القرار؛ تأسيساً على عدم تحقيق النيابة في مخالفة نظام الحراسة الأمنية المدنية الخاصة، ودون مراعاة كونها ليست من الجرائم الكبيرة؛ يصم الحكم بالخطأ في تفسير النظام، ويتعين نقضه."
   wrap_joins:
   - "page[58]:r4:c0:L2 joined to previous line"
   - "page[58]:r4:c0:L3 joined to previous line"
   - "page[58]:r4:c0:L4 joined to previous line"
   - "page[58]:r4:c0:L5 joined to previous line"
+  - "page[58]:r4:c0:L6 joined to previous line"
   - "page[58]:r4:c0:L7 joined to previous line"
   - "page[58]:r4:c0:L8 joined to previous line"
   reference_separations: []
@@ -60671,7 +60699,8 @@ blocks:
   - "196"
   labels:
   - "1050"
-  references: []
+  references:
+  - "(أ/4102، 4422/1441)"
   title_ar: "الاستناد إلى أمر سامٍ موقف"
   title_basis: "bullet_title"
   hierarchy:
@@ -60681,10 +60710,11 @@ blocks:
     subtopic_label: "ثاني عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "الحكم بناء على أمر سامٍ تم إيقاف العمل به؛ يعد مخالفة للنظام، يتعين معها نقض الحكم. (أ/4102، 4422/1441)"
+  - "الحكم بناء على أمر سامٍ تم إيقاف العمل به؛ يعد مخالفة للنظام، يتعين معها نقض الحكم."
   wrap_joins:
   - "page[58]:r6:c0:L2 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[58]:r6:c0:L2"
   continues_block: null
 - loc: "page[59]:r1"
   kind: "entry"
@@ -60771,7 +60801,7 @@ blocks:
     subtopic_label: "ثاني عشر/"
     subtopic_title: "الحكم في الدعوى"
   paragraphs:
-  - "إذا خالف حكمُ الاستئناف حكمَ المحكمة الإدارية العليا في المبدأ الذي فصل فيه؛ فإنه يتعينَّ نقضه."
+  - "إذا خالف حكمُ الاستئناف حكمَ المحكمة الإدارية العليا في المبدأ الذي فصل فيه؛ فإنه يتعيَّن نقضه."
   wrap_joins:
   - "page[59]:r4:c0:L2 joined to previous line"
   reference_separations:
@@ -61273,15 +61303,15 @@ blocks:
   - "page[61]:r7:c0:L2"
   continues_block: null
 - loc: "page[61]:r8"
-  kind: "entry"
+  kind: "sibling"
   numbers:
   - "24"
   labels:
   - "160"
   references:
   - "(د/1635/1440)"
-  title_ar: null
-  title_basis: "none"
+  title_ar: "إغفال الأسباب الواقعية أو النظامية"
+  title_basis: "bullet_title"
   hierarchy:
     letter: "د"
     letter_label: "حرف (د)"
@@ -61294,7 +61324,7 @@ blocks:
   - "page[61]:r8:c0:L1 joined to previous line"
   reference_separations:
   - "page[61]:r8:c0:L1"
-  continues_block: null
+  continues_block: 363
 - loc: "page[62]:r1"
   kind: "continuation"
   numbers:
@@ -61303,8 +61333,8 @@ blocks:
   - "886"
   references:
   - "(و/3581/1441)"
-  title_ar: null
-  title_basis: "none"
+  title_ar: "إغفال الأسباب الواقعية أو النظامية"
+  title_basis: "bullet_title"
   hierarchy:
     letter: "د"
     letter_label: "حرف (د)"
@@ -61342,15 +61372,15 @@ blocks:
   - "page[62]:r2:c0:L2"
   continues_block: null
 - loc: "page[62]:r3"
-  kind: "entry"
+  kind: "sibling"
   numbers:
   - "163"
   labels:
   - "873"
   references:
   - "(هـ/95/1442)"
-  title_ar: null
-  title_basis: "none"
+  title_ar: "إغفال أساس الحكم"
+  title_basis: "bullet_title"
   hierarchy:
     letter: "د"
     letter_label: "حرف (د)"
@@ -61363,17 +61393,17 @@ blocks:
   - "page[62]:r3:c0:L1 joined to previous line"
   reference_separations:
   - "page[62]:r3:c0:L1"
-  continues_block: null
+  continues_block: 366
 - loc: "page[62]:r4"
-  kind: "entry"
+  kind: "sibling"
   numbers:
   - "176"
   labels:
   - "944"
   references:
   - "(أ/1472/1441)"
-  title_ar: null
-  title_basis: "none"
+  title_ar: "إغفال أساس الحكم"
+  title_basis: "bullet_title"
   hierarchy:
     letter: "د"
     letter_label: "حرف (د)"
@@ -61385,7 +61415,7 @@ blocks:
   wrap_joins:
   - "page[62]:r4:c0:L1 joined to previous line"
   reference_separations: []
-  continues_block: null
+  continues_block: 367
 - loc: "page[62]:r5"
   kind: "entry"
   numbers:
@@ -62076,7 +62106,7 @@ blocks:
   - "page[65]:r2:c0:L2"
   continues_block: null
 - loc: "page[65]:r3"
-  kind: "entry"
+  kind: "sibling"
   numbers:
   - "169"
   - "211"
@@ -62086,8 +62116,8 @@ blocks:
   references:
   - "(ب/1511/1441)"
   - "(ب/3745/1441)"
-  title_ar: null
-  title_basis: "none"
+  title_ar: "إغفال الدفع بعدم الصفة"
+  title_basis: "bullet_title"
   hierarchy:
     letter: "د"
     letter_label: "حرف (د)"
@@ -62100,7 +62130,7 @@ blocks:
   - "page[65]:r3:c0:L1 joined to previous line"
   reference_separations:
   - "page[65]:r3:c0:L1"
-  continues_block: null
+  continues_block: 397
 - loc: "page[65]:r4"
   kind: "entry"
   numbers:
@@ -64463,7 +64493,8 @@ blocks:
   - "190"
   labels:
   - "1019"
-  references: []
+  references:
+  - "(و/3147، 2554/1441)"
   title_ar: "انتفاء وصف الجهة الإدارية"
   title_basis: "bullet_title"
   hierarchy:
@@ -64473,10 +64504,11 @@ blocks:
     subtopic_label: "أولاً/"
     subtopic_title: "إدارة شركة لمرفق عام"
   paragraphs:
-  - "إدارة أي شركة لمرفق عام لا يسبغ عليها وصف الجهة الإدارية، ولا يبرر إدخال منازعاتها في القضاء الإداري. (و/3147، 2554/1441)"
+  - "إدارة أي شركة لمرفق عام لا يسبغ عليها وصف الجهة الإدارية، ولا يبرر إدخال منازعاتها في القضاء الإداري."
   wrap_joins:
   - "page[80]:r4:c0:L3 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[80]:r4:c0:L3"
   continues_block: null
 - loc: "page[80]:r5"
   kind: "entry"
@@ -64484,7 +64516,8 @@ blocks:
   - "190"
   labels:
   - "1019"
-  references: []
+  references:
+  - "(ز/3147، 2554/1441)"
   title_ar: "استقلال الشركة في المسؤولية"
   title_basis: "bullet_title"
   hierarchy:
@@ -64494,11 +64527,11 @@ blocks:
     subtopic_label: "ثانياً/"
     subtopic_title: "تملك الجهة الإدارية لأسهم شركة"
   paragraphs:
-  - "لا تعتبر ملكية الجهة الإدارية لأسهم شركة أساساً للتضامن مع الشركة في المسؤولية؛ لاستقلال الشركة بذمتها المالية عن بقية الشركاء. (ز/3147، 2554/1441)"
+  - "لا تعتبر ملكية الجهة الإدارية لأسهم شركة أساساً للتضامن مع الشركة في المسؤولية؛ لاستقلال الشركة بذمتها المالية عن بقية الشركاء."
   wrap_joins:
   - "page[80]:r5:c0:L3 joined to previous line"
-  - "page[80]:r5:c0:L4 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[80]:r5:c0:L3"
   continues_block: null
 - loc: "page[80]:r6"
   kind: "entry"
@@ -64506,7 +64539,8 @@ blocks:
   - "190"
   labels:
   - "1019"
-  references: []
+  references:
+  - "(ح/3147، 2554/1441)"
   title_ar: "نوع شخصيتها الاعتبارية"
   title_basis: "bullet_title"
   hierarchy:
@@ -64517,7 +64551,6 @@ blocks:
     subtopic_title: "شركة البلد الأمين"
   paragraphs:
   - "شركة البلد الأمين من أشخاص القانون الخاص بصفتها شركة مساهمة."
-  - "(ح/3147، 2554/1441)"
   wrap_joins: []
   reference_separations: []
   continues_block: null
@@ -64721,7 +64754,8 @@ blocks:
   - "1"
   labels:
   - "7"
-  references: []
+  references:
+  - "(ج/183/1441هـ)"
   title_ar: "موانع نظره"
   title_basis: "bullet_title"
   hierarchy:
@@ -64732,10 +64766,11 @@ blocks:
     subtopic_title: "الطلب العاجل"
   paragraphs:
   - "• سبق الفصل فيه:"
-  - "لا يسع الدائرة القضائية إعادة نظر طلب عاجل سبق الفصل فيه بحكم نهائي، سيما مع عدم تغير الظروف المحيطة به. (ج/183/1441هـ)"
+  - "لا يسع الدائرة القضائية إعادة نظر طلب عاجل سبق الفصل فيه بحكم نهائي، سيما مع عدم تغير الظروف المحيطة به."
   wrap_joins:
   - "page[83]:r1:c0:L4 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[83]:r1:c0:L4"
   continues_block: null
 - loc: "page[83]:r2"
   kind: "entry"
@@ -64743,7 +64778,8 @@ blocks:
   - "1"
   labels:
   - "7"
-  references: []
+  references:
+  - "(د/183/1441هـ)"
   title_ar: "الحكم في الطلب العاجل"
   title_basis: "bullet_title"
   hierarchy:
@@ -64754,13 +64790,14 @@ blocks:
     subtopic_title: "الطلب العاجل"
   paragraphs:
   - "• أثر نقضه:"
-  - "قضاء المحكمة الإدارية العليا بنقض الحكم في الطلب العاجل، يتعين معه إعادة الطلب إلى الدائرة القضائية مصدرة الحكم للفصل فيه من جديد؛ كون النظر في الطلب العاجل مشتقاً من النظر في موضوع الدعوى الأصلي، وداخلاً في الاختصاص النوعي لتلك الدائرة، ولكيلا تتجزأ الخصومة بين أكثر من دائرة. (د/183/1441هـ)"
+  - "قضاء المحكمة الإدارية العليا بنقض الحكم في الطلب العاجل، يتعين معه إعادة الطلب إلى الدائرة القضائية مصدرة الحكم للفصل فيه من جديد؛ كون النظر في الطلب العاجل مشتقاً من النظر في موضوع الدعوى الأصلي، وداخلاً في الاختصاص النوعي لتلك الدائرة، ولكيلا تتجزأ الخصومة بين أكثر من دائرة."
   wrap_joins:
   - "page[83]:r2:c0:L3 joined to previous line"
   - "page[83]:r2:c0:L4 joined to previous line"
   - "page[83]:r2:c0:L5 joined to previous line"
   - "page[83]:r2:c0:L6 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[83]:r2:c0:L6"
   continues_block: null
 - loc: "page[83]:r3"
   kind: "entry"
@@ -65246,15 +65283,15 @@ blocks:
   - "page[88]:r1:c0:L1"
   continues_block: 525
 - loc: "page[88]:r2"
-  kind: "entry"
+  kind: "sibling"
   numbers:
   - "168"
   labels:
   - "899"
   references:
   - "(ج/717/1441)"
-  title_ar: null
-  title_basis: "none"
+  title_ar: "أثر الإبلاغ بترسية المنافسة على انعقاد العقد - مقتضى توقيع العقد"
+  title_basis: "bullet_title"
   hierarchy:
     letter: "ع"
     letter_label: "حرف (ع)"
@@ -65266,7 +65303,7 @@ blocks:
   wrap_joins:
   - "page[88]:r2:c0:L1 joined to previous line"
   reference_separations: []
-  continues_block: null
+  continues_block: 526
 - loc: "page[88]:r3"
   kind: "entry"
   numbers:
@@ -65298,7 +65335,8 @@ blocks:
   - "3"
   labels:
   - "21"
-  references: []
+  references:
+  - "(ب/452/ 1439)"
   title_ar: "أساس تفسيرها"
   title_basis: "bullet_title"
   hierarchy:
@@ -65308,11 +65346,11 @@ blocks:
     subtopic_label: "سابعاً/"
     subtopic_title: "نصوص العقد"
   paragraphs:
-  - "القاعدة الأساسية في تفسير العقود الإدارية تقوم على فكرة المصلحة العامة وضمان حسن سير المرافق العامة بانتظام واطراد. (ب/452/ 1439)"
+  - "القاعدة الأساسية في تفسير العقود الإدارية تقوم على فكرة المصلحة العامة وضمان حسن سير المرافق العامة بانتظام واطراد."
   wrap_joins:
   - "page[88]:r4:c0:L3 joined to previous line"
-  - "page[88]:r4:c0:L4 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[88]:r4:c0:L3"
   continues_block: null
 - loc: "page[88]:r5"
   kind: "entry"
@@ -65725,7 +65763,8 @@ blocks:
   - "3"
   labels:
   - "21"
-  references: []
+  references:
+  - "(هـ/452/ 1439)"
   title_ar: "تحديد ضرورتها"
   title_basis: "bullet_title"
   hierarchy:
@@ -65735,11 +65774,11 @@ blocks:
     subtopic_label: "حادي عشر/"
     subtopic_title: "الأعمال الإضافية"
   paragraphs:
-  - "القول القضائي بضرورة الأعمال الإضافية في تنفيذ التزامات العقد؛ مسألةٌ فنيةٌ يلزم في سبيل تحقيقها الاستعانة بالخبرة الفنية. (هـ/452/ 1439)"
+  - "القول القضائي بضرورة الأعمال الإضافية في تنفيذ التزامات العقد؛ مسألةٌ فنيةٌ يلزم في سبيل تحقيقها الاستعانة بالخبرة الفنية."
   wrap_joins:
   - "page[90]:r6:c0:L2 joined to previous line"
-  - "page[90]:r6:c0:L3 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[90]:r6:c0:L2"
   continues_block: null
 - loc: "page[90]:r7"
   kind: "entry"
@@ -65794,15 +65833,15 @@ blocks:
   - "page[91]:r1:c0:L4"
   continues_block: null
 - loc: "page[91]:r2"
-  kind: "entry"
+  kind: "sibling"
   numbers:
   - "138"
   labels:
   - "747"
   references:
   - "(ح/3941/1441)"
-  title_ar: null
-  title_basis: "none"
+  title_ar: "أثر عدم التعميد بها على استحقاق قيمتها"
+  title_basis: "bullet_title"
   hierarchy:
     letter: "ع"
     letter_label: "حرف (ع)"
@@ -65815,7 +65854,7 @@ blocks:
   - "page[91]:r2:c0:L1 joined to previous line"
   - "page[91]:r2:c0:L2 joined to previous line"
   reference_separations: []
-  continues_block: null
+  continues_block: 549
 - loc: "page[91]:r3"
   kind: "entry"
   numbers:
@@ -66122,7 +66161,8 @@ blocks:
   - "190"
   labels:
   - "1019"
-  references: []
+  references:
+  - "(هـ/3147، 2554/1441)"
   title_ar: "قصر المسؤولية على طرفي العقد"
   title_basis: "bullet_title"
   hierarchy:
@@ -66132,15 +66172,15 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "المسؤولية العقدية"
   paragraphs:
-  - "قيام شركة مساهمة بالتصرف والتعاقد مع آخر على عقارات جهة إدارية بناء على أوامر منظمة، وقيام تلك الجهة الإدارية بالموافقة على المخططات وإصدار التراخيص للعقارات بحكم اختصاصها في الرقابة على المخططات وإصدار التراخيص، لا ينشئ في مواجهتها العلاقة أو المسؤولية العقدية عن النزاع العقدي الناتج عن التصرف بالعقارات ما دامت لم تكن طرفاً فيه، وتكون العلاقة والمسؤولية العقدية محصورة بين طرفيها. (هـ/3147، 2554/1441)"
+  - "قيام شركة مساهمة بالتصرف والتعاقد مع آخر على عقارات جهة إدارية بناء على أوامر منظمة، وقيام تلك الجهة الإدارية بالموافقة على المخططات وإصدار التراخيص للعقارات بحكم اختصاصها في الرقابة على المخططات وإصدار التراخيص، لا ينشئ في مواجهتها العلاقة أو المسؤولية العقدية عن النزاع العقدي الناتج عن التصرف بالعقارات ما دامت لم تكن طرفاً فيه، وتكون العلاقة والمسؤولية العقدية محصورة بين طرفيها."
   wrap_joins:
   - "page[93]:r3:c0:L2 joined to previous line"
   - "page[93]:r3:c0:L3 joined to previous line"
   - "page[93]:r3:c0:L4 joined to previous line"
   - "page[93]:r3:c0:L5 joined to previous line"
   - "page[93]:r3:c0:L6 joined to previous line"
-  - "page[93]:r3:c0:L7 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[93]:r3:c0:L6"
   continues_block: null
 - loc: "page[93]:r4"
   kind: "entry"
@@ -66199,7 +66239,8 @@ blocks:
   - "190"
   labels:
   - "1019"
-  references: []
+  references:
+  - "(د/3147، 2554/1441)"
   title_ar: "الخطأ في تطبيق المسؤولية"
   title_basis: "bullet_title"
   hierarchy:
@@ -66209,10 +66250,11 @@ blocks:
     subtopic_label: "رابع عشر/"
     subtopic_title: "المسؤولية العقدية"
   paragraphs:
-  - "- قواعد المسؤولية العقدية من مسائل القانون بحيث يكون الخطأ في تطبيقها خطأ في تطبيق القانون. (د/3147، 2554/1441)"
+  - "- قواعد المسؤولية العقدية من مسائل القانون بحيث يكون الخطأ في تطبيقها خطأ في تطبيق القانون."
   wrap_joins:
   - "page[93]:r6:c0:L1 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[93]:r6:c0:L1"
   continues_block: 565
 - loc: "page[93]:r7"
   kind: "sibling"
@@ -68971,9 +69013,9 @@ blocks:
     subtopic_label: "حادي عشر/"
     subtopic_title: "العدول عن النزع"
   paragraphs:
-  - "راجع: (حرف ن/ نزع ملكية - النزع لصالح الشركة السعودية للكهرباء"
-  - "- الصفة في دعوى التعويض عن العدول عن النزع)"
-  wrap_joins: []
+  - "راجع: (حرف ن/ نزع ملكية - النزع لصالح الشركة السعودية للكهرباء - الصفة في دعوى التعويض عن العدول عن النزع)"
+  wrap_joins:
+  - "page[114]:r5:c0:L3 joined to previous line"
   reference_separations:
   - "page[114]:r5:c0:L3"
   continues_block: null
@@ -69394,7 +69436,8 @@ blocks:
   - "190"
   labels:
   - "1019"
-  references: []
+  references:
+  - "(ط/3147، 2554/1441)"
   title_ar: "نظام الشركات"
   title_basis: "bullet_title"
   hierarchy:
@@ -69404,10 +69447,11 @@ blocks:
     subtopic_label: "رابعاً/"
     subtopic_title: "تصنيف الأنظمة"
   paragraphs:
-  - "نظام الشركات من وسائل القانون التجاري الذي يعنى القضاء العام بتطبيقه. (ط/3147، 2554/1441)"
+  - "نظام الشركات من وسائل القانون التجاري الذي يعنى القضاء العام بتطبيقه."
   wrap_joins:
   - "page[118]:r2:c0:L3 joined to previous line"
-  reference_separations: []
+  reference_separations:
+  - "page[118]:r2:c0:L3"
   continues_block: null
 - loc: "page[118]:r3"
   kind: "entry"
@@ -69724,8 +69768,6 @@ relations:
     relation: "sibling_under_title"
   - principle_id: null
     relation: "see_also"
-  - principle_id: null
-    relation: "see_also"
   Admin-principles-1442:p238:
   - principle_id: "Admin-principles-1442:p052"
     relation: "shared_index_entry"
@@ -69734,8 +69776,6 @@ relations:
     relation: "shared_index_entry"
   - principle_id: "Admin-principles-1442:p240"
     relation: "sibling_under_title"
-  - principle_id: null
-    relation: "see_also"
   Admin-principles-1442:p007:
   - principle_id: "Admin-principles-1442:p002"
     relation: "shared_index_entry"
@@ -69805,8 +69845,6 @@ relations:
     relation: "sibling_under_title"
   - principle_id: "Admin-principles-1442:p157"
     relation: "sibling_under_title"
-  - principle_id: null
-    relation: "see_also"
   Admin-principles-1442:p128:
   - principle_id: "Admin-principles-1442:p016"
     relation: "sibling_under_title"
@@ -69882,6 +69920,8 @@ relations:
   Admin-principles-1442:p136:
   - principle_id: "Admin-principles-1442:p017"
     relation: "sibling_under_title"
+  - principle_id: "Admin-principles-1442:p018"
+    relation: "sibling_under_title"
   - principle_id: "Admin-principles-1442:p021"
     relation: "sibling_under_title"
   - principle_id: "Admin-principles-1442:p031"
@@ -69907,6 +69947,10 @@ relations:
   Admin-principles-1442:p169:
   - principle_id: "Admin-principles-1442:p211"
     relation: "shared_index_entry"
+  - principle_id: "Admin-principles-1442:p031"
+    relation: "sibling_under_title"
+  - principle_id: "Admin-principles-1442:p160"
+    relation: "sibling_under_title"
   Admin-principles-1442:p022:
   - principle_id: "Admin-principles-1442:p041"
     relation: "shared_index_entry"
@@ -69925,8 +69969,14 @@ relations:
     relation: "sibling_under_title"
   - principle_id: "Admin-principles-1442:p136"
     relation: "sibling_under_title"
+  - principle_id: "Admin-principles-1442:p169"
+    relation: "sibling_under_title"
   Admin-principles-1442:p018:
   - principle_id: "Admin-principles-1442:p014"
+    relation: "sibling_under_title"
+  - principle_id: "Admin-principles-1442:p136"
+    relation: "sibling_under_title"
+  - principle_id: "Admin-principles-1442:p141"
     relation: "sibling_under_title"
   Admin-principles-1442:p034:
   - principle_id: "Admin-principles-1442:p043"
@@ -69978,6 +70028,8 @@ relations:
     relation: "shared_index_entry"
   - principle_id: "Admin-principles-1442:p224"
     relation: "shared_index_entry"
+  - principle_id: "Admin-principles-1442:p018"
+    relation: "sibling_under_title"
   - principle_id: "Admin-principles-1442:p048"
     relation: "sibling_under_title"
   - principle_id: "Admin-principles-1442:p116"
@@ -70469,6 +70521,8 @@ relations:
     relation: "shared_index_entry"
   - principle_id: "Admin-principles-1442:p095"
     relation: "sibling_under_title"
+  - principle_id: "Admin-principles-1442:p180"
+    relation: "sibling_under_title"
   Admin-principles-1442:p111:
   - principle_id: "Admin-principles-1442:p099"
     relation: "shared_index_entry"
@@ -70479,6 +70533,8 @@ relations:
   - principle_id: "Admin-principles-1442:p095"
     relation: "sibling_under_title"
   - principle_id: "Admin-principles-1442:p112"
+    relation: "sibling_under_title"
+  - principle_id: "Admin-principles-1442:p180"
     relation: "sibling_under_title"
   Admin-principles-1442:p120:
   - principle_id: "Admin-principles-1442:p099"
@@ -70492,6 +70548,8 @@ relations:
   - principle_id: "Admin-principles-1442:p110"
     relation: "sibling_under_title"
   - principle_id: "Admin-principles-1442:p146"
+    relation: "sibling_under_title"
+  - principle_id: "Admin-principles-1442:p180"
     relation: "sibling_under_title"
   Admin-principles-1442:p179:
   - principle_id: "Admin-principles-1442:p099"
@@ -70508,6 +70566,12 @@ relations:
     relation: "sibling_under_title"
   Admin-principles-1442:p180:
   - principle_id: "Admin-principles-1442:p096"
+    relation: "sibling_under_title"
+  - principle_id: "Admin-principles-1442:p099"
+    relation: "sibling_under_title"
+  - principle_id: "Admin-principles-1442:p111"
+    relation: "sibling_under_title"
+  - principle_id: "Admin-principles-1442:p120"
     relation: "sibling_under_title"
   - principle_id: "Admin-principles-1442:p179"
     relation: "sibling_under_title"
@@ -71095,6 +71159,10 @@ relations:
     relation: "sibling_under_title"
   - principle_id: "Admin-principles-1442:p116"
     relation: "sibling_under_title"
+  - principle_id: "Admin-principles-1442:p169"
+    relation: "sibling_under_title"
+  - principle_id: "Admin-principles-1442:p211"
+    relation: "sibling_under_title"
   - principle_id: "Admin-principles-1442:p218"
     relation: "sibling_under_title"
   - principle_id: "Admin-principles-1442:p230"
@@ -71173,6 +71241,8 @@ relations:
   - principle_id: "Admin-principles-1442:p160"
     relation: "sibling_under_title"
   - principle_id: "Admin-principles-1442:p162"
+    relation: "sibling_under_title"
+  - principle_id: "Admin-principles-1442:p163"
     relation: "sibling_under_title"
   - principle_id: "Admin-principles-1442:p181"
     relation: "sibling_under_title"
@@ -71288,6 +71358,10 @@ relations:
     relation: "sibling_under_title"
   - principle_id: "Admin-principles-1442:p054"
     relation: "sibling_under_title"
+  - principle_id: "Admin-principles-1442:p116"
+    relation: "sibling_under_title"
+  - principle_id: "Admin-principles-1442:p176"
+    relation: "sibling_under_title"
   Admin-principles-1442:p219: []
   Admin-principles-1442:p019:
   - principle_id: "Admin-principles-1442:p014"
@@ -71394,6 +71468,8 @@ relations:
     relation: "shared_index_entry"
   - principle_id: "Admin-principles-1442:p027"
     relation: "sibling_under_title"
+  - principle_id: "Admin-principles-1442:p131"
+    relation: "sibling_under_title"
   - principle_id: "Admin-principles-1442:p177"
     relation: "sibling_under_title"
   - principle_id: "Admin-principles-1442:p183"
@@ -71488,6 +71564,8 @@ relations:
     relation: "shared_index_entry"
   - principle_id: "Admin-principles-1442:p043"
     relation: "sibling_under_title"
+  - principle_id: "Admin-principles-1442:p138"
+    relation: "sibling_under_title"
   Admin-principles-1442:p085:
   - principle_id: "Admin-principles-1442:p086"
     relation: "shared_index_entry"
@@ -71501,6 +71579,8 @@ relations:
   - principle_id: "Admin-principles-1442:p085"
     relation: "sibling_under_title"
   - principle_id: "Admin-principles-1442:p105"
+    relation: "sibling_under_title"
+  - principle_id: "Admin-principles-1442:p168"
     relation: "sibling_under_title"
   - principle_id: "Admin-principles-1442:p170"
     relation: "sibling_under_title"
@@ -71533,7 +71613,9 @@ relations:
   Admin-principles-1442:p200:
   - principle_id: "Admin-principles-1442:p127"
     relation: "shared_index_entry"
-  Admin-principles-1442:p176: []
+  Admin-principles-1442:p176:
+  - principle_id: "Admin-principles-1442:p163"
+    relation: "sibling_under_title"
   Admin-principles-1442:p049: []
   Admin-principles-1442:p077: []
   Admin-principles-1442:p028:
@@ -71621,6 +71703,8 @@ relations:
   Admin-principles-1442:p211:
   - principle_id: "Admin-principles-1442:p169"
     relation: "shared_index_entry"
+  - principle_id: "Admin-principles-1442:p160"
+    relation: "sibling_under_title"
   Admin-principles-1442:p194: []
   Admin-principles-1442:p188: []
   Admin-principles-1442:p198:
@@ -71634,6 +71718,8 @@ relations:
     relation: "shared_index_entry"
   - principle_id: "Admin-principles-1442:p138"
     relation: "shared_index_entry"
+  - principle_id: "Admin-principles-1442:p086"
+    relation: "sibling_under_title"
   - principle_id: "Admin-principles-1442:p233"
     relation: "sibling_under_title"
   Admin-principles-1442:p210:

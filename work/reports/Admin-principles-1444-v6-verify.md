@@ -19,9 +19,9 @@ RESULT: PASS
 - [x] every reciprocal relation is reciprocal: 1521 relations over 395 principles
 - [x] every generated ID matches the ID grammar
 - [x] every page has a class of the fixed vocabulary: 155 pages
-- [x] every source line has one class (0 unaccounted): {'apparatus:hidden_folio': 4, 'apparatus:page_number': 149, 'cataloging_text': 7, 'header_row': 460, 'index_wording': 2484, 'letter': 13, 'number': 737, 'outline': 106, 'page_label': 768, 'subtopic_opener': 107, 'summary_letter': 13, 'summary_topics': 15, 'table_cell': 1924, 'table_header': 149, 'title': 445, 'topic': 35}
-- [x] every content line maps to at least one output location: 6803 content lines mapped; 613 apparatus/structural lines are listed exclusions
-- [x] intentional duplicates are listed and permitted: 55 wordings appear in more than one principle file (shared entries)
+- [x] every source line has one class (0 unaccounted): {'apparatus:hidden_folio': 4, 'apparatus:page_number': 149, 'cataloging_text': 7, 'header_row': 460, 'index_wording': 2484, 'letter': 13, 'number': 737, 'outline': 106, 'page_label': 768, 'subtopic_opener': 107, 'summary_letter': 13, 'summary_topics': 15, 'table_cell': 1926, 'table_header': 149, 'title': 445, 'topic': 35}
+- [x] every content line maps to at least one output location: 6805 content lines mapped; 613 apparatus/structural lines are listed exclusions
+- [x] intentional duplicates are listed and permitted: 52 wordings appear in more than one principle file (shared entries)
 - [x] lines held as review items: 0
 - [x] every index number has exactly one principle file or is held: 395 numbers, 395 files, 0 held
 - [x] no published principle without wording

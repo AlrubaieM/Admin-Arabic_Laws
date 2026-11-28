@@ -1,5 +1,5 @@
 volume_id: "Admin-principles-1443-v6"
-run_counter: 30
+run_counter: 35
 principles:
   Admin-principles-1443-v6:p383:
     first_run: 1
@@ -155,7 +155,7 @@ principles:
     - "see_also:حرف ص/ صحة - الأخطاء الصحية - الصفة في دعوى التعويض عن الأخطاء الصحية - التفرقة بين الأخطاء المهنية وغير المهنية"
   Admin-principles-1443-v6:p054:
     first_run: 1
-    wording_sha256: "675bcd79189eaaa00a2471dcc2c9895f20423d1ccf0e30924ce59dc692be3184"
+    wording_sha256: "0da1149837a86890221785858618b7f7b09a27eaa29aa38c8be4ba86a4b1191a"
     facets: 3
     held: false
     page_labels:
@@ -164,6 +164,8 @@ principles:
     history:
     - run: 24
       previous_wording_sha256: "d798404c9ff76a9579d8bc2cb0a0e17d8501bdc34f01ec5493178e777e824cd6"
+    - run: 31
+      previous_wording_sha256: "675bcd79189eaaa00a2471dcc2c9895f20423d1ccf0e30924ce59dc692be3184"
   Admin-principles-1443-v6:p165:
     first_run: 1
     wording_sha256: "a62bb1d612b089e1153249d50f66b8e45446f8e56aafa51ce2d6455a25a6c7df"
@@ -544,7 +546,7 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p373"
   Admin-principles-1443-v6:p434:
     first_run: 24
-    wording_sha256: "061aff08a4c4908d089ba9e213b5cd41c08d1ce0d03b48244db602ab1f1208f6"
+    wording_sha256: "ace47e2b951804b60521addbcb91c444e600dd52d1c8f2aedaab1b27af33b33c"
     facets: 4
     held: false
     page_labels:
@@ -555,6 +557,9 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p193"
     - "sibling_under_title:Admin-principles-1443-v6:p270"
     - "sibling_under_title:Admin-principles-1443-v6:p378"
+    history:
+    - run: 31
+      previous_wording_sha256: "061aff08a4c4908d089ba9e213b5cd41c08d1ce0d03b48244db602ab1f1208f6"
   Admin-principles-1443-v6:p201:
     first_run: 24
     wording_sha256: "e3354f959ed9fbe7f3b7aa220d24d84461b3b9a64547ef89ab2a3bde499cd274"
@@ -620,32 +625,12 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p345"
   Admin-principles-1443-v6:p345:
     first_run: 24
-    wording_sha256: "8f36507674866e8121a1be9bd7086bb26405fd62b3ae8c451217123b6d9fdf0f"
+    wording_sha256: "2e98ffe8e052d4ad5449c6a2ea790ae080e6953c5151b6fbce0998a39673dfc8"
     facets: 5
     held: false
     page_labels:
     - "1583"
     relations:
-    - "same_ruling_reference:Admin-principles-1443-v6:p263"
-    - "same_ruling_reference:Admin-principles-1443-v6:p265"
-    - "same_ruling_reference:Admin-principles-1443-v6:p267"
-    - "same_ruling_reference:Admin-principles-1443-v6:p291"
-    - "same_ruling_reference:Admin-principles-1443-v6:p322"
-    - "same_ruling_reference:Admin-principles-1443-v6:p323"
-    - "same_ruling_reference:Admin-principles-1443-v6:p324"
-    - "same_ruling_reference:Admin-principles-1443-v6:p338"
-    - "same_ruling_reference:Admin-principles-1443-v6:p340"
-    - "same_ruling_reference:Admin-principles-1443-v6:p342"
-    - "same_ruling_reference:Admin-principles-1443-v6:p354"
-    - "same_ruling_reference:Admin-principles-1443-v6:p355"
-    - "same_ruling_reference:Admin-principles-1443-v6:p356"
-    - "same_ruling_reference:Admin-principles-1443-v6:p357"
-    - "same_ruling_reference:Admin-principles-1443-v6:p361"
-    - "same_ruling_reference:Admin-principles-1443-v6:p374"
-    - "same_ruling_reference:Admin-principles-1443-v6:p423"
-    - "same_ruling_reference:Admin-principles-1443-v6:p425"
-    - "same_ruling_reference:Admin-principles-1443-v6:p426"
-    - "same_ruling_reference:Admin-principles-1443-v6:p432"
     - "shared_index_entry:Admin-principles-1443-v6:p263"
     - "shared_index_entry:Admin-principles-1443-v6:p265"
     - "shared_index_entry:Admin-principles-1443-v6:p267"
@@ -685,6 +670,9 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p425"
     - "sibling_under_title:Admin-principles-1443-v6:p426"
     - "sibling_under_title:Admin-principles-1443-v6:p432"
+    history:
+    - run: 31
+      previous_wording_sha256: "8f36507674866e8121a1be9bd7086bb26405fd62b3ae8c451217123b6d9fdf0f"
   Admin-principles-1443-v6:p227:
     first_run: 24
     wording_sha256: "0f5b26957220aed82bf97fe840a1a0374953d45a61731433d3e92ba8ca1c117e"
@@ -776,7 +764,7 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p411"
   Admin-principles-1443-v6:p183:
     first_run: 24
-    wording_sha256: "319aa40c738844c9f430c09043c5ba7182826770e0429474d2ff9ea87165d607"
+    wording_sha256: "bd53296e4aff9feeaae970bb1ee179e33dccc6e082bc5bd4fbbb48cf27f1b799"
     facets: 6
     held: false
     page_labels:
@@ -791,34 +779,17 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p422"
     - "sibling_under_title:Admin-principles-1443-v6:p429"
     - "sibling_under_title:Admin-principles-1443-v6:p437"
+    history:
+    - run: 31
+      previous_wording_sha256: "319aa40c738844c9f430c09043c5ba7182826770e0429474d2ff9ea87165d607"
   Admin-principles-1443-v6:p425:
     first_run: 24
-    wording_sha256: "84105469b32435a74863a6a2b477ec2f7d3dc8546d607a9c003cb5368f89970b"
+    wording_sha256: "03670eed94344bf0ea566814e2f39ba926285a5bd91a826cff9ba532a062a5cf"
     facets: 5
     held: false
     page_labels:
     - "1987"
     relations:
-    - "same_ruling_reference:Admin-principles-1443-v6:p263"
-    - "same_ruling_reference:Admin-principles-1443-v6:p265"
-    - "same_ruling_reference:Admin-principles-1443-v6:p267"
-    - "same_ruling_reference:Admin-principles-1443-v6:p291"
-    - "same_ruling_reference:Admin-principles-1443-v6:p322"
-    - "same_ruling_reference:Admin-principles-1443-v6:p323"
-    - "same_ruling_reference:Admin-principles-1443-v6:p324"
-    - "same_ruling_reference:Admin-principles-1443-v6:p338"
-    - "same_ruling_reference:Admin-principles-1443-v6:p340"
-    - "same_ruling_reference:Admin-principles-1443-v6:p342"
-    - "same_ruling_reference:Admin-principles-1443-v6:p345"
-    - "same_ruling_reference:Admin-principles-1443-v6:p354"
-    - "same_ruling_reference:Admin-principles-1443-v6:p355"
-    - "same_ruling_reference:Admin-principles-1443-v6:p356"
-    - "same_ruling_reference:Admin-principles-1443-v6:p357"
-    - "same_ruling_reference:Admin-principles-1443-v6:p361"
-    - "same_ruling_reference:Admin-principles-1443-v6:p374"
-    - "same_ruling_reference:Admin-principles-1443-v6:p423"
-    - "same_ruling_reference:Admin-principles-1443-v6:p426"
-    - "same_ruling_reference:Admin-principles-1443-v6:p432"
     - "shared_index_entry:Admin-principles-1443-v6:p263"
     - "shared_index_entry:Admin-principles-1443-v6:p265"
     - "shared_index_entry:Admin-principles-1443-v6:p267"
@@ -856,34 +827,17 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p361"
     - "sibling_under_title:Admin-principles-1443-v6:p374"
     - "sibling_under_title:Admin-principles-1443-v6:p432"
+    history:
+    - run: 31
+      previous_wording_sha256: "84105469b32435a74863a6a2b477ec2f7d3dc8546d607a9c003cb5368f89970b"
   Admin-principles-1443-v6:p426:
     first_run: 24
-    wording_sha256: "84105469b32435a74863a6a2b477ec2f7d3dc8546d607a9c003cb5368f89970b"
+    wording_sha256: "03670eed94344bf0ea566814e2f39ba926285a5bd91a826cff9ba532a062a5cf"
     facets: 5
     held: false
     page_labels:
     - "1996"
     relations:
-    - "same_ruling_reference:Admin-principles-1443-v6:p263"
-    - "same_ruling_reference:Admin-principles-1443-v6:p265"
-    - "same_ruling_reference:Admin-principles-1443-v6:p267"
-    - "same_ruling_reference:Admin-principles-1443-v6:p291"
-    - "same_ruling_reference:Admin-principles-1443-v6:p322"
-    - "same_ruling_reference:Admin-principles-1443-v6:p323"
-    - "same_ruling_reference:Admin-principles-1443-v6:p324"
-    - "same_ruling_reference:Admin-principles-1443-v6:p338"
-    - "same_ruling_reference:Admin-principles-1443-v6:p340"
-    - "same_ruling_reference:Admin-principles-1443-v6:p342"
-    - "same_ruling_reference:Admin-principles-1443-v6:p345"
-    - "same_ruling_reference:Admin-principles-1443-v6:p354"
-    - "same_ruling_reference:Admin-principles-1443-v6:p355"
-    - "same_ruling_reference:Admin-principles-1443-v6:p356"
-    - "same_ruling_reference:Admin-principles-1443-v6:p357"
-    - "same_ruling_reference:Admin-principles-1443-v6:p361"
-    - "same_ruling_reference:Admin-principles-1443-v6:p374"
-    - "same_ruling_reference:Admin-principles-1443-v6:p423"
-    - "same_ruling_reference:Admin-principles-1443-v6:p425"
-    - "same_ruling_reference:Admin-principles-1443-v6:p432"
     - "shared_index_entry:Admin-principles-1443-v6:p263"
     - "shared_index_entry:Admin-principles-1443-v6:p265"
     - "shared_index_entry:Admin-principles-1443-v6:p267"
@@ -921,34 +875,17 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p361"
     - "sibling_under_title:Admin-principles-1443-v6:p374"
     - "sibling_under_title:Admin-principles-1443-v6:p432"
+    history:
+    - run: 31
+      previous_wording_sha256: "84105469b32435a74863a6a2b477ec2f7d3dc8546d607a9c003cb5368f89970b"
   Admin-principles-1443-v6:p432:
     first_run: 24
-    wording_sha256: "384e64658acf32b470292a33ed595c97f75b01646c49788f2891e7dde92eb7df"
+    wording_sha256: "ab34cc1c8521f00dd5006f476ea5f5c90be8e0b0ef67d0b2bd686dbe6fd3c468"
     facets: 4
     held: false
     page_labels:
     - "2027"
     relations:
-    - "same_ruling_reference:Admin-principles-1443-v6:p263"
-    - "same_ruling_reference:Admin-principles-1443-v6:p265"
-    - "same_ruling_reference:Admin-principles-1443-v6:p267"
-    - "same_ruling_reference:Admin-principles-1443-v6:p291"
-    - "same_ruling_reference:Admin-principles-1443-v6:p322"
-    - "same_ruling_reference:Admin-principles-1443-v6:p323"
-    - "same_ruling_reference:Admin-principles-1443-v6:p324"
-    - "same_ruling_reference:Admin-principles-1443-v6:p338"
-    - "same_ruling_reference:Admin-principles-1443-v6:p340"
-    - "same_ruling_reference:Admin-principles-1443-v6:p342"
-    - "same_ruling_reference:Admin-principles-1443-v6:p345"
-    - "same_ruling_reference:Admin-principles-1443-v6:p354"
-    - "same_ruling_reference:Admin-principles-1443-v6:p355"
-    - "same_ruling_reference:Admin-principles-1443-v6:p356"
-    - "same_ruling_reference:Admin-principles-1443-v6:p357"
-    - "same_ruling_reference:Admin-principles-1443-v6:p361"
-    - "same_ruling_reference:Admin-principles-1443-v6:p374"
-    - "same_ruling_reference:Admin-principles-1443-v6:p423"
-    - "same_ruling_reference:Admin-principles-1443-v6:p425"
-    - "same_ruling_reference:Admin-principles-1443-v6:p426"
     - "shared_index_entry:Admin-principles-1443-v6:p263"
     - "shared_index_entry:Admin-principles-1443-v6:p265"
     - "shared_index_entry:Admin-principles-1443-v6:p267"
@@ -978,6 +915,9 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p374"
     - "sibling_under_title:Admin-principles-1443-v6:p425"
     - "sibling_under_title:Admin-principles-1443-v6:p426"
+    history:
+    - run: 31
+      previous_wording_sha256: "384e64658acf32b470292a33ed595c97f75b01646c49788f2891e7dde92eb7df"
   Admin-principles-1443-v6:p203:
     first_run: 24
     wording_sha256: "df2a47d35587eee801c460d40e6cd0b1518d2804bbe6d8b9287cbad135c687dc"
@@ -990,13 +930,16 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p373"
   Admin-principles-1443-v6:p037:
     first_run: 24
-    wording_sha256: "767ca42adaaee9230ab07b9d5f45b1d197c9bb9e5479e38db1fe7479931eb80d"
+    wording_sha256: "65926652aed07d0a546c62054b6a164ee8b3bfdf2ce265beb092339779233a46"
     facets: 4
     held: false
     page_labels:
     - "148"
     relations:
     - "shared_index_entry:Admin-principles-1443-v6:p379"
+    history:
+    - run: 31
+      previous_wording_sha256: "767ca42adaaee9230ab07b9d5f45b1d197c9bb9e5479e38db1fe7479931eb80d"
   Admin-principles-1443-v6:p379:
     first_run: 24
     wording_sha256: "01be267f1a8f1ba53de27c57402ac6eca198cdbdf6eb19497a8345acfe4a180e"
@@ -1115,7 +1058,7 @@ principles:
     relations: []
   Admin-principles-1443-v6:p188:
     first_run: 24
-    wording_sha256: "e9af2cb80b6a635b6bed25aa7af7ff34a88177ed8d42a0e3bd45446fb07b8871"
+    wording_sha256: "51c966abd92a03a8c30f1b0442a542dc7f03fb3896af426fc9e86b0b18da0448"
     facets: 4
     held: false
     page_labels:
@@ -1127,6 +1070,9 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p060"
     - "sibling_under_title:Admin-principles-1443-v6:p102"
     - "sibling_under_title:Admin-principles-1443-v6:p414"
+    history:
+    - run: 31
+      previous_wording_sha256: "e9af2cb80b6a635b6bed25aa7af7ff34a88177ed8d42a0e3bd45446fb07b8871"
   Admin-principles-1443-v6:p122:
     first_run: 24
     wording_sha256: "66b6d41c43c46a7bbf4d8cf5c803aaa084cdabb6b85fd0d0b4ec3695dccb6efa"
@@ -1137,7 +1083,7 @@ principles:
     relations: []
   Admin-principles-1443-v6:p186:
     first_run: 24
-    wording_sha256: "63613996d97c8eff8422b9422381698cb0a07f6deeb372b7a5fdb6465bab94a7"
+    wording_sha256: "b165a5385a0b64134558d604d83c34720d0e2a9b76bf366cf9185dd61f461911"
     facets: 2
     held: false
     page_labels:
@@ -1147,6 +1093,9 @@ principles:
     - "shared_index_entry:Admin-principles-1443-v6:p417"
     - "shared_index_entry:Admin-principles-1443-v6:p421"
     - "sibling_under_title:Admin-principles-1443-v6:p414"
+    history:
+    - run: 31
+      previous_wording_sha256: "63613996d97c8eff8422b9422381698cb0a07f6deeb372b7a5fdb6465bab94a7"
   Admin-principles-1443-v6:p021:
     first_run: 24
     wording_sha256: "9b0a6ff8f008936eb32d1948ff09e9d9f55eb943e92b2d0e3857f3fd5c77d490"
@@ -1220,12 +1169,15 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p351"
   Admin-principles-1443-v6:p297:
     first_run: 24
-    wording_sha256: "8a04afac97f46dcf5ed43147fd045f0504c060be0d2284b31ffc74e0d6072dd6"
+    wording_sha256: "b954414bcf6b244b8fda7d66b7981def9058c6a6c6c6b333004c69afdf02dbd0"
     facets: 4
     held: false
     page_labels:
     - "1336"
     relations: []
+    history:
+    - run: 31
+      previous_wording_sha256: "8a04afac97f46dcf5ed43147fd045f0504c060be0d2284b31ffc74e0d6072dd6"
   Admin-principles-1443-v6:p153:
     first_run: 24
     wording_sha256: "a5a0106ca6cb352ff31e3d55a148bb7d897b5cc27c5e127654963b12967cd78f"
@@ -1327,7 +1279,7 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p435"
   Admin-principles-1443-v6:p360:
     first_run: 24
-    wording_sha256: "6ddecfe690c686be073c8be1a3fb0bd803e81c7a78fb7bc81d81fbc70d358c33"
+    wording_sha256: "f0202b7089902cf5fc6f2ce9ada44d28ee9d9f9e5b1a5f705efd325545742bc2"
     facets: 5
     held: false
     page_labels:
@@ -1336,34 +1288,17 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p322"
     - "sibling_under_title:Admin-principles-1443-v6:p337"
     - "sibling_under_title:Admin-principles-1443-v6:p438"
+    history:
+    - run: 31
+      previous_wording_sha256: "6ddecfe690c686be073c8be1a3fb0bd803e81c7a78fb7bc81d81fbc70d358c33"
   Admin-principles-1443-v6:p322:
     first_run: 24
-    wording_sha256: "3bfc2c372cd63c432a08a07448da6cc0714b3ed7c373b1c8d3996e4630566c15"
+    wording_sha256: "5de22c6185fddfb9db777845d90fefe2e0c0449db66b929b9227cc9f563be846"
     facets: 4
     held: false
     page_labels:
     - "1457"
     relations:
-    - "same_ruling_reference:Admin-principles-1443-v6:p263"
-    - "same_ruling_reference:Admin-principles-1443-v6:p265"
-    - "same_ruling_reference:Admin-principles-1443-v6:p267"
-    - "same_ruling_reference:Admin-principles-1443-v6:p291"
-    - "same_ruling_reference:Admin-principles-1443-v6:p323"
-    - "same_ruling_reference:Admin-principles-1443-v6:p324"
-    - "same_ruling_reference:Admin-principles-1443-v6:p338"
-    - "same_ruling_reference:Admin-principles-1443-v6:p340"
-    - "same_ruling_reference:Admin-principles-1443-v6:p342"
-    - "same_ruling_reference:Admin-principles-1443-v6:p345"
-    - "same_ruling_reference:Admin-principles-1443-v6:p354"
-    - "same_ruling_reference:Admin-principles-1443-v6:p355"
-    - "same_ruling_reference:Admin-principles-1443-v6:p356"
-    - "same_ruling_reference:Admin-principles-1443-v6:p357"
-    - "same_ruling_reference:Admin-principles-1443-v6:p361"
-    - "same_ruling_reference:Admin-principles-1443-v6:p374"
-    - "same_ruling_reference:Admin-principles-1443-v6:p423"
-    - "same_ruling_reference:Admin-principles-1443-v6:p425"
-    - "same_ruling_reference:Admin-principles-1443-v6:p426"
-    - "same_ruling_reference:Admin-principles-1443-v6:p432"
     - "shared_index_entry:Admin-principles-1443-v6:p128"
     - "shared_index_entry:Admin-principles-1443-v6:p179"
     - "shared_index_entry:Admin-principles-1443-v6:p263"
@@ -1400,34 +1335,17 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p416"
     - "sibling_under_title:Admin-principles-1443-v6:p425"
     - "sibling_under_title:Admin-principles-1443-v6:p426"
+    history:
+    - run: 31
+      previous_wording_sha256: "3bfc2c372cd63c432a08a07448da6cc0714b3ed7c373b1c8d3996e4630566c15"
   Admin-principles-1443-v6:p338:
     first_run: 24
-    wording_sha256: "91ce8fc83877afacb44c0f5b806aff3108ecb359608ce8376d53440135ce6c05"
+    wording_sha256: "ac2a92db388200d0a2c1c2d7de1bb0aa2c9c8389dd91a2d0aa9960d8ff0baab7"
     facets: 4
     held: false
     page_labels:
     - "1540"
     relations:
-    - "same_ruling_reference:Admin-principles-1443-v6:p263"
-    - "same_ruling_reference:Admin-principles-1443-v6:p265"
-    - "same_ruling_reference:Admin-principles-1443-v6:p267"
-    - "same_ruling_reference:Admin-principles-1443-v6:p291"
-    - "same_ruling_reference:Admin-principles-1443-v6:p322"
-    - "same_ruling_reference:Admin-principles-1443-v6:p323"
-    - "same_ruling_reference:Admin-principles-1443-v6:p324"
-    - "same_ruling_reference:Admin-principles-1443-v6:p340"
-    - "same_ruling_reference:Admin-principles-1443-v6:p342"
-    - "same_ruling_reference:Admin-principles-1443-v6:p345"
-    - "same_ruling_reference:Admin-principles-1443-v6:p354"
-    - "same_ruling_reference:Admin-principles-1443-v6:p355"
-    - "same_ruling_reference:Admin-principles-1443-v6:p356"
-    - "same_ruling_reference:Admin-principles-1443-v6:p357"
-    - "same_ruling_reference:Admin-principles-1443-v6:p361"
-    - "same_ruling_reference:Admin-principles-1443-v6:p374"
-    - "same_ruling_reference:Admin-principles-1443-v6:p423"
-    - "same_ruling_reference:Admin-principles-1443-v6:p425"
-    - "same_ruling_reference:Admin-principles-1443-v6:p426"
-    - "same_ruling_reference:Admin-principles-1443-v6:p432"
     - "shared_index_entry:Admin-principles-1443-v6:p128"
     - "shared_index_entry:Admin-principles-1443-v6:p179"
     - "shared_index_entry:Admin-principles-1443-v6:p263"
@@ -1464,6 +1382,9 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p416"
     - "sibling_under_title:Admin-principles-1443-v6:p425"
     - "sibling_under_title:Admin-principles-1443-v6:p426"
+    history:
+    - run: 31
+      previous_wording_sha256: "91ce8fc83877afacb44c0f5b806aff3108ecb359608ce8376d53440135ce6c05"
   Admin-principles-1443-v6:p240:
     first_run: 24
     wording_sha256: "de5fcc693879a98aaa38da180236c3036576a95655f87b9571f238bdded95771"
@@ -1642,12 +1563,15 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p295"
   Admin-principles-1443-v6:p367:
     first_run: 24
-    wording_sha256: "53f718fc7325ad2099ec5edbb0fd832a6242a9f869e29514029d1244e587ef63"
+    wording_sha256: "c381c55dffd25a5ec42a5544d9d542260685c622831e70837298bbc6ad9af5c7"
     facets: 1
     held: false
     page_labels:
     - "1696"
     relations: []
+    history:
+    - run: 31
+      previous_wording_sha256: "53f718fc7325ad2099ec5edbb0fd832a6242a9f869e29514029d1244e587ef63"
   Admin-principles-1443-v6:p277:
     first_run: 24
     wording_sha256: "d1fef666d0c0cb5852db655a1b763c62de434ff075aefefe0fc50d9042bd61b2"
@@ -1666,7 +1590,7 @@ principles:
     relations: []
   Admin-principles-1443-v6:p110:
     first_run: 24
-    wording_sha256: "5d251606510a1c59251742857a95f7b265b272b589b1027914648ae7352a72b2"
+    wording_sha256: "d5b38ad63e1358ef590ce027507c97eb2724a71ab9c1b255f9c986d963360841"
     facets: 3
     held: false
     page_labels:
@@ -1683,6 +1607,9 @@ principles:
     - "shared_index_entry:Admin-principles-1443-v6:p368"
     - "sibling_under_title:Admin-principles-1443-v6:p075"
     - "sibling_under_title:Admin-principles-1443-v6:p229"
+    history:
+    - run: 31
+      previous_wording_sha256: "5d251606510a1c59251742857a95f7b265b272b589b1027914648ae7352a72b2"
   Admin-principles-1443-v6:p246:
     first_run: 24
     wording_sha256: "6131af140e8d6294a2f237aec4c06ffd8df6cbdfdcbb75b2d95758bf9b6029b0"
@@ -1734,7 +1661,7 @@ principles:
     relations: []
   Admin-principles-1443-v6:p035:
     first_run: 24
-    wording_sha256: "677375b190b5f515dbe98a316856f61f9adda96edc416bd8a21ac53d5059840e"
+    wording_sha256: "a0cd8afd98681d1c46115e5ccf475a1b3caa7ecc62db646940e325a48ced9222"
     facets: 5
     held: false
     page_labels:
@@ -1749,6 +1676,9 @@ principles:
     - "shared_index_entry:Admin-principles-1443-v6:p141"
     - "shared_index_entry:Admin-principles-1443-v6:p246"
     - "sibling_under_title:Admin-principles-1443-v6:p075"
+    history:
+    - run: 31
+      previous_wording_sha256: "677375b190b5f515dbe98a316856f61f9adda96edc416bd8a21ac53d5059840e"
   Admin-principles-1443-v6:p125:
     first_run: 24
     wording_sha256: "6600a33a8ad34ddee155677351cd97f5e1cd4c2b074c212432b45113ad866673"
@@ -1964,7 +1894,7 @@ principles:
     relations: []
   Admin-principles-1443-v6:p036:
     first_run: 24
-    wording_sha256: "c7f49ccd5a823379c687cf208e5cbbe5e8d89e7927995d5e2f575f2f2c7ac2ea"
+    wording_sha256: "f963c97c543918c7af20e376813956cd330a9820d6f5ea872c37ef1079ea8fef"
     facets: 7
     held: false
     page_labels:
@@ -1973,6 +1903,9 @@ principles:
     - "shared_index_entry:Admin-principles-1443-v6:p062"
     - "sibling_under_title:Admin-principles-1443-v6:p327"
     - "sibling_under_title:Admin-principles-1443-v6:p370"
+    history:
+    - run: 31
+      previous_wording_sha256: "c7f49ccd5a823379c687cf208e5cbbe5e8d89e7927995d5e2f575f2f2c7ac2ea"
   Admin-principles-1443-v6:p358:
     first_run: 24
     wording_sha256: "62e1f104bc9f37c336eaf77d21f7174090a26f2845c870f098e208bc31cc9d6e"
@@ -2068,32 +2001,12 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p370"
   Admin-principles-1443-v6:p356:
     first_run: 24
-    wording_sha256: "5af2561ee3f59840a2540a4d04f8d4e969b24e5b32df06131c23441affa559fa"
+    wording_sha256: "97e34b6905170e27409d9f58bef0f83a28a6b9d91bff81847b845d979faee675"
     facets: 6
     held: false
     page_labels:
     - "1639"
     relations:
-    - "same_ruling_reference:Admin-principles-1443-v6:p263"
-    - "same_ruling_reference:Admin-principles-1443-v6:p265"
-    - "same_ruling_reference:Admin-principles-1443-v6:p267"
-    - "same_ruling_reference:Admin-principles-1443-v6:p291"
-    - "same_ruling_reference:Admin-principles-1443-v6:p322"
-    - "same_ruling_reference:Admin-principles-1443-v6:p323"
-    - "same_ruling_reference:Admin-principles-1443-v6:p324"
-    - "same_ruling_reference:Admin-principles-1443-v6:p338"
-    - "same_ruling_reference:Admin-principles-1443-v6:p340"
-    - "same_ruling_reference:Admin-principles-1443-v6:p342"
-    - "same_ruling_reference:Admin-principles-1443-v6:p345"
-    - "same_ruling_reference:Admin-principles-1443-v6:p354"
-    - "same_ruling_reference:Admin-principles-1443-v6:p355"
-    - "same_ruling_reference:Admin-principles-1443-v6:p357"
-    - "same_ruling_reference:Admin-principles-1443-v6:p361"
-    - "same_ruling_reference:Admin-principles-1443-v6:p374"
-    - "same_ruling_reference:Admin-principles-1443-v6:p423"
-    - "same_ruling_reference:Admin-principles-1443-v6:p425"
-    - "same_ruling_reference:Admin-principles-1443-v6:p426"
-    - "same_ruling_reference:Admin-principles-1443-v6:p432"
     - "shared_index_entry:Admin-principles-1443-v6:p263"
     - "shared_index_entry:Admin-principles-1443-v6:p265"
     - "shared_index_entry:Admin-principles-1443-v6:p267"
@@ -2116,14 +2029,20 @@ principles:
     - "shared_index_entry:Admin-principles-1443-v6:p432"
     - "sibling_under_title:Admin-principles-1443-v6:p128"
     - "sibling_under_title:Admin-principles-1443-v6:p361"
+    history:
+    - run: 31
+      previous_wording_sha256: "5af2561ee3f59840a2540a4d04f8d4e969b24e5b32df06131c23441affa559fa"
   Admin-principles-1443-v6:p015:
     first_run: 24
-    wording_sha256: "1c1a360a3d9cd5679ae37ac5c4b73f890b51d54c4fab27a629f0a9b0f46346be"
+    wording_sha256: "be700ef3958eff6b78f1b9c8633c4bd1e5e692eb217ce3bb2121c8ce8d1e0a3b"
     facets: 3
     held: false
     page_labels:
     - "53"
     relations: []
+    history:
+    - run: 31
+      previous_wording_sha256: "1c1a360a3d9cd5679ae37ac5c4b73f890b51d54c4fab27a629f0a9b0f46346be"
   Admin-principles-1443-v6:p115:
     first_run: 24
     wording_sha256: "2e1b562de6349124dfdfc1252706112df9f9532e2f63559daaadfb1658bda7e4"
@@ -2508,7 +2427,7 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p400"
   Admin-principles-1443-v6:p417:
     first_run: 24
-    wording_sha256: "186ad2055740a342d865c0f94c63b5b227ba224f5cab71f0effb6ded58cbc5c3"
+    wording_sha256: "8b90ca2b5469e73891b42bb4a8d3b706f863aea0128db5610202917faec22c72"
     facets: 3
     held: false
     page_labels:
@@ -2534,6 +2453,9 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p311"
     - "sibling_under_title:Admin-principles-1443-v6:p397"
     - "sibling_under_title:Admin-principles-1443-v6:p414"
+    history:
+    - run: 31
+      previous_wording_sha256: "186ad2055740a342d865c0f94c63b5b227ba224f5cab71f0effb6ded58cbc5c3"
   Admin-principles-1443-v6:p094:
     first_run: 24
     wording_sha256: "edc4c345330c1bdf972268f5fe02065f7e4435a4f72492403d0a4fcffb050b4c"
@@ -2633,7 +2555,7 @@ principles:
     relations: []
   Admin-principles-1443-v6:p100:
     first_run: 24
-    wording_sha256: "f58f2b8e5b47b8a136645fcddf3831155e9df4b14b455f38e10fa6458c6ba937"
+    wording_sha256: "5399fc4442faa69ff956fc1f83f7c691477d1043b9fb5e0d678c34510cadf3f4"
     facets: 3
     held: false
     page_labels:
@@ -2641,6 +2563,9 @@ principles:
     relations:
     - "sibling_under_title:Admin-principles-1443-v6:p098"
     - "sibling_under_title:Admin-principles-1443-v6:p352"
+    history:
+    - run: 31
+      previous_wording_sha256: "f58f2b8e5b47b8a136645fcddf3831155e9df4b14b455f38e10fa6458c6ba937"
   Admin-principles-1443-v6:p251:
     first_run: 24
     wording_sha256: "5046ebae754f9b20f720a9b4cbf79df4e464c55ca0e75e201eb61a8c3c4ec21d"
@@ -2764,41 +2689,24 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p420"
   Admin-principles-1443-v6:p395:
     first_run: 24
-    wording_sha256: "caa7d4203734993f29c9f16d19fed4355b70c11bd05871151ddf60acd62ec5ac"
+    wording_sha256: "878e792b7332252bb6e26aea46a70de9f5ee9ca4137f5745ad82844ba1178d2a"
     facets: 2
     held: false
     page_labels:
     - "1843"
     relations:
     - "sibling_under_title:Admin-principles-1443-v6:p301"
+    history:
+    - run: 31
+      previous_wording_sha256: "caa7d4203734993f29c9f16d19fed4355b70c11bd05871151ddf60acd62ec5ac"
   Admin-principles-1443-v6:p361:
     first_run: 24
-    wording_sha256: "53f9291b5142a053859842bb57fa64f371bccce81ea3db8043da11001d25bda5"
+    wording_sha256: "a8c7d12bdd1ea1714d0d4c908630d95ee3313e62c6a2897867dbc43246a8c0eb"
     facets: 4
     held: false
     page_labels:
     - "1670"
     relations:
-    - "same_ruling_reference:Admin-principles-1443-v6:p263"
-    - "same_ruling_reference:Admin-principles-1443-v6:p265"
-    - "same_ruling_reference:Admin-principles-1443-v6:p267"
-    - "same_ruling_reference:Admin-principles-1443-v6:p291"
-    - "same_ruling_reference:Admin-principles-1443-v6:p322"
-    - "same_ruling_reference:Admin-principles-1443-v6:p323"
-    - "same_ruling_reference:Admin-principles-1443-v6:p324"
-    - "same_ruling_reference:Admin-principles-1443-v6:p338"
-    - "same_ruling_reference:Admin-principles-1443-v6:p340"
-    - "same_ruling_reference:Admin-principles-1443-v6:p342"
-    - "same_ruling_reference:Admin-principles-1443-v6:p345"
-    - "same_ruling_reference:Admin-principles-1443-v6:p354"
-    - "same_ruling_reference:Admin-principles-1443-v6:p355"
-    - "same_ruling_reference:Admin-principles-1443-v6:p356"
-    - "same_ruling_reference:Admin-principles-1443-v6:p357"
-    - "same_ruling_reference:Admin-principles-1443-v6:p374"
-    - "same_ruling_reference:Admin-principles-1443-v6:p423"
-    - "same_ruling_reference:Admin-principles-1443-v6:p425"
-    - "same_ruling_reference:Admin-principles-1443-v6:p426"
-    - "same_ruling_reference:Admin-principles-1443-v6:p432"
     - "shared_index_entry:Admin-principles-1443-v6:p263"
     - "shared_index_entry:Admin-principles-1443-v6:p265"
     - "shared_index_entry:Admin-principles-1443-v6:p267"
@@ -2837,6 +2745,9 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p425"
     - "sibling_under_title:Admin-principles-1443-v6:p426"
     - "sibling_under_title:Admin-principles-1443-v6:p432"
+    history:
+    - run: 31
+      previous_wording_sha256: "53f9291b5142a053859842bb57fa64f371bccce81ea3db8043da11001d25bda5"
   Admin-principles-1443-v6:p128:
     first_run: 24
     wording_sha256: "cd09e212073f6844425245c5621062c6f53f736ff33fbfd64cc3a0ae8d3fd200"
@@ -2915,32 +2826,12 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p426"
   Admin-principles-1443-v6:p263:
     first_run: 24
-    wording_sha256: "b4efd2384ac10191e2934731086c1b6a9c1a3c42f429e622df9e1843d3386c3e"
+    wording_sha256: "8284b0b6bac5a3aaf4fb14c5c423082221f83fd605593ee5aa74a9d4731a2135"
     facets: 4
     held: false
     page_labels:
     - "1180"
     relations:
-    - "same_ruling_reference:Admin-principles-1443-v6:p265"
-    - "same_ruling_reference:Admin-principles-1443-v6:p267"
-    - "same_ruling_reference:Admin-principles-1443-v6:p291"
-    - "same_ruling_reference:Admin-principles-1443-v6:p322"
-    - "same_ruling_reference:Admin-principles-1443-v6:p323"
-    - "same_ruling_reference:Admin-principles-1443-v6:p324"
-    - "same_ruling_reference:Admin-principles-1443-v6:p338"
-    - "same_ruling_reference:Admin-principles-1443-v6:p340"
-    - "same_ruling_reference:Admin-principles-1443-v6:p342"
-    - "same_ruling_reference:Admin-principles-1443-v6:p345"
-    - "same_ruling_reference:Admin-principles-1443-v6:p354"
-    - "same_ruling_reference:Admin-principles-1443-v6:p355"
-    - "same_ruling_reference:Admin-principles-1443-v6:p356"
-    - "same_ruling_reference:Admin-principles-1443-v6:p357"
-    - "same_ruling_reference:Admin-principles-1443-v6:p361"
-    - "same_ruling_reference:Admin-principles-1443-v6:p374"
-    - "same_ruling_reference:Admin-principles-1443-v6:p423"
-    - "same_ruling_reference:Admin-principles-1443-v6:p425"
-    - "same_ruling_reference:Admin-principles-1443-v6:p426"
-    - "same_ruling_reference:Admin-principles-1443-v6:p432"
     - "shared_index_entry:Admin-principles-1443-v6:p128"
     - "shared_index_entry:Admin-principles-1443-v6:p179"
     - "shared_index_entry:Admin-principles-1443-v6:p265"
@@ -2975,34 +2866,17 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p416"
     - "sibling_under_title:Admin-principles-1443-v6:p425"
     - "sibling_under_title:Admin-principles-1443-v6:p426"
+    history:
+    - run: 31
+      previous_wording_sha256: "b4efd2384ac10191e2934731086c1b6a9c1a3c42f429e622df9e1843d3386c3e"
   Admin-principles-1443-v6:p265:
     first_run: 24
-    wording_sha256: "af349bf6b8313b79afec60d4e549646aefd4e83fd5b0085dec078a136b2cc4d6"
+    wording_sha256: "8d5bd428bd4684673b25eb293d4d11f4acea83f7c7d96546c4bab35402fd98a5"
     facets: 3
     held: false
     page_labels:
     - "1190"
     relations:
-    - "same_ruling_reference:Admin-principles-1443-v6:p263"
-    - "same_ruling_reference:Admin-principles-1443-v6:p267"
-    - "same_ruling_reference:Admin-principles-1443-v6:p291"
-    - "same_ruling_reference:Admin-principles-1443-v6:p322"
-    - "same_ruling_reference:Admin-principles-1443-v6:p323"
-    - "same_ruling_reference:Admin-principles-1443-v6:p324"
-    - "same_ruling_reference:Admin-principles-1443-v6:p338"
-    - "same_ruling_reference:Admin-principles-1443-v6:p340"
-    - "same_ruling_reference:Admin-principles-1443-v6:p342"
-    - "same_ruling_reference:Admin-principles-1443-v6:p345"
-    - "same_ruling_reference:Admin-principles-1443-v6:p354"
-    - "same_ruling_reference:Admin-principles-1443-v6:p355"
-    - "same_ruling_reference:Admin-principles-1443-v6:p356"
-    - "same_ruling_reference:Admin-principles-1443-v6:p357"
-    - "same_ruling_reference:Admin-principles-1443-v6:p361"
-    - "same_ruling_reference:Admin-principles-1443-v6:p374"
-    - "same_ruling_reference:Admin-principles-1443-v6:p423"
-    - "same_ruling_reference:Admin-principles-1443-v6:p425"
-    - "same_ruling_reference:Admin-principles-1443-v6:p426"
-    - "same_ruling_reference:Admin-principles-1443-v6:p432"
     - "shared_index_entry:Admin-principles-1443-v6:p128"
     - "shared_index_entry:Admin-principles-1443-v6:p179"
     - "shared_index_entry:Admin-principles-1443-v6:p263"
@@ -3037,34 +2911,17 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p416"
     - "sibling_under_title:Admin-principles-1443-v6:p425"
     - "sibling_under_title:Admin-principles-1443-v6:p426"
+    history:
+    - run: 31
+      previous_wording_sha256: "af349bf6b8313b79afec60d4e549646aefd4e83fd5b0085dec078a136b2cc4d6"
   Admin-principles-1443-v6:p267:
     first_run: 24
-    wording_sha256: "af349bf6b8313b79afec60d4e549646aefd4e83fd5b0085dec078a136b2cc4d6"
+    wording_sha256: "8d5bd428bd4684673b25eb293d4d11f4acea83f7c7d96546c4bab35402fd98a5"
     facets: 3
     held: false
     page_labels:
     - "1199"
     relations:
-    - "same_ruling_reference:Admin-principles-1443-v6:p263"
-    - "same_ruling_reference:Admin-principles-1443-v6:p265"
-    - "same_ruling_reference:Admin-principles-1443-v6:p291"
-    - "same_ruling_reference:Admin-principles-1443-v6:p322"
-    - "same_ruling_reference:Admin-principles-1443-v6:p323"
-    - "same_ruling_reference:Admin-principles-1443-v6:p324"
-    - "same_ruling_reference:Admin-principles-1443-v6:p338"
-    - "same_ruling_reference:Admin-principles-1443-v6:p340"
-    - "same_ruling_reference:Admin-principles-1443-v6:p342"
-    - "same_ruling_reference:Admin-principles-1443-v6:p345"
-    - "same_ruling_reference:Admin-principles-1443-v6:p354"
-    - "same_ruling_reference:Admin-principles-1443-v6:p355"
-    - "same_ruling_reference:Admin-principles-1443-v6:p356"
-    - "same_ruling_reference:Admin-principles-1443-v6:p357"
-    - "same_ruling_reference:Admin-principles-1443-v6:p361"
-    - "same_ruling_reference:Admin-principles-1443-v6:p374"
-    - "same_ruling_reference:Admin-principles-1443-v6:p423"
-    - "same_ruling_reference:Admin-principles-1443-v6:p425"
-    - "same_ruling_reference:Admin-principles-1443-v6:p426"
-    - "same_ruling_reference:Admin-principles-1443-v6:p432"
     - "shared_index_entry:Admin-principles-1443-v6:p128"
     - "shared_index_entry:Admin-principles-1443-v6:p179"
     - "shared_index_entry:Admin-principles-1443-v6:p263"
@@ -3099,34 +2956,17 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p416"
     - "sibling_under_title:Admin-principles-1443-v6:p425"
     - "sibling_under_title:Admin-principles-1443-v6:p426"
+    history:
+    - run: 31
+      previous_wording_sha256: "af349bf6b8313b79afec60d4e549646aefd4e83fd5b0085dec078a136b2cc4d6"
   Admin-principles-1443-v6:p323:
     first_run: 24
-    wording_sha256: "e7535dc35e7a79d18d8d7184e509b92421b5cc6a2150f7bc1ef116f5cc3c68c4"
+    wording_sha256: "bedbed44d1f99a0dd28bfed4dec8410b3a51b2e2ed9549c35d1ef46662230d76"
     facets: 4
     held: false
     page_labels:
     - "1462"
     relations:
-    - "same_ruling_reference:Admin-principles-1443-v6:p263"
-    - "same_ruling_reference:Admin-principles-1443-v6:p265"
-    - "same_ruling_reference:Admin-principles-1443-v6:p267"
-    - "same_ruling_reference:Admin-principles-1443-v6:p291"
-    - "same_ruling_reference:Admin-principles-1443-v6:p322"
-    - "same_ruling_reference:Admin-principles-1443-v6:p324"
-    - "same_ruling_reference:Admin-principles-1443-v6:p338"
-    - "same_ruling_reference:Admin-principles-1443-v6:p340"
-    - "same_ruling_reference:Admin-principles-1443-v6:p342"
-    - "same_ruling_reference:Admin-principles-1443-v6:p345"
-    - "same_ruling_reference:Admin-principles-1443-v6:p354"
-    - "same_ruling_reference:Admin-principles-1443-v6:p355"
-    - "same_ruling_reference:Admin-principles-1443-v6:p356"
-    - "same_ruling_reference:Admin-principles-1443-v6:p357"
-    - "same_ruling_reference:Admin-principles-1443-v6:p361"
-    - "same_ruling_reference:Admin-principles-1443-v6:p374"
-    - "same_ruling_reference:Admin-principles-1443-v6:p423"
-    - "same_ruling_reference:Admin-principles-1443-v6:p425"
-    - "same_ruling_reference:Admin-principles-1443-v6:p426"
-    - "same_ruling_reference:Admin-principles-1443-v6:p432"
     - "shared_index_entry:Admin-principles-1443-v6:p128"
     - "shared_index_entry:Admin-principles-1443-v6:p179"
     - "shared_index_entry:Admin-principles-1443-v6:p263"
@@ -3161,34 +3001,17 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p416"
     - "sibling_under_title:Admin-principles-1443-v6:p425"
     - "sibling_under_title:Admin-principles-1443-v6:p426"
+    history:
+    - run: 31
+      previous_wording_sha256: "e7535dc35e7a79d18d8d7184e509b92421b5cc6a2150f7bc1ef116f5cc3c68c4"
   Admin-principles-1443-v6:p324:
     first_run: 24
-    wording_sha256: "af349bf6b8313b79afec60d4e549646aefd4e83fd5b0085dec078a136b2cc4d6"
+    wording_sha256: "8d5bd428bd4684673b25eb293d4d11f4acea83f7c7d96546c4bab35402fd98a5"
     facets: 3
     held: false
     page_labels:
     - "1468"
     relations:
-    - "same_ruling_reference:Admin-principles-1443-v6:p263"
-    - "same_ruling_reference:Admin-principles-1443-v6:p265"
-    - "same_ruling_reference:Admin-principles-1443-v6:p267"
-    - "same_ruling_reference:Admin-principles-1443-v6:p291"
-    - "same_ruling_reference:Admin-principles-1443-v6:p322"
-    - "same_ruling_reference:Admin-principles-1443-v6:p323"
-    - "same_ruling_reference:Admin-principles-1443-v6:p338"
-    - "same_ruling_reference:Admin-principles-1443-v6:p340"
-    - "same_ruling_reference:Admin-principles-1443-v6:p342"
-    - "same_ruling_reference:Admin-principles-1443-v6:p345"
-    - "same_ruling_reference:Admin-principles-1443-v6:p354"
-    - "same_ruling_reference:Admin-principles-1443-v6:p355"
-    - "same_ruling_reference:Admin-principles-1443-v6:p356"
-    - "same_ruling_reference:Admin-principles-1443-v6:p357"
-    - "same_ruling_reference:Admin-principles-1443-v6:p361"
-    - "same_ruling_reference:Admin-principles-1443-v6:p374"
-    - "same_ruling_reference:Admin-principles-1443-v6:p423"
-    - "same_ruling_reference:Admin-principles-1443-v6:p425"
-    - "same_ruling_reference:Admin-principles-1443-v6:p426"
-    - "same_ruling_reference:Admin-principles-1443-v6:p432"
     - "shared_index_entry:Admin-principles-1443-v6:p128"
     - "shared_index_entry:Admin-principles-1443-v6:p179"
     - "shared_index_entry:Admin-principles-1443-v6:p263"
@@ -3223,34 +3046,17 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p416"
     - "sibling_under_title:Admin-principles-1443-v6:p425"
     - "sibling_under_title:Admin-principles-1443-v6:p426"
+    history:
+    - run: 31
+      previous_wording_sha256: "af349bf6b8313b79afec60d4e549646aefd4e83fd5b0085dec078a136b2cc4d6"
   Admin-principles-1443-v6:p340:
     first_run: 24
-    wording_sha256: "af349bf6b8313b79afec60d4e549646aefd4e83fd5b0085dec078a136b2cc4d6"
+    wording_sha256: "8d5bd428bd4684673b25eb293d4d11f4acea83f7c7d96546c4bab35402fd98a5"
     facets: 3
     held: false
     page_labels:
     - "1551"
     relations:
-    - "same_ruling_reference:Admin-principles-1443-v6:p263"
-    - "same_ruling_reference:Admin-principles-1443-v6:p265"
-    - "same_ruling_reference:Admin-principles-1443-v6:p267"
-    - "same_ruling_reference:Admin-principles-1443-v6:p291"
-    - "same_ruling_reference:Admin-principles-1443-v6:p322"
-    - "same_ruling_reference:Admin-principles-1443-v6:p323"
-    - "same_ruling_reference:Admin-principles-1443-v6:p324"
-    - "same_ruling_reference:Admin-principles-1443-v6:p338"
-    - "same_ruling_reference:Admin-principles-1443-v6:p342"
-    - "same_ruling_reference:Admin-principles-1443-v6:p345"
-    - "same_ruling_reference:Admin-principles-1443-v6:p354"
-    - "same_ruling_reference:Admin-principles-1443-v6:p355"
-    - "same_ruling_reference:Admin-principles-1443-v6:p356"
-    - "same_ruling_reference:Admin-principles-1443-v6:p357"
-    - "same_ruling_reference:Admin-principles-1443-v6:p361"
-    - "same_ruling_reference:Admin-principles-1443-v6:p374"
-    - "same_ruling_reference:Admin-principles-1443-v6:p423"
-    - "same_ruling_reference:Admin-principles-1443-v6:p425"
-    - "same_ruling_reference:Admin-principles-1443-v6:p426"
-    - "same_ruling_reference:Admin-principles-1443-v6:p432"
     - "shared_index_entry:Admin-principles-1443-v6:p128"
     - "shared_index_entry:Admin-principles-1443-v6:p179"
     - "shared_index_entry:Admin-principles-1443-v6:p263"
@@ -3285,34 +3091,17 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p416"
     - "sibling_under_title:Admin-principles-1443-v6:p425"
     - "sibling_under_title:Admin-principles-1443-v6:p426"
+    history:
+    - run: 31
+      previous_wording_sha256: "af349bf6b8313b79afec60d4e549646aefd4e83fd5b0085dec078a136b2cc4d6"
   Admin-principles-1443-v6:p342:
     first_run: 24
-    wording_sha256: "af349bf6b8313b79afec60d4e549646aefd4e83fd5b0085dec078a136b2cc4d6"
+    wording_sha256: "8d5bd428bd4684673b25eb293d4d11f4acea83f7c7d96546c4bab35402fd98a5"
     facets: 3
     held: false
     page_labels:
     - "1562"
     relations:
-    - "same_ruling_reference:Admin-principles-1443-v6:p263"
-    - "same_ruling_reference:Admin-principles-1443-v6:p265"
-    - "same_ruling_reference:Admin-principles-1443-v6:p267"
-    - "same_ruling_reference:Admin-principles-1443-v6:p291"
-    - "same_ruling_reference:Admin-principles-1443-v6:p322"
-    - "same_ruling_reference:Admin-principles-1443-v6:p323"
-    - "same_ruling_reference:Admin-principles-1443-v6:p324"
-    - "same_ruling_reference:Admin-principles-1443-v6:p338"
-    - "same_ruling_reference:Admin-principles-1443-v6:p340"
-    - "same_ruling_reference:Admin-principles-1443-v6:p345"
-    - "same_ruling_reference:Admin-principles-1443-v6:p354"
-    - "same_ruling_reference:Admin-principles-1443-v6:p355"
-    - "same_ruling_reference:Admin-principles-1443-v6:p356"
-    - "same_ruling_reference:Admin-principles-1443-v6:p357"
-    - "same_ruling_reference:Admin-principles-1443-v6:p361"
-    - "same_ruling_reference:Admin-principles-1443-v6:p374"
-    - "same_ruling_reference:Admin-principles-1443-v6:p423"
-    - "same_ruling_reference:Admin-principles-1443-v6:p425"
-    - "same_ruling_reference:Admin-principles-1443-v6:p426"
-    - "same_ruling_reference:Admin-principles-1443-v6:p432"
     - "shared_index_entry:Admin-principles-1443-v6:p128"
     - "shared_index_entry:Admin-principles-1443-v6:p179"
     - "shared_index_entry:Admin-principles-1443-v6:p263"
@@ -3347,34 +3136,17 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p416"
     - "sibling_under_title:Admin-principles-1443-v6:p425"
     - "sibling_under_title:Admin-principles-1443-v6:p426"
+    history:
+    - run: 31
+      previous_wording_sha256: "af349bf6b8313b79afec60d4e549646aefd4e83fd5b0085dec078a136b2cc4d6"
   Admin-principles-1443-v6:p291:
     first_run: 24
-    wording_sha256: "ec8abc34609d491128360ebd0ee047475da571f7121eea4c1a41e8d2ff7397d4"
+    wording_sha256: "156a460e160cc2696da0f08cfea738d6afba1d55a31431c15a5435245d9b57b1"
     facets: 5
     held: false
     page_labels:
     - "1310"
     relations:
-    - "same_ruling_reference:Admin-principles-1443-v6:p263"
-    - "same_ruling_reference:Admin-principles-1443-v6:p265"
-    - "same_ruling_reference:Admin-principles-1443-v6:p267"
-    - "same_ruling_reference:Admin-principles-1443-v6:p322"
-    - "same_ruling_reference:Admin-principles-1443-v6:p323"
-    - "same_ruling_reference:Admin-principles-1443-v6:p324"
-    - "same_ruling_reference:Admin-principles-1443-v6:p338"
-    - "same_ruling_reference:Admin-principles-1443-v6:p340"
-    - "same_ruling_reference:Admin-principles-1443-v6:p342"
-    - "same_ruling_reference:Admin-principles-1443-v6:p345"
-    - "same_ruling_reference:Admin-principles-1443-v6:p354"
-    - "same_ruling_reference:Admin-principles-1443-v6:p355"
-    - "same_ruling_reference:Admin-principles-1443-v6:p356"
-    - "same_ruling_reference:Admin-principles-1443-v6:p357"
-    - "same_ruling_reference:Admin-principles-1443-v6:p361"
-    - "same_ruling_reference:Admin-principles-1443-v6:p374"
-    - "same_ruling_reference:Admin-principles-1443-v6:p423"
-    - "same_ruling_reference:Admin-principles-1443-v6:p425"
-    - "same_ruling_reference:Admin-principles-1443-v6:p426"
-    - "same_ruling_reference:Admin-principles-1443-v6:p432"
     - "shared_index_entry:Admin-principles-1443-v6:p128"
     - "shared_index_entry:Admin-principles-1443-v6:p179"
     - "shared_index_entry:Admin-principles-1443-v6:p263"
@@ -3411,34 +3183,17 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p342"
     - "sibling_under_title:Admin-principles-1443-v6:p394"
     - "sibling_under_title:Admin-principles-1443-v6:p416"
+    history:
+    - run: 31
+      previous_wording_sha256: "ec8abc34609d491128360ebd0ee047475da571f7121eea4c1a41e8d2ff7397d4"
   Admin-principles-1443-v6:p354:
     first_run: 24
-    wording_sha256: "46f64436a1e1dfa87fb6d4f89d0b92c593ec388708c7cf6ac21f0a194de057d2"
+    wording_sha256: "744e5f21e7ec9ada2e4a84c03c02d60b058e003bde8a53906ccfb271b4adeb1c"
     facets: 4
     held: false
     page_labels:
     - "1629"
     relations:
-    - "same_ruling_reference:Admin-principles-1443-v6:p263"
-    - "same_ruling_reference:Admin-principles-1443-v6:p265"
-    - "same_ruling_reference:Admin-principles-1443-v6:p267"
-    - "same_ruling_reference:Admin-principles-1443-v6:p291"
-    - "same_ruling_reference:Admin-principles-1443-v6:p322"
-    - "same_ruling_reference:Admin-principles-1443-v6:p323"
-    - "same_ruling_reference:Admin-principles-1443-v6:p324"
-    - "same_ruling_reference:Admin-principles-1443-v6:p338"
-    - "same_ruling_reference:Admin-principles-1443-v6:p340"
-    - "same_ruling_reference:Admin-principles-1443-v6:p342"
-    - "same_ruling_reference:Admin-principles-1443-v6:p345"
-    - "same_ruling_reference:Admin-principles-1443-v6:p355"
-    - "same_ruling_reference:Admin-principles-1443-v6:p356"
-    - "same_ruling_reference:Admin-principles-1443-v6:p357"
-    - "same_ruling_reference:Admin-principles-1443-v6:p361"
-    - "same_ruling_reference:Admin-principles-1443-v6:p374"
-    - "same_ruling_reference:Admin-principles-1443-v6:p423"
-    - "same_ruling_reference:Admin-principles-1443-v6:p425"
-    - "same_ruling_reference:Admin-principles-1443-v6:p426"
-    - "same_ruling_reference:Admin-principles-1443-v6:p432"
     - "shared_index_entry:Admin-principles-1443-v6:p263"
     - "shared_index_entry:Admin-principles-1443-v6:p265"
     - "shared_index_entry:Admin-principles-1443-v6:p267"
@@ -3477,34 +3232,17 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p425"
     - "sibling_under_title:Admin-principles-1443-v6:p426"
     - "sibling_under_title:Admin-principles-1443-v6:p432"
+    history:
+    - run: 31
+      previous_wording_sha256: "46f64436a1e1dfa87fb6d4f89d0b92c593ec388708c7cf6ac21f0a194de057d2"
   Admin-principles-1443-v6:p355:
     first_run: 24
-    wording_sha256: "3a3bd074e64f39fe1bf6654b1eb7c7bd80394587d309a9785295bdbfcd5fd3a2"
+    wording_sha256: "74161c184db570df0290495067c668a0544ecbc5f143b59cfe8b1826b27c5158"
     facets: 3
     held: false
     page_labels:
     - "1634"
     relations:
-    - "same_ruling_reference:Admin-principles-1443-v6:p263"
-    - "same_ruling_reference:Admin-principles-1443-v6:p265"
-    - "same_ruling_reference:Admin-principles-1443-v6:p267"
-    - "same_ruling_reference:Admin-principles-1443-v6:p291"
-    - "same_ruling_reference:Admin-principles-1443-v6:p322"
-    - "same_ruling_reference:Admin-principles-1443-v6:p323"
-    - "same_ruling_reference:Admin-principles-1443-v6:p324"
-    - "same_ruling_reference:Admin-principles-1443-v6:p338"
-    - "same_ruling_reference:Admin-principles-1443-v6:p340"
-    - "same_ruling_reference:Admin-principles-1443-v6:p342"
-    - "same_ruling_reference:Admin-principles-1443-v6:p345"
-    - "same_ruling_reference:Admin-principles-1443-v6:p354"
-    - "same_ruling_reference:Admin-principles-1443-v6:p356"
-    - "same_ruling_reference:Admin-principles-1443-v6:p357"
-    - "same_ruling_reference:Admin-principles-1443-v6:p361"
-    - "same_ruling_reference:Admin-principles-1443-v6:p374"
-    - "same_ruling_reference:Admin-principles-1443-v6:p423"
-    - "same_ruling_reference:Admin-principles-1443-v6:p425"
-    - "same_ruling_reference:Admin-principles-1443-v6:p426"
-    - "same_ruling_reference:Admin-principles-1443-v6:p432"
     - "shared_index_entry:Admin-principles-1443-v6:p263"
     - "shared_index_entry:Admin-principles-1443-v6:p265"
     - "shared_index_entry:Admin-principles-1443-v6:p267"
@@ -3542,34 +3280,17 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p425"
     - "sibling_under_title:Admin-principles-1443-v6:p426"
     - "sibling_under_title:Admin-principles-1443-v6:p432"
+    history:
+    - run: 31
+      previous_wording_sha256: "3a3bd074e64f39fe1bf6654b1eb7c7bd80394587d309a9785295bdbfcd5fd3a2"
   Admin-principles-1443-v6:p374:
     first_run: 24
-    wording_sha256: "5e64f6e2083abc5927b1eb48722f2d2407101f91cc99ec7793275c07d71a929d"
+    wording_sha256: "dcd5f667cea064a944de436bea4cb82fea64af589a73844538c983321e516c7b"
     facets: 5
     held: false
     page_labels:
     - "1730"
     relations:
-    - "same_ruling_reference:Admin-principles-1443-v6:p263"
-    - "same_ruling_reference:Admin-principles-1443-v6:p265"
-    - "same_ruling_reference:Admin-principles-1443-v6:p267"
-    - "same_ruling_reference:Admin-principles-1443-v6:p291"
-    - "same_ruling_reference:Admin-principles-1443-v6:p322"
-    - "same_ruling_reference:Admin-principles-1443-v6:p323"
-    - "same_ruling_reference:Admin-principles-1443-v6:p324"
-    - "same_ruling_reference:Admin-principles-1443-v6:p338"
-    - "same_ruling_reference:Admin-principles-1443-v6:p340"
-    - "same_ruling_reference:Admin-principles-1443-v6:p342"
-    - "same_ruling_reference:Admin-principles-1443-v6:p345"
-    - "same_ruling_reference:Admin-principles-1443-v6:p354"
-    - "same_ruling_reference:Admin-principles-1443-v6:p355"
-    - "same_ruling_reference:Admin-principles-1443-v6:p356"
-    - "same_ruling_reference:Admin-principles-1443-v6:p357"
-    - "same_ruling_reference:Admin-principles-1443-v6:p361"
-    - "same_ruling_reference:Admin-principles-1443-v6:p423"
-    - "same_ruling_reference:Admin-principles-1443-v6:p425"
-    - "same_ruling_reference:Admin-principles-1443-v6:p426"
-    - "same_ruling_reference:Admin-principles-1443-v6:p432"
     - "shared_index_entry:Admin-principles-1443-v6:p263"
     - "shared_index_entry:Admin-principles-1443-v6:p265"
     - "shared_index_entry:Admin-principles-1443-v6:p267"
@@ -3607,6 +3328,9 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p425"
     - "sibling_under_title:Admin-principles-1443-v6:p426"
     - "sibling_under_title:Admin-principles-1443-v6:p432"
+    history:
+    - run: 31
+      previous_wording_sha256: "5e64f6e2083abc5927b1eb48722f2d2407101f91cc99ec7793275c07d71a929d"
   Admin-principles-1443-v6:p431:
     first_run: 24
     wording_sha256: "79bd8b8dca0d2fe17cb4000709f62bcba402fc8f6f50fdc3ab0c88eb50e69e94"
@@ -3804,32 +3528,12 @@ principles:
     relations: []
   Admin-principles-1443-v6:p357:
     first_run: 24
-    wording_sha256: "f9711c03b0ab8b905fcd1744bcb1bc7ed8f4fc9dede9723610029d069345b851"
+    wording_sha256: "2fa95b7e5cef4a1be25a772051577657042c151b5841324e85a0ac4b936798d4"
     facets: 2
     held: false
     page_labels:
     - "1648"
     relations:
-    - "same_ruling_reference:Admin-principles-1443-v6:p263"
-    - "same_ruling_reference:Admin-principles-1443-v6:p265"
-    - "same_ruling_reference:Admin-principles-1443-v6:p267"
-    - "same_ruling_reference:Admin-principles-1443-v6:p291"
-    - "same_ruling_reference:Admin-principles-1443-v6:p322"
-    - "same_ruling_reference:Admin-principles-1443-v6:p323"
-    - "same_ruling_reference:Admin-principles-1443-v6:p324"
-    - "same_ruling_reference:Admin-principles-1443-v6:p338"
-    - "same_ruling_reference:Admin-principles-1443-v6:p340"
-    - "same_ruling_reference:Admin-principles-1443-v6:p342"
-    - "same_ruling_reference:Admin-principles-1443-v6:p345"
-    - "same_ruling_reference:Admin-principles-1443-v6:p354"
-    - "same_ruling_reference:Admin-principles-1443-v6:p355"
-    - "same_ruling_reference:Admin-principles-1443-v6:p356"
-    - "same_ruling_reference:Admin-principles-1443-v6:p361"
-    - "same_ruling_reference:Admin-principles-1443-v6:p374"
-    - "same_ruling_reference:Admin-principles-1443-v6:p423"
-    - "same_ruling_reference:Admin-principles-1443-v6:p425"
-    - "same_ruling_reference:Admin-principles-1443-v6:p426"
-    - "same_ruling_reference:Admin-principles-1443-v6:p432"
     - "shared_index_entry:Admin-principles-1443-v6:p263"
     - "shared_index_entry:Admin-principles-1443-v6:p265"
     - "shared_index_entry:Admin-principles-1443-v6:p267"
@@ -3851,6 +3555,9 @@ principles:
     - "shared_index_entry:Admin-principles-1443-v6:p426"
     - "shared_index_entry:Admin-principles-1443-v6:p432"
     - "sibling_under_title:Admin-principles-1443-v6:p128"
+    history:
+    - run: 31
+      previous_wording_sha256: "f9711c03b0ab8b905fcd1744bcb1bc7ed8f4fc9dede9723610029d069345b851"
   Admin-principles-1443-v6:p111:
     first_run: 24
     wording_sha256: "0dacd597b3579adf8cc2ff996ad0e7de2109682230564a6292bf139804792d81"
@@ -3964,7 +3671,7 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p282"
   Admin-principles-1443-v6:p002:
     first_run: 24
-    wording_sha256: "6ef17c47de51763de4f0a2eae241f62168403df94afe1be548633dacaedb4ecc"
+    wording_sha256: "c0406c647eb40d98074d24fb6dac914c4449be12a1c8270b60e348bd0c960afc"
     facets: 2
     held: false
     page_labels:
@@ -3987,9 +3694,12 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p235"
     - "sibling_under_title:Admin-principles-1443-v6:p256"
     - "sibling_under_title:Admin-principles-1443-v6:p303"
+    history:
+    - run: 31
+      previous_wording_sha256: "6ef17c47de51763de4f0a2eae241f62168403df94afe1be548633dacaedb4ecc"
   Admin-principles-1443-v6:p003:
     first_run: 24
-    wording_sha256: "80287ecf50ac9662200163245838d02c5af50a8679c3a4944f79c4ac24c1de04"
+    wording_sha256: "472cf8b1dc91c4e2cd609e87ae89173b02dfd228a3c83391eca8fef728fe67ca"
     facets: 2
     held: false
     page_labels:
@@ -4010,9 +3720,12 @@ principles:
     - "shared_index_entry:Admin-principles-1443-v6:p207"
     - "sibling_under_title:Admin-principles-1443-v6:p043"
     - "sibling_under_title:Admin-principles-1443-v6:p235"
+    history:
+    - run: 31
+      previous_wording_sha256: "80287ecf50ac9662200163245838d02c5af50a8679c3a4944f79c4ac24c1de04"
   Admin-principles-1443-v6:p010:
     first_run: 24
-    wording_sha256: "9059cf44c2d94b3c54049096a4fd4edea7dd0eeae7e260f7203709a3c7cb9f0a"
+    wording_sha256: "504556e75bc601f3bcaa164fb0745b5f0d3a6aafdfe75c0f8e930296bfab53f3"
     facets: 4
     held: false
     page_labels:
@@ -4034,9 +3747,12 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p043"
     - "sibling_under_title:Admin-principles-1443-v6:p064"
     - "sibling_under_title:Admin-principles-1443-v6:p235"
+    history:
+    - run: 31
+      previous_wording_sha256: "9059cf44c2d94b3c54049096a4fd4edea7dd0eeae7e260f7203709a3c7cb9f0a"
   Admin-principles-1443-v6:p013:
     first_run: 24
-    wording_sha256: "33fbc3587236e51a5fb2988df01cbc75cde4db3e805439764b58dd927da4ccf5"
+    wording_sha256: "d8204aa6d822d6278007a9f7ef33501913faf1e8f9a6b693b5d6c1e07cb48b75"
     facets: 2
     held: false
     page_labels:
@@ -4058,9 +3774,12 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p043"
     - "sibling_under_title:Admin-principles-1443-v6:p235"
     - "sibling_under_title:Admin-principles-1443-v6:p389"
+    history:
+    - run: 31
+      previous_wording_sha256: "33fbc3587236e51a5fb2988df01cbc75cde4db3e805439764b58dd927da4ccf5"
   Admin-principles-1443-v6:p014:
     first_run: 24
-    wording_sha256: "9ecc08098834fbfb409684546dff956e9113ba1b4551b8ea95b2546074e80fc7"
+    wording_sha256: "65ab14770fcf9a37a8d06e2e7349e5b2d291bb73f7db6932fc79127b6d568560"
     facets: 2
     held: false
     page_labels:
@@ -4083,9 +3802,12 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p155"
     - "sibling_under_title:Admin-principles-1443-v6:p235"
     - "sibling_under_title:Admin-principles-1443-v6:p418"
+    history:
+    - run: 31
+      previous_wording_sha256: "9ecc08098834fbfb409684546dff956e9113ba1b4551b8ea95b2546074e80fc7"
   Admin-principles-1443-v6:p023:
     first_run: 24
-    wording_sha256: "dcfb37aaeeb30bf1c08a9c1a588e559f1812a4e6628575e48a701e4c90489351"
+    wording_sha256: "6d47c9b352d3c037fb45cb3b06d216b8d81d8132c5a0766666e4f7664cd8831e"
     facets: 2
     held: false
     page_labels:
@@ -4106,9 +3828,12 @@ principles:
     - "shared_index_entry:Admin-principles-1443-v6:p207"
     - "sibling_under_title:Admin-principles-1443-v6:p043"
     - "sibling_under_title:Admin-principles-1443-v6:p235"
+    history:
+    - run: 31
+      previous_wording_sha256: "dcfb37aaeeb30bf1c08a9c1a588e559f1812a4e6628575e48a701e4c90489351"
   Admin-principles-1443-v6:p044:
     first_run: 24
-    wording_sha256: "434b874437caacd241eb544585f21e7859adb16a873b998dfe868c9bbe421deb"
+    wording_sha256: "3be4aae94f3ee0934b8fa42ee0ed93b8f60274f537798a1c93560faff9abc2e0"
     facets: 3
     held: false
     page_labels:
@@ -4131,9 +3856,12 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p142"
     - "sibling_under_title:Admin-principles-1443-v6:p172"
     - "sibling_under_title:Admin-principles-1443-v6:p235"
+    history:
+    - run: 31
+      previous_wording_sha256: "434b874437caacd241eb544585f21e7859adb16a873b998dfe868c9bbe421deb"
   Admin-principles-1443-v6:p136:
     first_run: 24
-    wording_sha256: "1bbbbab5304506bd2c9aa582d021d6a8fc3141e21fd88a4a41fb5cc3a3c187e9"
+    wording_sha256: "4f96a197a6e60b930a6ea7ab59e89fbf3b85055b81e958476c11072ba77d2122"
     facets: 4
     held: false
     page_labels:
@@ -4155,9 +3883,12 @@ principles:
     - "shared_index_entry:Admin-principles-1443-v6:p207"
     - "sibling_under_title:Admin-principles-1443-v6:p043"
     - "sibling_under_title:Admin-principles-1443-v6:p235"
+    history:
+    - run: 31
+      previous_wording_sha256: "1bbbbab5304506bd2c9aa582d021d6a8fc3141e21fd88a4a41fb5cc3a3c187e9"
   Admin-principles-1443-v6:p140:
     first_run: 24
-    wording_sha256: "0d960d9335bc0dc0f22bde3cc6925b1e50d495cf0eadc61a1225b2dd42e16e7c"
+    wording_sha256: "887858e1122f38eaff9f5cc2e1c8775cc78600d66d07b46253692e36aa0b6994"
     facets: 2
     held: false
     page_labels:
@@ -4180,9 +3911,12 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p043"
     - "sibling_under_title:Admin-principles-1443-v6:p220"
     - "sibling_under_title:Admin-principles-1443-v6:p235"
+    history:
+    - run: 31
+      previous_wording_sha256: "0d960d9335bc0dc0f22bde3cc6925b1e50d495cf0eadc61a1225b2dd42e16e7c"
   Admin-principles-1443-v6:p142:
     first_run: 24
-    wording_sha256: "8d3b3218494b55dd768cdade737deb3e4fbfeaaec24247d4bab61e461e1ae802"
+    wording_sha256: "156f94f8e36d980f96190140bde0bf9887b2338b56f10557ebbcf4ae8496e42e"
     facets: 3
     held: false
     page_labels:
@@ -4206,9 +3940,12 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p043"
     - "sibling_under_title:Admin-principles-1443-v6:p044"
     - "sibling_under_title:Admin-principles-1443-v6:p235"
+    history:
+    - run: 31
+      previous_wording_sha256: "8d3b3218494b55dd768cdade737deb3e4fbfeaaec24247d4bab61e461e1ae802"
   Admin-principles-1443-v6:p143:
     first_run: 24
-    wording_sha256: "e27f8edecb1a96df3743ee84188c059428d64d10c3cf38e8a4eb8cf2881f750f"
+    wording_sha256: "dffc1de8248bfb4bfcce415e39d29a8bd4284868ffc613afde4279dc691eeec7"
     facets: 2
     held: false
     page_labels:
@@ -4231,9 +3968,12 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p050"
     - "sibling_under_title:Admin-principles-1443-v6:p235"
     - "sibling_under_title:Admin-principles-1443-v6:p369"
+    history:
+    - run: 31
+      previous_wording_sha256: "e27f8edecb1a96df3743ee84188c059428d64d10c3cf38e8a4eb8cf2881f750f"
   Admin-principles-1443-v6:p148:
     first_run: 24
-    wording_sha256: "f49cd9fee021e6c7fdd4b0110f27fc5237bd643c1eb2a39f09fa3b41d84d4e26"
+    wording_sha256: "d13d6e3446a009ce8696d68292e8ad1637f1bb1448c2742838df1ef33b6af7cc"
     facets: 2
     held: false
     page_labels:
@@ -4254,9 +3994,12 @@ principles:
     - "shared_index_entry:Admin-principles-1443-v6:p207"
     - "sibling_under_title:Admin-principles-1443-v6:p043"
     - "sibling_under_title:Admin-principles-1443-v6:p235"
+    history:
+    - run: 31
+      previous_wording_sha256: "f49cd9fee021e6c7fdd4b0110f27fc5237bd643c1eb2a39f09fa3b41d84d4e26"
   Admin-principles-1443-v6:p172:
     first_run: 24
-    wording_sha256: "f936707edb1e9ffb4c403b324c28bb73f697251d61031dec245ea32be1c61461"
+    wording_sha256: "7b3c1d2d5b4333bb9d969dc690c798e94103ee7c6efe927e22a7773c7cbf0f82"
     facets: 2
     held: false
     page_labels:
@@ -4279,9 +4022,12 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p044"
     - "sibling_under_title:Admin-principles-1443-v6:p235"
     - "sibling_under_title:Admin-principles-1443-v6:p246"
+    history:
+    - run: 31
+      previous_wording_sha256: "f936707edb1e9ffb4c403b324c28bb73f697251d61031dec245ea32be1c61461"
   Admin-principles-1443-v6:p207:
     first_run: 24
-    wording_sha256: "f0b08e33d1e6918a46f3864a6fc81fe0227c26b56f46d80a297e737120b70203"
+    wording_sha256: "1bf495e317104f3ce57c8cb9a738b9377d7d2f23cfe03f37612e33e472f0fd2e"
     facets: 2
     held: false
     page_labels:
@@ -4304,9 +4050,12 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p173"
     - "sibling_under_title:Admin-principles-1443-v6:p235"
     - "sibling_under_title:Admin-principles-1443-v6:p427"
+    history:
+    - run: 31
+      previous_wording_sha256: "f0b08e33d1e6918a46f3864a6fc81fe0227c26b56f46d80a297e737120b70203"
   Admin-principles-1443-v6:p235:
     first_run: 24
-    wording_sha256: "7ec4735bf7999044193f4577bec8bf8bfc8ee217f5410d06401ca9349a2b8929"
+    wording_sha256: "25179199d735ba4d148ab0a936162ee220bb8285dbade5171d2536f1fc4b24b6"
     facets: 3
     held: false
     page_labels:
@@ -4329,6 +4078,9 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p268"
     - "sibling_under_title:Admin-principles-1443-v6:p283"
     - "sibling_under_title:Admin-principles-1443-v6:p420"
+    history:
+    - run: 31
+      previous_wording_sha256: "7ec4735bf7999044193f4577bec8bf8bfc8ee217f5410d06401ca9349a2b8929"
   Admin-principles-1443-v6:p017:
     first_run: 24
     wording_sha256: "79065fddabfd0a2a28b73eab9c01cd152d3c8e790d22cc9df83094e341392bd1"
@@ -4536,7 +4288,7 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p420"
   Admin-principles-1443-v6:p257:
     first_run: 24
-    wording_sha256: "8a32a43a37d654364cdb1142cf8503f1b6813e03dc9a8d120f84f8961497b237"
+    wording_sha256: "15068b5889d502eda6f1f6bf20fba66b2083277d9211557f8624b40588f4656f"
     facets: 3
     held: false
     page_labels:
@@ -4569,6 +4321,9 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p245"
     - "sibling_under_title:Admin-principles-1443-v6:p283"
     - "sibling_under_title:Admin-principles-1443-v6:p420"
+    history:
+    - run: 31
+      previous_wording_sha256: "8a32a43a37d654364cdb1142cf8503f1b6813e03dc9a8d120f84f8961497b237"
   Admin-principles-1443-v6:p287:
     first_run: 24
     wording_sha256: "9ee2e82e9d1a5fe41e69eae155a21d85140e7d2e290b963869e116b759421cd7"
@@ -4643,7 +4398,7 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p440"
   Admin-principles-1443-v6:p292:
     first_run: 24
-    wording_sha256: "9bff6195a85fc6515ed3279eecb6ba13fe9a80e4de99c5ae4c8e926cf13b7c9e"
+    wording_sha256: "4d6f76d6175f5afbc4817a1466e8a6e3fe128143cfe1a80fb1d88920c00f0eaa"
     facets: 2
     held: false
     page_labels:
@@ -4677,6 +4432,9 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p283"
     - "sibling_under_title:Admin-principles-1443-v6:p399"
     - "sibling_under_title:Admin-principles-1443-v6:p420"
+    history:
+    - run: 31
+      previous_wording_sha256: "9bff6195a85fc6515ed3279eecb6ba13fe9a80e4de99c5ae4c8e926cf13b7c9e"
   Admin-principles-1443-v6:p300:
     first_run: 24
     wording_sha256: "2ba05279d0f121931fa6372fbb147ab6bb1d3bb739e7ecabb84f30b4adba90ed"
@@ -4787,7 +4545,7 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p420"
   Admin-principles-1443-v6:p316:
     first_run: 24
-    wording_sha256: "de2bd338923cdc3aa6b5a9ffa952702a1b794e6694131405ff8e7af21bb3040c"
+    wording_sha256: "1165017278ef4a2a3055105e193279d6998d54aa9c870682d72b1d1cb9a9c033"
     facets: 3
     held: false
     page_labels:
@@ -4825,6 +4583,9 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p283"
     - "sibling_under_title:Admin-principles-1443-v6:p414"
     - "sibling_under_title:Admin-principles-1443-v6:p420"
+    history:
+    - run: 31
+      previous_wording_sha256: "de2bd338923cdc3aa6b5a9ffa952702a1b794e6694131405ff8e7af21bb3040c"
   Admin-principles-1443-v6:p317:
     first_run: 24
     wording_sha256: "689b78cfa003808b565a5c349dad3c1f2868d5f49c9524a987b63194eb4f3a39"
@@ -5042,7 +4803,7 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p420"
   Admin-principles-1443-v6:p427:
     first_run: 24
-    wording_sha256: "a5b80ef70ca86d67b1c31bb7b35eced8df3bf3872906344717e328df4c9c522d"
+    wording_sha256: "dc6d20305689446af065fa3715178de93ae1d659ac484c4fee503f93ffcd7a6b"
     facets: 2
     held: false
     page_labels:
@@ -5076,6 +4837,9 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p245"
     - "sibling_under_title:Admin-principles-1443-v6:p283"
     - "sibling_under_title:Admin-principles-1443-v6:p420"
+    history:
+    - run: 31
+      previous_wording_sha256: "a5b80ef70ca86d67b1c31bb7b35eced8df3bf3872906344717e328df4c9c522d"
   Admin-principles-1443-v6:p439:
     first_run: 24
     wording_sha256: "2dfb0acf15fb933de5094eee76b5e263311e8a432c8ed461dfcdc78b77e37f45"
@@ -5873,7 +5637,7 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p268"
   Admin-principles-1443-v6:p150:
     first_run: 24
-    wording_sha256: "5e69941030ed3ea0ee45a8667e077e3e550db3a0b38b108ac3c15563640ae046"
+    wording_sha256: "9abf56f7518f6bf4744e64fb4587bcc68d5a7f2e6ce6aad69b2238378cf96709"
     facets: 7
     held: false
     page_labels:
@@ -5890,6 +5654,9 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p344"
     - "sibling_under_title:Admin-principles-1443-v6:p377"
     - "sibling_under_title:Admin-principles-1443-v6:p387"
+    history:
+    - run: 31
+      previous_wording_sha256: "5e69941030ed3ea0ee45a8667e077e3e550db3a0b38b108ac3c15563640ae046"
   Admin-principles-1443-v6:p377:
     first_run: 24
     wording_sha256: "6ed6e06765bb8b92a87a7a9030bfdf04d0997acdb38ba2abb5eba1231c7ca236"
@@ -5926,12 +5693,15 @@ principles:
     relations: []
   Admin-principles-1443-v6:p020:
     first_run: 24
-    wording_sha256: "1a5e0790a41856052093aafcfcc407958871f1e6dd6d7136e6780cf48de9d98b"
+    wording_sha256: "af830b294512e709f4eeffa05a35863190dd6cb796ecd6371fd1fe329a1f05ad"
     facets: 1
     held: false
     page_labels:
     - "72"
     relations: []
+    history:
+    - run: 31
+      previous_wording_sha256: "1a5e0790a41856052093aafcfcc407958871f1e6dd6d7136e6780cf48de9d98b"
   Admin-principles-1443-v6:p051:
     first_run: 24
     wording_sha256: "e456b8ff289681580fbdac56e2450350978e3a88eafa9d1192802ea3a1c3f1e9"
@@ -6068,7 +5838,7 @@ principles:
     - "see_also:حرف د/ دعوى - الحكم في الدعوى - عدم الاستناد إلى أنظمة غير سارية"
   Admin-principles-1443-v6:p164:
     first_run: 24
-    wording_sha256: "edbca5d798cb4ad67601c2f5254315c55170c9f65649f51c92c6ffeb59519190"
+    wording_sha256: "6bfb50f9885238245ebf4f9dae4597c8ae0bd4f0179bea42ebba1502a2abe5f9"
     facets: 2
     held: false
     page_labels:
@@ -6078,6 +5848,9 @@ principles:
     - "shared_index_entry:Admin-principles-1443-v6:p214"
     - "shared_index_entry:Admin-principles-1443-v6:p316"
     - "sibling_under_title:Admin-principles-1443-v6:p414"
+    history:
+    - run: 31
+      previous_wording_sha256: "edbca5d798cb4ad67601c2f5254315c55170c9f65649f51c92c6ffeb59519190"
   Admin-principles-1443-v6:p008:
     first_run: 24
     wording_sha256: "b17ea7e617a276ee6bad371c25bdb2066d41a390deade77fa6887e3f0ec38396"
@@ -6136,7 +5909,7 @@ principles:
     relations: []
   Admin-principles-1443-v6:p126:
     first_run: 24
-    wording_sha256: "4d63135232d292d629291f0c4f3ce06778ee5f565c8c231132faf78d5d8a3c93"
+    wording_sha256: "21b988715b2c43c38562cf11e180cca2a3750103aba7251571479e01b1adaa36"
     facets: 2
     held: false
     page_labels:
@@ -6148,6 +5921,9 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p283"
     - "sibling_under_title:Admin-principles-1443-v6:p414"
     - "sibling_under_title:Admin-principles-1443-v6:p420"
+    history:
+    - run: 31
+      previous_wording_sha256: "4d63135232d292d629291f0c4f3ce06778ee5f565c8c231132faf78d5d8a3c93"
   Admin-principles-1443-v6:p266:
     first_run: 24
     wording_sha256: "1a974ccd1740e88f6b595e8b26d96fd45c9225d4e9d4bc1c1cd06f1412800200"
@@ -6190,12 +5966,15 @@ principles:
     relations: []
   Admin-principles-1443-v6:p312:
     first_run: 24
-    wording_sha256: "2394cf665f457644ff494c51954f9687f1c97e84ab06c836b2c881ad4a67f3d8"
+    wording_sha256: "91894b34dec1b0bb1c8cc1c7ac12a94526c7ab66e435787d168f161acaccf7fd"
     facets: 2
     held: false
     page_labels:
     - "1413"
     relations: []
+    history:
+    - run: 31
+      previous_wording_sha256: "2394cf665f457644ff494c51954f9687f1c97e84ab06c836b2c881ad4a67f3d8"
   Admin-principles-1443-v6:p210:
     first_run: 24
     wording_sha256: "a9bb8d9f7490253e3f088bd52a2f4488591c5a3ee3981dd2b7342a439850a7bd"
@@ -6277,7 +6056,7 @@ principles:
     relations: []
   Admin-principles-1443-v6:p088:
     first_run: 24
-    wording_sha256: "981dc9abb65c1d5c72f1f5519ba54ce3ecff111e4403f9702f2759ac7da9ecaa"
+    wording_sha256: "ada9d340ff8624ae323d751de5b9bb2346c80548a05f6fb20eeed57e0654f058"
     facets: 1
     held: false
     page_labels:
@@ -6285,9 +6064,12 @@ principles:
     relations:
     - "shared_index_entry:Admin-principles-1443-v6:p162"
     - "sibling_under_title:Admin-principles-1443-v6:p196"
+    history:
+    - run: 31
+      previous_wording_sha256: "981dc9abb65c1d5c72f1f5519ba54ce3ecff111e4403f9702f2759ac7da9ecaa"
   Admin-principles-1443-v6:p162:
     first_run: 24
-    wording_sha256: "9d4fa0dc488769155d2726229dfc3493eb2dd176a812c32fd9140c52183879ce"
+    wording_sha256: "2ab4918c8322cccf7cba2b016f147308ece6ff4357ddbf19ee2b4046f0c2e9df"
     facets: 2
     held: false
     page_labels:
@@ -6295,6 +6077,9 @@ principles:
     relations:
     - "shared_index_entry:Admin-principles-1443-v6:p088"
     - "sibling_under_title:Admin-principles-1443-v6:p196"
+    history:
+    - run: 31
+      previous_wording_sha256: "9d4fa0dc488769155d2726229dfc3493eb2dd176a812c32fd9140c52183879ce"
   Admin-principles-1443-v6:p253:
     first_run: 24
     wording_sha256: "e50f1be23b1ff49e48d2497de803140c8240f95e0bfff6b14ce74f30c81628e2"
@@ -6321,7 +6106,7 @@ principles:
     relations: []
   Admin-principles-1443-v6:p214:
     first_run: 24
-    wording_sha256: "b81fe34a0572ab0f73a3e3083aef013cd262288225109726d8eb8adb3ed76fc1"
+    wording_sha256: "0ee74287fb8d4be82f81d0cec124538cfcdd279ec28ddca001b501a327552227"
     facets: 4
     held: false
     page_labels:
@@ -6332,6 +6117,9 @@ principles:
     - "shared_index_entry:Admin-principles-1443-v6:p316"
     - "sibling_under_title:Admin-principles-1443-v6:p215"
     - "sibling_under_title:Admin-principles-1443-v6:p414"
+    history:
+    - run: 31
+      previous_wording_sha256: "b81fe34a0572ab0f73a3e3083aef013cd262288225109726d8eb8adb3ed76fc1"
   Admin-principles-1443-v6:p412:
     first_run: 24
     wording_sha256: "7f5aa19628f1c2a1b70146fc670aee59263798b68bd79d1893d5d4810e5118ed"
@@ -6359,7 +6147,7 @@ principles:
     relations: []
   Admin-principles-1443-v6:p414:
     first_run: 24
-    wording_sha256: "946f8b9d4066b678a816c010ea3ba9e1570f638edd742417dcf420d8a5c01e6e"
+    wording_sha256: "72b2f902d6adbc364759b566ae2f804b13f7613553878c56ac827d863068ce01"
     facets: 3
     held: false
     page_labels:
@@ -6374,9 +6162,12 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p316"
     - "sibling_under_title:Admin-principles-1443-v6:p417"
     - "sibling_under_title:Admin-principles-1443-v6:p421"
+    history:
+    - run: 31
+      previous_wording_sha256: "946f8b9d4066b678a816c010ea3ba9e1570f638edd742417dcf420d8a5c01e6e"
   Admin-principles-1443-v6:p421:
     first_run: 24
-    wording_sha256: "b0b588e77b62079e6ab70335e1c2c3dc2173bc54b5f7f9b0a35951b67e2bcfef"
+    wording_sha256: "54ce747afe8ee258b53fe4ce44269decf75c5460c8e6085965b7bb698e071cd3"
     facets: 2
     held: false
     page_labels:
@@ -6388,6 +6179,9 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p249"
     - "sibling_under_title:Admin-principles-1443-v6:p402"
     - "sibling_under_title:Admin-principles-1443-v6:p414"
+    history:
+    - run: 31
+      previous_wording_sha256: "b0b588e77b62079e6ab70335e1c2c3dc2173bc54b5f7f9b0a35951b67e2bcfef"
   Admin-principles-1443-v6:p318:
     first_run: 24
     wording_sha256: "c7b60e9dc9e36119709ebbafbbb6b39e537c60576d47832d8686d9fe373832ed"
@@ -6528,32 +6322,12 @@ principles:
     - "sibling_under_title:Admin-principles-1443-v6:p374"
   Admin-principles-1443-v6:p423:
     first_run: 24
-    wording_sha256: "17c6a461b1a2bd121a4690334eb21ba98eff339471d39a1f6fb7b2387c15670a"
+    wording_sha256: "346ef44eca6b6f91112f9f903a5253867c2146aa66273ad7820289237c00c35a"
     facets: 2
     held: false
     page_labels:
     - "1975"
     relations:
-    - "same_ruling_reference:Admin-principles-1443-v6:p263"
-    - "same_ruling_reference:Admin-principles-1443-v6:p265"
-    - "same_ruling_reference:Admin-principles-1443-v6:p267"
-    - "same_ruling_reference:Admin-principles-1443-v6:p291"
-    - "same_ruling_reference:Admin-principles-1443-v6:p322"
-    - "same_ruling_reference:Admin-principles-1443-v6:p323"
-    - "same_ruling_reference:Admin-principles-1443-v6:p324"
-    - "same_ruling_reference:Admin-principles-1443-v6:p338"
-    - "same_ruling_reference:Admin-principles-1443-v6:p340"
-    - "same_ruling_reference:Admin-principles-1443-v6:p342"
-    - "same_ruling_reference:Admin-principles-1443-v6:p345"
-    - "same_ruling_reference:Admin-principles-1443-v6:p354"
-    - "same_ruling_reference:Admin-principles-1443-v6:p355"
-    - "same_ruling_reference:Admin-principles-1443-v6:p356"
-    - "same_ruling_reference:Admin-principles-1443-v6:p357"
-    - "same_ruling_reference:Admin-principles-1443-v6:p361"
-    - "same_ruling_reference:Admin-principles-1443-v6:p374"
-    - "same_ruling_reference:Admin-principles-1443-v6:p425"
-    - "same_ruling_reference:Admin-principles-1443-v6:p426"
-    - "same_ruling_reference:Admin-principles-1443-v6:p432"
     - "shared_index_entry:Admin-principles-1443-v6:p263"
     - "shared_index_entry:Admin-principles-1443-v6:p265"
     - "shared_index_entry:Admin-principles-1443-v6:p267"
@@ -6576,6 +6350,9 @@ principles:
     - "shared_index_entry:Admin-principles-1443-v6:p432"
     - "sibling_under_title:Admin-principles-1443-v6:p128"
     - "sibling_under_title:Admin-principles-1443-v6:p354"
+    history:
+    - run: 31
+      previous_wording_sha256: "17c6a461b1a2bd121a4690334eb21ba98eff339471d39a1f6fb7b2387c15670a"
   Admin-principles-1443-v6:p404:
     first_run: 24
     wording_sha256: "eb28fc5969598b3cd1b56a509b380ec25ed5f205a602adb6b6cd35c6e5eb0251"

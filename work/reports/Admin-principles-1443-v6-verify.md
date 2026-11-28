@@ -16,12 +16,12 @@ RESULT: PASS
 - [x] body heading equals principle_title_ar
 - [x] 0 broken relative links or anchors: 1112 links
 - [x] frontmatter equals the records: 444 principle files
-- [x] every reciprocal relation is reciprocal: 3302 relations over 444 principles
+- [x] every reciprocal relation is reciprocal: 2882 relations over 444 principles
 - [x] every generated ID matches the ID grammar
 - [x] every page has a class of the fixed vocabulary: 219 pages
-- [x] every source line has one class (0 unaccounted): {'apparatus:hidden_folio': 4, 'apparatus:page_number': 213, 'cataloging_text': 7, 'header_row': 507, 'index_wording': 3134, 'letter': 14, 'number': 990, 'outline': 123, 'page_label': 1075, 'ruling_reference': 256, 'subtopic_opener': 129, 'summary_letter': 14, 'summary_topics': 14, 'table_cell': 2423, 'table_header': 213, 'title': 783, 'topic': 31}
-- [x] every content line maps to at least one output location: 9206 content lines mapped; 724 apparatus/structural lines are listed exclusions
-- [x] intentional duplicates are listed and permitted: 86 wordings appear in more than one principle file (shared entries)
+- [x] every source line has one class (0 unaccounted): {'apparatus:hidden_folio': 4, 'apparatus:page_number': 213, 'cataloging_text': 7, 'header_row': 507, 'index_wording': 3126, 'letter': 14, 'number': 990, 'outline': 123, 'page_label': 1075, 'ruling_reference': 264, 'subtopic_opener': 128, 'summary_letter': 14, 'summary_topics': 14, 'table_cell': 2425, 'table_header': 213, 'title': 784, 'topic': 31}
+- [x] every content line maps to at least one output location: 9208 content lines mapped; 724 apparatus/structural lines are listed exclusions
+- [x] intentional duplicates are listed and permitted: 81 wordings appear in more than one principle file (shared entries)
 - [x] lines held as review items: 0
 - [x] every index number has exactly one principle file or is held: 444 numbers, 444 files, 0 held
 - [x] no published principle without wording
