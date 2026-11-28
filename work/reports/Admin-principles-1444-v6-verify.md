@@ -3,8 +3,8 @@
 RESULT: PASS
 
 - [x] two consecutive builds give an identical manifest
-- [x] published files equal a fresh derivation from the sources: 401 files
-- [x] YAML parses with duplicate-key rejection: 399 files
+- [x] published files equal a fresh derivation from the sources: 457 files
+- [x] YAML parses with duplicate-key rejection: 450 files
 - [x] no \u escapes of Arabic
 - [x] no U+FFFD in any published file
 - [x] Western digits and no presentation forms
@@ -14,7 +14,7 @@ RESULT: PASS
 - [x] required frontmatter keys and key order
 - [x] ID grammar, filenames and numbers
 - [x] body heading equals principle_title_ar
-- [x] 0 broken relative links or anchors: 814 links
+- [x] 0 broken relative links or anchors: 2461 links
 - [x] frontmatter equals the records: 395 principle files
 - [x] every reciprocal relation is reciprocal: 1521 relations over 395 principles
 - [x] every generated ID matches the ID grammar
@@ -26,9 +26,21 @@ RESULT: PASS
 - [x] every index number has exactly one principle file or is held: 395 numbers, 395 files, 0 held
 - [x] no published principle without wording
 - [x] normalized source text equals normalized output text (0 mismatches): 812 facets
+- [x] each topic file holds exactly the index rows of its topic: 51 topic files
+- [x] every navigation file is at most 30000 bytes: 51 files, largest 29909 bytes
+- [x] printed columns of the table indexes equal the printed tables
+- [x] generated links of the table indexes equal their joins: 466 rows linked
+- [x] every generated link of the table indexes resolves
+- [x] ruling_index cells equal the printed cells of rulings-index.md: 395 ruling_index rows
+- [x] generated links agree with the linked files' pages and numbers
+- [x] source anomalies are published as recorded: 0 recorded
 - [x] fixture comparison: no fixture file
-- [x] mutated temporary copy is rejected: index wording: rejected (normalized source text equals normalized output text (0 mismatches)); body wording: not applicable; YAML: rejected (YAML parses with duplicate-key rejection); link: rejected (0 broken relative links or anchors); ruling reference: not applicable; number: rejected (ID grammar, filenames and numbers); page label: rejected (frontmatter equals the records)
-- [x] collection README and registry are valid
+- [x] mutated temporary copy is rejected: index wording: rejected (normalized source text equals normalized output text (0 mismatches)); body wording: not applicable; YAML: rejected (YAML parses with duplicate-key rejection); link: rejected (0 broken relative links or anchors); ruling reference: not applicable; number: rejected (ID grammar, filenames and numbers); page label: rejected (frontmatter equals the records); citation: rejected (frontmatter equals the records); topic row: rejected (0 broken relative links or anchors); table cell: rejected (printed columns of the table indexes equal the printed tables); table link: rejected (0 broken relative links or anchors)
+- [x] guide and pointer files equal their template rendering: 4 files
+- [x] guide files are NFC, LF, one trailing newline and at most the navigation cap
+- [x] AGENTS.md and README.md name every published file kind: 13 kinds
+- [x] 0 broken links in the guide files
+- [x] collection README, registry and topic catalog are valid
 - [x] held principles: 0
 - [x] review items: 0 open, 0 total
 - [x] OCR confirmation: 0 unacknowledged disagreements: confirmed 1849, disagreeing 2692, kept automatically (second reader confirms) 2692, unacknowledged 0

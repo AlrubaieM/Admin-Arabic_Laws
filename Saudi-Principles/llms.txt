@@ -1,0 +1,5 @@
+# Saudi-Principles
+
+> The principles of the Supreme Administrative Court of Saudi Arabia as printed in the index volumes that the Board of Grievances publishes: a read-only vault of Arabic Markdown files.
+
+Read [AGENTS.md](AGENTS.md) first. It is the one rule file of this vault: how to find, read, quote and cite a principle.

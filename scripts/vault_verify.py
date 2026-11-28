@@ -34,9 +34,9 @@ import vault_model as vm
 
 # volume_number is present only when the source prints a volume ordinal
 REQUIRED_PRINCIPLE_KEYS = ["collection_name_ar", "collection_name_en", "principle_id", "principle_number", "principle_title_ar",
-                           "principle_title_en", "index_page_id"]
-KEY_ORDER = ["collection_name_ar", "collection_name_en", "volume_number", "principle_id", "principle_number", "principle_title_ar", "principle_title_en",
-             "index_letter", "page_id", "index_page_id", "ruling_references"]
+                           "principle_title_en", "citation_ar", "citation_en", "index_page_id"]
+# the key order of revision 28/11/2026; empty optional keys are omitted
+KEY_ORDER = em.PRINCIPLE_KEY_ORDER
 CONTENT_CLASSES = {"index_wording", "title", "subtopic_opener", "outline", "letter", "topic", "number", "page_label", "ruling_reference",
                    "summary_letter", "summary_topics", "cataloging_text", "table_heading", "table_header", "table_cell"}
 STRUCTURAL_CLASSES = {"header_row"}  # the source table's own header row: structure, listed as an exclusion
@@ -251,11 +251,51 @@ def check_frontmatter_against_records(vb, files: dict[str, str], rep: Report) ->
         except Exception as exc:  # noqa: BLE001
             problems.append(f"{rel}: {exc}")
             continue
-        expected = em.principle_front(vb.cfg, p, vb.held)
+        expected = em.principle_front(vb.cfg, p, vb.held, table_joins(vb).ruling_index.get(key))
         if not _front_equal(expected, actual):
             diff = [k for k in set(expected) | set(actual) if em.load_yaml(em.dump_yaml({"v": expected.get(k)}))["v"] != actual.get(k)]
             problems.append(f"{rel}: {sorted(diff)}")
     rep.add("frontmatter equals the records", not problems, "; ".join(problems[:3]) or f"{len(vb.principles) - len(vb.held)} principle files")
+
+
+def check_citations_and_shared_with(vb, files: dict[str, str], rep: Report) -> None:
+    """Revision 28/11/2026 (3) and (6): each published citation_ar / citation_en equals its recomputation from the
+    configuration and the records, ends with the file's own principle_id and carries the file's own ruling_references;
+    shared_with names exactly the principles printed in the same index rows, each a principle of the volume, reciprocally."""
+    fronts: dict[str, dict] = {}
+    citation_problems: list[str] = []
+    shared_problems: list[str] = []
+    for key in vb.principles:
+        rel = f"Principles/{vm.principle_filename(key)}"
+        if key in vb.held or rel not in files:
+            continue  # held or missing files are reported by the frontmatter check
+        try:
+            fronts[key] = em.load_yaml(split_front(files[rel])[0])
+        except Exception as exc:  # noqa: BLE001
+            citation_problems.append(f"{rel}: frontmatter unreadable ({exc})")
+    ids = {vm.principle_id(vb.vid, k): k for k in vb.principles}
+    for key, front in fronts.items():
+        p = vb.principles[key]
+        rel = f"Principles/{vm.principle_filename(key)}"
+        pid = str(front.get("principle_id", ""))
+        own = " ".join(str(r.get("ref", "")) for r in front.get("ruling_references") or [] if isinstance(r, dict))
+        for name, expected, refs_sep in (("citation_ar", em.citation_ar(vb.cfg, p), "، "), ("citation_en", em.citation_en(vb.cfg, p), "ruling ref. ")):
+            actual = front.get(name)
+            if actual != expected:
+                citation_problems.append(f"{rel}: {name}")
+            elif not actual.endswith(f" — {pid}") or (own and f"{refs_sep}{own} — " not in actual):
+                citation_problems.append(f"{rel}: {name} does not carry the file's principle_id and own references")
+        listed = front.get("shared_with") or []
+        if listed != em.shared_with(vb.vid, p):
+            shared_problems.append(f"{rel}: shared_with")
+        for other in listed:
+            if other not in ids:
+                shared_problems.append(f"{rel}: {other} is not a principle of the volume")
+            elif ids[other] in fronts and pid not in (fronts[ids[other]].get("shared_with") or []):
+                shared_problems.append(f"{rel}: {other} does not list {pid}")
+    rep.add("citation strings equal their recomputation", not citation_problems, "; ".join(citation_problems[:3]) or f"{len(fronts)} principle files")
+    rep.add("shared_with names the principles of the shared index rows", not shared_problems,
+            "; ".join(shared_problems[:3]) or f"{sum(1 for f in fronts.values() if f.get('shared_with'))} principle files share a row")
 
 
 def check_wording_equality(vb, files: dict[str, str], rep: Report) -> None:
@@ -300,8 +340,9 @@ def check_coverage(vb, rep: Report, files: dict[str, str]) -> None:
     bodies = {rel: body_lines(t) for rel, t in files.items() if rel.startswith("Principles/")}
     index_text = em.md_unescape(split_front(files["index.md"])[1].replace("\\|", "|")) if "index.md" in files else ""
     details = em.md_unescape(split_front(files["volume-details.md"])[1].replace("\\|", "|")).replace(" | ", " ") if "volume-details.md" in files else ""
-    # the other index tables: every cell line must appear in the published table files
-    tables_text = " ".join(em.md_unescape(split_front(t)[1]).replace("\\|", "|") for rel, t in files.items()
+    # the other index tables: every cell line must appear in the printed columns of the published table files (the
+    # generated column of revision 28/11/2026 (5) is navigation, not a coverage place)
+    tables_text = " ".join(em.md_unescape(split_front(without_generated_column(t))[1]).replace("\\|", "|") for rel, t in files.items()
                            if rel in em.TABLE_INDEX_FILES.values())
     unmapped = []
     # the wording and reference lines of each cell, split as the parser splits them (a reference may wrap)
@@ -336,7 +377,7 @@ def check_coverage(vb, rep: Report, files: dict[str, str]) -> None:
         elif l.cls == "number":
             ok = all(em.p_id(k) in index_text for k in (vm.number_key(x) for x in re.split(r"[،,]", t)) if k)
         elif l.cls == "page_label":
-            ok = all(f"G{int(x):04d}" in index_text for x in re.split(r"[،,]", t) if x.strip().isdigit())
+            ok = all(f"G{int(x):04d}" in index_text for x in re.split(r"[،,]", t) if x.strip().isdecimal())
         else:  # letter, topic, summary_letter, summary_topics
             ok = t in index_text
         if not ok:
@@ -393,14 +434,14 @@ def fixture_values(vb) -> dict:
     numbers_per_page: dict[str, list[int]] = {}
     for b in vb.parse.blocks:
         numbers_per_page.setdefault(str(b.page), [])
-        numbers_per_page[str(b.page)] += [int(n) for n in b.numbers if n.isdigit()]
-    shared = sorted({tuple(sorted(int(n) for n in b.numbers if n.isdigit())) for b in vb.parse.blocks if len(b.numbers) > 1})
+        numbers_per_page[str(b.page)] += [int(n) for n in b.numbers if n.isdecimal()]
+    shared = sorted({tuple(sorted(int(n) for n in b.numbers if n.isdecimal())) for b in vb.parse.blocks if len(b.numbers) > 1})
     siblings = []
     for b in vb.parse.blocks:
         if b.continues_block is not None:
             prev = vb.parse.blocks[b.continues_block]
-            siblings.append([sorted(int(n) for n in prev.numbers if n.isdigit()), sorted(int(n) for n in b.numbers if n.isdigit()), b.kind])
-    see_also = [{"numbers": sorted(int(n) for n in b.numbers if n.isdigit()), "path": vm._see_also_path(b.see_also_text)} for b in vb.parse.blocks if b.kind == "see_also"]
+            siblings.append([sorted(int(n) for n in prev.numbers if n.isdecimal()), sorted(int(n) for n in b.numbers if n.isdecimal()), b.kind])
+    see_also = [{"numbers": sorted(int(n) for n in b.numbers if n.isdecimal()), "path": vm._see_also_path(b.see_also_text)} for b in vb.parse.blocks if b.kind == "see_also"]
     subtopics = [{"letter": L.letter, "topic": T.title_ar, "subtopics": [(s["label"], s["title"]) for s in T.subtopics]} for L in vb.parse.letters for T in L.topics]
     return {
         "page_classes": {str(k): v for k, v in vb.parse.page_classes.items()},
@@ -434,12 +475,464 @@ def check_fixture(project, vb, rep: Report) -> None:
     rep.add("fixture expectations", not problems, "; ".join(problems[:5]) or f"{len([k for k in got if k in exp])} fixture keys compared")
 
 
+def is_navigation(rel: str) -> bool:
+    """A generated navigation file (revision 28/11/2026 (2)): a volume's topics/ files, the topic catalog and its
+    per-volume parts topics-<volume_id>.md."""
+    return rel == em.TOPIC_CATALOG or bool(re.fullmatch(r"topics-[^/]+\.md", rel)) or rel.startswith(em.TOPICS_DIR + "/") or f"/{em.TOPICS_DIR}/" in rel
+
+
+def check_navigation_size(files: dict[str, str], rep: Report, cap: int = em.NAV_MAX_BYTES) -> None:
+    over = [f"{rel}: {len(t.encode('utf-8'))} bytes" for rel, t in sorted(files.items()) if is_navigation(rel) and len(t.encode("utf-8")) > cap]
+    sizes = [len(t.encode("utf-8")) for rel, t in files.items() if is_navigation(rel)]
+    rep.add(f"every navigation file is at most {cap} bytes", not over,
+            "; ".join(over[:3]) or (f"{len(sizes)} files, largest {max(sizes)} bytes" if sizes else "no navigation file"))
+
+
+def check_guide_files(coll: dict[str, str], rendered: dict[str, str], volume_paths: dict[str, list[str]], rep: Report,
+                      vault_root: Path | None, cap: int = em.NAV_MAX_BYTES) -> None:
+    """Revision 28/11/2026 (1): AGENTS.md and the pointer files equal their template rendering (`rendered`), are clean
+    text within the navigation cap, and their links resolve; AGENTS.md and README.md name every published file kind.
+    `coll` holds the collection files by vault-root path; `volume_paths` the published paths of each volume folder."""
+    unequal = [name for name in sorted(rendered) if coll.get(name) != rendered[name]]
+    rep.add("guide and pointer files equal their template rendering", not unequal, "; ".join(unequal) or f"{len(rendered)} files")
+    unclean = []
+    for name in sorted(rendered):
+        text = coll.get(name, "")
+        if (unicodedata.normalize("NFC", text) != text or text.startswith("\ufeff") or "\r" in text or not text.endswith("\n")
+                or text.endswith("\n\n") or any(l != l.rstrip() for l in text.split("\n")) or len(text.encode("utf-8")) > cap):
+            unclean.append(name)
+    rep.add("guide files are NFC, LF, one trailing newline and at most the navigation cap", not unclean, "; ".join(unclean))
+    paths = set(coll) | {f"{folder}/{rel}" for folder, rels in volume_paths.items() for rel in rels}
+    kinds = sorted({em.vault_file_kind(rel) for rel in paths})
+    unnamed = [f"{name}: {kind}" for name in ("AGENTS.md", "README.md") for kind in kinds if f"`{kind}`" not in coll.get(name, "")]
+    rep.add("AGENTS.md and README.md name every published file kind", not unnamed, "; ".join(unnamed[:3]) or f"{len(kinds)} kinds")
+    broken = []
+    for name in sorted(rendered):
+        for m in LINK.finditer(coll.get(name, "")):
+            target = m.group(1).strip("<>").partition("#")[0]
+            if target.startswith(("http://", "https://")) or not (target in paths or (vault_root is not None and (vault_root / target).exists())):
+                broken.append(f"{name}: {target}")
+    rep.add("0 broken links in the guide files", not broken, "; ".join(broken[:3]))
+
+
+COLLECTION_LINKED = ("README.md", "index.md")
+
+
+def check_collection_navigation(coll: dict[str, str], rep: Report, roots: list[Path], cap: int = em.NAV_MAX_BYTES) -> None:
+    """The collection navigation files (topics.md and its parts) are at most `cap` bytes, and every link of them, of the
+    registry and of README.md resolves to a collection file or to a file under one of `roots` (the staged and the
+    published vault)."""
+    nav = {rel: t for rel, t in coll.items() if is_navigation(rel)}
+    over = [f"{rel}: {len(t.encode('utf-8'))} bytes" for rel, t in sorted(nav.items()) if len(t.encode("utf-8")) > cap]
+    rep.add(f"every collection navigation file is at most {cap} bytes", not over, "; ".join(over[:3]) or f"{len(nav)} files")
+    broken = []
+    for rel in sorted(set(nav) | {r for r in COLLECTION_LINKED if r in coll}):
+        for m in LINK.finditer(coll[rel]):
+            target = m.group(1).strip("<>").partition("#")[0]
+            if target.startswith(("http://", "https://")) or not (target in coll or any((root / target).exists() for root in roots)):
+                broken.append(f"{rel}: {target}")
+    rep.add("0 broken links in the collection navigation files", not broken, "; ".join(broken[:3]))
+
+
+def _index_table_rows(body: str) -> list[str]:
+    return [l for l in body.split("\n") if l.startswith("| ") and l not in em.INDEX_TABLE_HEADER]
+
+
+def check_topic_files(vb, files: dict[str, str], rep: Report) -> None:
+    """Each printed topic has topics/<topic_id>.md (or its parts) holding exactly the rows that index.md prints under
+    that topic, with the links made relative to topics/; the volume index links every topic file; no other topic file."""
+    problems: list[str] = []
+    if "index.md" not in files:
+        rep.add("each topic file holds exactly the index rows of its topic", False, "no index.md")
+        return
+    # the rows index.md prints under each «###» topic heading, in heading order
+    sections: list[tuple[str, list[str]]] = []
+    current: list[str] | None = None
+    for line in split_front(files["index.md"])[1].split("\n"):
+        if line.startswith("### "):
+            current = []
+            sections.append((line[4:], current))
+        elif line.startswith("## "):
+            current = None  # a letter heading closes the topic
+        elif current is not None and line.startswith("| ") and line not in em.INDEX_TABLE_HEADER:
+            current.append(line)
+    topics = [(L, T) for L in vb.parse.letters for T in L.topics]
+    if len(sections) != len(topics):
+        problems.append(f"index.md prints {len(sections)} topic headings for {len(topics)} topics")
+    code_of = {id(T): code for _L, T, code in vm.topic_codes(vb.parse.letters)}
+    expected_files: set[str] = set()
+    for (L, T), (heading, index_rows) in zip(topics, sections):
+        code = code_of.get(id(T))
+        if code is None:
+            continue
+        rel = f"{em.TOPICS_DIR}/{code}.md"
+        expected_files.add(rel)
+        if heading != em.md_escape(T.title_ar):
+            problems.append(f"index.md heading {heading[:30]!r} is not topic {code}")
+        if f"({rel})" not in files["index.md"]:
+            problems.append(f"index.md does not link {rel}")
+        if rel not in files:
+            problems.append(f"{rel} missing")
+            continue
+        expected = [r.replace("](Principles/", "](../Principles/") for r in index_rows]
+        front_text, body = split_front(files[rel])
+        front = em.load_yaml(front_text)
+        if (front.get("topic_id"), front.get("index_letter"), front.get("topic_title_ar"), front.get("row_count")) != \
+                (f"{vb.vid}:{code}", L.letter, T.title_ar, len(expected)):
+            problems.append(f"{rel}: frontmatter")
+        if front.get("parts"):
+            rows: list[str] = []
+            for part in front["parts"]:
+                prel = f"{em.TOPICS_DIR}/{part['file']}"
+                expected_files.add(prel)
+                if prel not in files:
+                    problems.append(f"{prel} missing")
+                    continue
+                pfront_text, pbody = split_front(files[prel])
+                prows = _index_table_rows(pbody)
+                if em.load_yaml(pfront_text).get("row_count") != len(prows) or part.get("row_count") != len(prows):
+                    problems.append(f"{prel}: row count")
+                if f"({part['file']})" not in body:
+                    problems.append(f"{rel} does not link {part['file']}")
+                rows += prows
+        else:
+            rows = _index_table_rows(body)
+        if rows != expected:
+            problems.append(f"{rel}: {len(rows)} rows differ from the {len(expected)} index rows of the topic")
+    # every topic and part file equals its rendering: headings, outline lines, rows, part frontmatter (review follow-up)
+    rendered = em.topic_files(vb.cfg, vb.parse, vb.principles, {k: [] for k in vb.held})
+    problems += [f"{rel}: differs from its rendering" for rel in sorted(rendered) if rel in files and files[rel] != rendered[rel]]
+    problems += [f"{rel} missing" for rel in sorted(set(rendered) - set(files) - expected_files)]
+    extra = sorted(rel for rel in files if rel.startswith(em.TOPICS_DIR + "/") and rel not in expected_files and rel not in rendered)
+    if extra:
+        problems.append(f"topic files without a printed topic: {extra[:3]}")
+    rep.add("each topic file holds exactly the index rows of its topic", not problems,
+            "; ".join(problems[:3]) or f"{len(expected_files)} topic files")
+
+
+def table_joins(vb) -> em.TableJoins:
+    """The table index joins of a build (recomputed for a build object that does not carry them)."""
+    joins = getattr(vb, "table_joins", None)
+    if joins is None:
+        parse = getattr(vb, "parse", None)
+        joins = em.table_index_joins(parse, vb.principles, vb.held) if getattr(parse, "table_pages", None) else em.TableJoins()
+    return joins
+
+
+def table_cells(line: str) -> list[str]:
+    """The cells of a Markdown table line as written (escapes kept), split at the unescaped pipes."""
+    cells: list[str] = []
+    cur: list[str] = []
+    i = 1
+    while i < len(line):
+        ch = line[i]
+        if ch == "\\" and i + 1 < len(line):
+            cur.append(line[i:i + 2])
+            i += 2
+            continue
+        if ch == "|":
+            cell = "".join(cur)
+            cells.append(cell[1:-1] if len(cell) >= 2 and cell[0] == " " and cell[-1] == " " else cell.strip())
+            cur = []
+        else:
+            cur.append(ch)
+        i += 1
+    return cells
+
+
+def _table_line(cells: list[str]) -> str:
+    if cells and all(c == "---" for c in cells):
+        return "|" + " --- |" * len(cells)
+    return "| " + " | ".join(cells) + " |"
+
+
+def without_generated_column(text: str) -> str:
+    """A table index file with the last column of every table line removed: the printed columns alone, as
+    vault_emit.table_indexes renders them without links (revision 28/11/2026 (5))."""
+    front, body = split_front(text)
+    lines = [_table_line(table_cells(l)[:-1]) if l.startswith("|") else l for l in body.split("\n")]
+    return "---\n" + front + "---\n" + "\n".join(lines)
+
+
+def _published_table_rows(text: str) -> list[tuple[str | None, list[str], list[str], str]]:
+    """(section, header cells, printed row cells, generated cell) of every data row of a published table index,
+    cells Markdown unescaped."""
+    out = []
+    section: str | None = None
+    header: list[str] | None = None
+    at = 0  # line position within the current table: 0 header, 1 separator, then rows
+    for line in split_front(text)[1].split("\n"):
+        if line.startswith("## "):
+            section = em.md_unescape(line[3:])
+        if not line.startswith("|"):
+            header, at = None, 0
+            continue
+        cells = [em.md_unescape(c) for c in table_cells(line)]
+        if at == 0:
+            header = cells[:-1]
+        elif at > 1:
+            out.append((section, header or [], cells[:-1], cells[-1] if cells else ""))
+        at += 1
+    return out
+
+
+def _linked_files(cell: str) -> list[str]:
+    return [m.group(1).strip("<>") for m in LINK.finditer(cell)]
+
+
+def _row_entry_cells(header: list[str], cells: list[str]) -> list[tuple[str, str]]:
+    pairs = [(header[i] if i < len(header) else "", v) for i, v in enumerate(cells)]
+    while pairs and pairs[-1][1] == "":
+        pairs.pop()  # a printed row shorter than its header is padded with empty cells in the Markdown table
+    return pairs
+
+
+def check_table_indexes(vb, files: dict[str, str], rep: Report) -> None:
+    """Revision 28/11/2026 (4) and (5): the printed columns of rulings-index.md and instruments-index.md equal the
+    printed tables (compared without the generated column); the generated column equals the recomputed joins and every
+    link in it resolves; every principle's ruling_index cells equal the printed cells of the rulings-index row whose
+    generated column links that principle, and every linked row is in the linked principle's ruling_index."""
+    parse = getattr(vb, "parse", None)
+    if not getattr(parse, "table_pages", None):
+        rep.add("printed columns of the table indexes equal the printed tables", True, "no table index")
+        return
+    printed = em.table_indexes(vb.cfg, parse)
+    joins = table_joins(vb)
+    linked = em.table_indexes(vb.cfg, parse, joins.links, joins.page_links)
+    printed_problems, link_problems, broken, index_problems = [], [], [], []
+    for rel in sorted(set(printed) | {r for r in files if r in em.TABLE_INDEX_FILES.values()}):
+        if rel not in files or rel not in printed:
+            printed_problems.append(f"{rel}: {'missing' if rel not in files else 'no printed table of this kind'}")
+            continue
+        if without_generated_column(files[rel]) != printed[rel]:
+            printed_problems.append(rel)
+        published_cells = [table_cells(l)[-1:] for l in split_front(files[rel])[1].split("\n") if l.startswith("|")]
+        expected_cells = [table_cells(l)[-1:] for l in split_front(linked[rel])[1].split("\n") if l.startswith("|")]
+        if published_cells != expected_cells:
+            link_problems.append(rel)
+        for line in split_front(files[rel])[1].split("\n"):
+            if line.startswith("|"):
+                broken += [f"{rel}: {target}" for target in _linked_files(table_cells(line)[-1] if table_cells(line) else "")
+                           if _resolve("", target) not in files]
+    rep.add("printed columns of the table indexes equal the printed tables", not printed_problems, "; ".join(printed_problems[:3]))
+    rep.add("generated links of the table indexes equal their joins", not link_problems,
+            "; ".join(link_problems[:3]) or f"{len(joins.links)} rows linked")
+    rep.add("every generated link of the table indexes resolves", not broken, "; ".join(broken[:3]))
+    # ruling_index (frontmatter) against the published rulings-index rows
+    rows = _published_table_rows(files[em.TABLE_INDEX_FILES["rulings"]]) if em.TABLE_INDEX_FILES["rulings"] in files else []
+    by_file: dict[str, list] = {}
+    for section, header, cells, generated in rows:
+        for target in _linked_files(generated):
+            by_file.setdefault(_resolve("", target), []).append((section, _row_entry_cells(header, cells)))
+    checked = 0
+    for key in vb.principles:
+        rel = f"Principles/{vm.principle_filename(key)}"
+        if key in vb.held or rel not in files:
+            continue
+        try:
+            entries = em.load_yaml(split_front(files[rel])[0]).get("ruling_index") or []
+        except Exception as exc:  # noqa: BLE001
+            index_problems.append(f"{rel}: frontmatter unreadable ({exc})")
+            continue
+        got = [(e.get("section_ar"), _row_entry_cells([c.get("header_ar", "") for c in e.get("cells") or []],
+                                                     [c.get("value_ar", "") for c in e.get("cells") or []])) for e in entries]
+        bad_basis = [e.get("join_basis") for e in entries if e.get("join_basis") not in ("number_and_page", "page")]
+        if got != by_file.get(rel, []) or bad_basis:
+            index_problems.append(rel)
+        checked += len(entries)
+    rep.add("ruling_index cells equal the printed cells of rulings-index.md", not index_problems,
+            "; ".join(index_problems[:3]) or f"{checked} ruling_index rows")
+    check_links_against_files(files, rep)
+
+
+RE_PAGE_ID = re.compile(r"G([0-9]+)")
+RE_INSTRUMENT_PAGE = re.compile(r"^(?P<page>.+?): (?P<links>.+)$")
+RE_MARKED_LINK = re.compile(r"\[[^\]]*\]\((<[^>]+>|[^)\s]+)\)(" + re.escape(em.SPAN_MARK) + r"?)")
+
+
+def _page_ids(front: dict) -> list[str]:
+    ids = front.get("page_id") or []
+    return [str(x) for x in ([ids] if isinstance(ids, str) else ids)]
+
+
+HELD_PREFIX = "held:"  # the identity of a held principle in check_links_against_files: no file, its rows in index.md
+
+
+def held_index_pages(files: dict[str, str]) -> dict[str, list[str]]:
+    """P id -> page ids (G) of every held principle, read from the published volume index.md: its rows whose keyword
+    cell ends with «(HELD_MARK)», in the columns «الكلمات المفتاحية», P, G, GI. A held principle has no file, and these
+    rows are the vault's own record of the pages where its listings start."""
+    held: dict[str, list[str]] = {}
+    if "index.md" not in files:
+        return held
+    for line in split_front(files["index.md"])[1].split("\n"):
+        if not line.startswith("|"):
+            continue
+        cells = table_cells(line)
+        if len(cells) == 4 and em.md_unescape(cells[0]).endswith(f"({em.HELD_MARK})") and cells[2]:
+            held.setdefault(cells[1], [])
+            if cells[2] not in held[cells[1]]:
+                held[cells[1]].append(cells[2])
+    return held
+
+
+def check_links_against_files(files: dict[str, str], rep: Report) -> None:
+    """Review follow-up of revision 28/11/2026, independent of vault_emit.table_index_joins: every generated link of
+    the table indexes is checked against the published files alone. The linked file's page labels (page_id) carry the
+    row's page (rulings rows; instruments pages linked exact); a within_span page («~») lies after the linked file's
+    last start on or before it with no file starting in between, and before the next file's start (or within the
+    linked file's own last label); a rulings row that prints a decimal collection number names the linked file's
+    number, and a number_and_page row's number (the collection number, else the serial «م») equals it too.
+    Re-review of 28/11/2026: the starts and the page carriers are those of the published files and of the held
+    principles, whose pages the volume index.md rows marked held give (held_index_pages), the same start set as the
+    emitter's. A page-basis row is linked to the only published-or-held file carrying its page, and an exact instrument
+    page is linked to every published file carrying it; every printed page carried by a published file is linked."""
+    fronts: dict[str, dict] = {}
+    for rel, text in files.items():
+        if rel.startswith("Principles/"):
+            try:
+                fronts[rel] = em.load_yaml(split_front(text)[0]) or {}
+            except Exception:  # noqa: BLE001  (unreadable frontmatter is reported by the structural checks)
+                fronts[rel] = {}
+    page_ids = {rel: _page_ids(f) for rel, f in fronts.items()}
+    page_ids.update({HELD_PREFIX + pid: ids for pid, ids in held_index_pages(files).items()})
+    labels = {ident: [int(m.group(1)) for x in ids for m in [RE_PAGE_ID.fullmatch(x)] if m] for ident, ids in page_ids.items()}
+    starts = sorted((s, ident) for ident, ls in labels.items() for s in ls)
+    problems: list[str] = []
+
+    def carriers(page: str) -> set[str]:
+        return {ident for ident, ids in page_ids.items() if em.g_id(page.strip()) in ids}
+
+    def number_of(rel: str) -> int | None:
+        key = vm.number_key(str(fronts[rel].get("principle_number", "")))
+        return vm.key_number(key) if key else None
+
+    def identity_number(ident: str) -> int | None:
+        if ident.startswith(HELD_PREFIX):  # a held row's id, e.g. "held:P0005" / "held:D0001"
+            m = re.search(r"([0-9]+)$", ident)
+            return int(m.group(1)) if m else None
+        return number_of(ident)
+
+    def within_span(page: str, rel: str) -> bool:
+        if em.page_value(page) is None or carriers(page):
+            return False
+        n = em.page_value(page)
+        own = [s for s in labels[rel] if s <= n]
+        if not own:
+            return False
+        start = max(own)
+        if any(start <= s <= n and r != rel for s, r in starts) or any(start < s <= n for s, r in starts if r == rel):
+            return False  # another file starts between (or with) the linked file's start and the page
+        return any(s > n for s, _r in starts) or n <= max(labels[rel])
+
+    for kind, rel in em.TABLE_INDEX_FILES.items():
+        if rel not in files:
+            continue
+        for section, header, cells, generated in _published_table_rows(files[rel]):
+            pcol = next((i for i, h in enumerate(header) if h.strip() == em.PAGE_HEADER_AR), None)
+            printed = cells[pcol].strip() if pcol is not None and pcol < len(cells) else ""
+            where = f"{rel} row {cells[:1]}"
+            if kind != "rulings":  # every printed page that a published file carries is linked (no missing page)
+                named = {em.md_unescape(m.group("page")) for part in generated.split("؛ ") for m in [RE_INSTRUMENT_PAGE.match(part)] if m}
+                problems += [f"{where}: page {page} is carried by a file and not linked" for page in em.RE_PAGE_SEPARATOR.split(printed)
+                             if page and page not in named and any(not c.startswith(HELD_PREFIX) for c in carriers(page))]
+            if not generated:
+                continue
+            if kind == "rulings":
+                ncol = next((i for i, h in enumerate(header) if h.strip().endswith(em.COLLECTION_NUMBER_SUFFIX_AR)), None)
+                scol = ncol if ncol is not None else next((i for i, h in enumerate(header) if h.strip() == em.SERIAL_HEADER_AR), None)
+                number = cells[scol].strip() if scol is not None and scol < len(cells) else ""
+                for target in _linked_files(generated):
+                    target = _resolve("", target)
+                    if target not in fronts:
+                        continue  # reported by the link check
+                    if not printed or em.g_id(printed) not in _page_ids(fronts[target]):
+                        problems.append(f"{where}: page {printed or '-'} is not a page of {target}")
+                    entry = next((e for e in fronts[target].get("ruling_index") or []
+                                  if e.get("section_ar") == section and _row_entry_cells([c.get("header_ar", "") for c in e.get("cells") or []],
+                                                                                         [c.get("value_ar", "") for c in e.get("cells") or []])
+                                  == _row_entry_cells(header, cells)), None)
+                    basis = (entry or {}).get("join_basis")
+                    contradicts = ncol is not None and number.isdecimal() and int(number) != number_of(target)
+                    if contradicts or (basis == "number_and_page" and not (number.isdecimal() and int(number) == number_of(target))):
+                        problems.append(f"{where}: number {number or '-'} is not the number of {target}")
+                    if basis == "number_and_page" and number.isdecimal() and printed:
+                        fits = {c for c in carriers(printed) if c != target and identity_number(c) == int(number)}
+                        if fits:  # the number and the page settle the row only when one file fits both
+                            problems.append(f"{where}: number {number} and page {printed} also fit {sorted(fits)}, not only {target}")
+                    if basis != "number_and_page" and printed and carriers(printed) != {target}:
+                        problems.append(f"{where}: page {printed} is carried by {len(carriers(printed))} files, not only by {target}")
+                continue
+            pages = [x for x in em.RE_PAGE_SEPARATOR.split(printed) if x]
+            for part in generated.split("؛ "):
+                m = RE_INSTRUMENT_PAGE.match(part)
+                if m is None or em.md_unescape(m.group("page")) not in pages:
+                    problems.append(f"{where}: {part[:30]!r} names no printed page of the row")
+                    continue
+                page = em.md_unescape(m.group("page"))
+                exact = {_resolve("", link.group(1).strip("<>")) for link in RE_MARKED_LINK.finditer(m.group("links")) if not link.group(2)}
+                published_carriers = {c for c in carriers(page) if not c.startswith(HELD_PREFIX)}
+                if exact and exact != published_carriers:
+                    problems.append(f"{where}: page {page} is linked to {len(exact)} of the {len(published_carriers)} files carrying it")
+                for link in RE_MARKED_LINK.finditer(m.group("links")):
+                    target = _resolve("", link.group(1).strip("<>"))
+                    if target not in fronts:
+                        continue
+                    ok = within_span(page, target) if link.group(2) else em.g_id(page) in _page_ids(fronts[target])
+                    if not ok:
+                        problems.append(f"{where}: page {page} {'is not within the span of' if link.group(2) else 'is not a page of'} {target}")
+    rep.add("generated links agree with the linked files' pages and numbers", not problems, "; ".join(problems[:3]))
+
+
+def check_source_anomalies(vb, files: dict[str, str], rep: Report) -> None:
+    """The recorded source anomalies (work/anomalies/<volume_id>.yaml) are published as recorded: the «ملاحظات على نص
+    المصدر» section of index.md and volume-details.md equals the records (absent when none), and exactly the principles
+    with a recorded anomaly carry source_anomalies: true."""
+    anomalies = getattr(vb, "anomalies", None) or []
+    expected = em.source_anomaly_lines(vb.cfg, anomalies, {k for k in vb.principles if k not in vb.held})
+    heading = f"## {em.SOURCE_ANOMALIES_HEADING}"
+    problems = []
+    for rel in ("index.md", "volume-details.md"):
+        if rel not in files:
+            continue
+        body = split_front(files[rel])[1]
+        lines = body.split("\n")
+        at = [i for i, l in enumerate(lines) if l == heading]
+        if not expected:
+            if at:
+                problems.append(f"{rel}: a section without a recorded anomaly")
+            continue
+        if len(at) != 1:
+            problems.append(f"{rel}: {len(at)} sections")
+            continue
+        end = next((i for i in range(at[0] + 1, len(lines)) if lines[i].startswith("## ") or lines[i] == "</div>"), len(lines))
+        if lines[at[0]:end] != expected:
+            problems.append(f"{rel}: the section differs from the records")
+    for key, p in vb.principles.items():
+        rel = f"Principles/{vm.principle_filename(key)}"
+        if key in vb.held or rel not in files:
+            continue
+        try:
+            flag = em.load_yaml(split_front(files[rel])[0]).get("source_anomalies")
+        except Exception as exc:  # noqa: BLE001
+            problems.append(f"{rel}: frontmatter unreadable ({exc})")
+            continue
+        if (flag is True) != bool(p.anomalies) or flag not in (None, True):
+            problems.append(f"{rel}: source_anomalies")
+    rep.add("source anomalies are published as recorded", not problems, "; ".join(problems[:3]) or f"{len(anomalies)} recorded")
+
+
 def content_checks(vb, files: dict[str, str], vault_root: Path | None, prefix: str) -> Report:
-    """The checks that must reject a corrupted copy: structure, frontmatter, wording, links."""
+    """The checks that must reject a corrupted copy: structure, frontmatter, wording, links, navigation."""
     rep = Report()
     check_vault_files(files, rep, vault_root, prefix)
     check_frontmatter_against_records(vb, files, rep)
+    check_citations_and_shared_with(vb, files, rep)
     check_wording_equality(vb, files, rep)
+    check_topic_files(vb, files, rep)
+    check_navigation_size(files, rep)
+    check_table_indexes(vb, files, rep)
+    check_source_anomalies(vb, files, rep)
     return rep
 
 
@@ -473,6 +966,8 @@ def mutation_test(vb, files: dict[str, str], vault_root: Path | None, prefix: st
         "ruling reference": ("body", em.md_escape(ref), em.md_escape(ref.replace("1", "7", 1))) if ref else None,
         "number": ("front", f'principle_number: "{vm.key_number(key)}"', f'principle_number: "{vm.key_number(key)}9"'),
         "page label": ("front", f'page_id: "{label}"', f'page_id: "{label}9"') if label else None,
+        # revision 28/11/2026 (3): a citation string that no longer equals its recomputation
+        "citation": ("front", 'citation_ar: "', 'citation_ar: "x'),
     }
     results = []
     all_ok = True
@@ -496,6 +991,37 @@ def mutation_test(vb, files: dict[str, str], vault_root: Path | None, prefix: st
         rejected = not sub.ok
         all_ok = all_ok and rejected
         results.append(f"{name}: {'rejected (' + sub.failures()[0].split(':')[0] + ')' if rejected else 'NOT rejected'}")
+    # a topic file's copy of the principle's index row (revision 28/11/2026 (2))
+    target = f"../Principles/{vm.principle_filename(key)})"
+    topic_rel = next((r for r in sorted(files) if r.startswith(em.TOPICS_DIR + "/") and target in files[r]), None)
+    if topic_rel is None:
+        results.append("topic row: pattern not found")
+        all_ok = False
+    else:
+        mutated = dict(files)
+        mutated[topic_rel] = files[topic_rel].replace(target, f"../Principles/x{vm.principle_filename(key)})", 1)
+        sub = content_checks(vb, mutated, vault_root, prefix)
+        all_ok = all_ok and not sub.ok
+        results.append(f"topic row: {'rejected (' + sub.failures()[0].split(':')[0] + ')' if not sub.ok else 'NOT rejected'}")
+    # revision 28/11/2026 (4) and (5): a printed cell of the rulings index, and a generated link of it
+    rel = em.TABLE_INDEX_FILES["rulings"]
+    lines = files[rel].split("\n") if rel in files else []
+    cell_at = next((i for i, l in enumerate(lines) if l.startswith("| ") and re.search(r"[0-9]", l)), None)
+    link_at = next((i for i, l in enumerate(lines) if l.startswith("| ") and "](Principles/" in l), None)
+    for name, at in (("table cell", cell_at), ("table link", link_at)):
+        if at is None:
+            results.append(f"{name}: not applicable")
+            continue
+        changed = list(lines)
+        if name == "table cell":
+            changed[at] = re.sub(r"[0-9]", lambda m: str((int(m.group()) + 1) % 10), lines[at], count=1)
+        else:
+            changed[at] = lines[at].replace("](Principles/", "](Principles/x", 1)
+        mutated = dict(files)
+        mutated[rel] = "\n".join(changed)
+        sub = content_checks(vb, mutated, vault_root, prefix)
+        all_ok = all_ok and not sub.ok
+        results.append(f"{name}: {'rejected (' + sub.failures()[0].split(':')[0] + ')' if not sub.ok else 'NOT rejected'}")
     rep.add("mutated temporary copy is rejected", all_ok, "; ".join(results))
 
 
@@ -525,6 +1051,7 @@ def cmd_verify(project, volume_ids: list[str], build_volume_files) -> int:
             p = project.vault / name
             if not p.exists() or p.read_text(encoding="utf-8") != content:
                 diffs.append(name)
+        diffs += [p.name for p in sorted(project.vault.glob("topics-*.md")) if p.name not in coll]  # a stale catalog part
         rep.add("published files equal a fresh derivation from the sources", not diffs, "; ".join(diffs[:5]) or f"{len(files) + len(coll)} files")
         target = pub if pub else files
         check_vault_files(target, rep, project.vault, vid)
@@ -534,13 +1061,22 @@ def cmd_verify(project, volume_ids: list[str], build_volume_files) -> int:
         check_page_classes(vb, rep)
         check_coverage(vb, rep, target)
         check_wording_equality(vb, target, rep)
+        check_topic_files(vb, target, rep)
+        check_navigation_size(target, rep)
+        check_table_indexes(vb, target, rep)
+        check_source_anomalies(vb, target, rep)
         check_fixture(project, vb, rep)
         mutation_test(vb, files, project.vault, vid, rep)
-        coll_pub = {name: (project.vault / name).read_text(encoding="utf-8") for name in ("README.md", "index.md") if (project.vault / name).exists()}
+        coll_pub = {name: (project.vault / name).read_text(encoding="utf-8") for name in coll
+                    if name not in em.GUIDE_TEMPLATES and (project.vault / name).exists()}
+        guide_pub = {name: (project.vault / name).read_text(encoding="utf-8") for name in em.GUIDE_TEMPLATES if (project.vault / name).exists()}
+        check_guide_files({**coll_pub, **guide_pub}, {n: coll[n] for n in em.GUIDE_TEMPLATES}, {vid: list(target)}, rep, project.vault)
         if coll_pub:
             sub = Report()
             check_vault_files(coll_pub, sub, project.vault, "")
-            rep.add("collection README and registry are valid", sub.ok, "; ".join(sub.failures()[:2]))
+            check_navigation_size(coll_pub, sub)
+            check_collection_navigation(coll_pub, sub, [project.vault])
+            rep.add("collection README, registry and topic catalog are valid", sub.ok, "; ".join(sub.failures()[:2]))
         open_items = [i for i in vb.review if i.get("status") == "open"]
         rep.add("held principles", True, f"{len(vb.held)} held: {', '.join(sorted(vb.held, key=vm.key_sort))}" if vb.held else "0")
         rep.add("review items", True, f"{len(open_items)} open, {len(vb.review)} total")

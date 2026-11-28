@@ -6,6 +6,7 @@ Run through uv:
 from __future__ import annotations
 
 import io
+import re
 import shutil
 import sys
 import tempfile
@@ -226,6 +227,7 @@ class VerifierNegativePathTest(unittest.TestCase):
         vid = sample["volume_id"]
         (cls.tmp / "config" / "volumes").mkdir(parents=True)
         shutil.copy(ROOT / sample["config"], cls.tmp / "config" / "volumes" / f"{vid}.yaml")
+        shutil.copytree(ROOT / "config" / "vault_guide", cls.tmp / "config" / "vault_guide")
         (cls.tmp / "Input" / vid).mkdir(parents=True)
         shutil.copy(ROOT / sample["source"], cls.tmp / "Input" / vid / sample["stored_name"])
         cls.sample = sample
@@ -276,6 +278,62 @@ class VerifierNegativePathTest(unittest.TestCase):
         mutated = dict(self.files)
         mutated[rel] = "---\n" + front + "---\n" + body.replace(h1, h1 + "9", 1)
         self.assertTrue(any(f.startswith("body heading equals principle_title_ar") for f in self._fails(mutated)))
+
+    def _topic_with_rows(self):
+        """The first topic file holding a table row of the index, and that row."""
+        for rel in sorted(k for k in self.files if k.startswith("topics/")):
+            rows = [l for l in self.files[rel].split("\n") if l.startswith("| ") and "| GI" in l]
+            if rows:
+                return rel, rows[0]
+        self.fail("no topic file with an index row")
+
+    def test_topic_files_are_published(self):
+        topics = [k for k in self.files if k.startswith("topics/")]
+        self.assertTrue(topics)
+        self.assertTrue(all(len(self.files[k].encode("utf-8")) <= em.NAV_MAX_BYTES for k in topics))
+
+    def test_a_changed_topic_row_is_rejected(self):
+        rel, row = self._topic_with_rows()
+        mutated = dict(self.files)
+        mutated[rel] = self.files[rel].replace(row, row.replace("| GI", "| GI9", 1), 1)
+        self.assertTrue(any(f.startswith("each topic file holds exactly the index rows of its topic") for f in self._fails(mutated)))
+
+    def test_a_missing_topic_file_is_rejected(self):
+        rel, _row = self._topic_with_rows()
+        mutated = {k: v for k, v in self.files.items() if k != rel}
+        self.assertTrue(any(f.startswith("each topic file holds exactly the index rows of its topic") for f in self._fails(mutated)))
+
+    def test_a_navigation_file_above_the_cap_is_rejected(self):
+        rel, _row = self._topic_with_rows()
+        mutated = dict(self.files)
+        padding = "ن" * (em.NAV_MAX_BYTES // 2 + 1)  # two bytes each in UTF-8
+        mutated[rel] = self.files[rel].replace("\n\n</div>\n", "\n\n" + padding + "\n\n</div>\n")
+        self.assertTrue(any(f.startswith("every navigation file is at most") for f in self._fails(mutated)))
+
+    def test_the_build_publishes_the_guide_and_pointer_files_at_the_vault_root(self):
+        for name in GUIDE_NAMES:
+            self.assertIn("AGENTS.md", (self.project.vault / name).read_text(encoding="utf-8"), name)
+        self.assertIn("](AGENTS.md)", (self.project.vault / "README.md").read_text(encoding="utf-8"))
+
+    def test_principle_files_carry_citations_and_shared_with(self):
+        fronts = {rel: em.load_yaml(vv.split_front(t)[0]) for rel, t in self.files.items() if rel.startswith("Principles/")}
+        self.assertTrue(all("citation_ar" in f and "citation_en" in f for f in fronts.values()))
+        self.assertTrue(any(f.get("shared_with") for f in fronts.values()))
+
+    def test_a_changed_citation_is_rejected(self):
+        _key, rel, front, body = self._first()
+        mutated = dict(self.files)
+        mutated[rel] = "---\n" + front.replace('citation_ar: "', 'citation_ar: "x', 1) + "---\n" + body
+        self.assertIn('citation_ar: "x', mutated[rel])
+        self.assertTrue(any(f.startswith("citation strings equal their recomputation") for f in self._fails(mutated)))
+
+    def test_a_changed_shared_with_is_rejected(self):
+        rel = next(r for r in sorted(self.files) if r.startswith("Principles/") and "\nshared_with:\n" in self.files[r])
+        front, body = vv.split_front(self.files[rel])
+        mutated = dict(self.files)
+        mutated[rel] = "---\n" + re.sub(r'(shared_with:\n- "[^"]*:)p', r"\1d", front, count=1) + "---\n" + body
+        self.assertNotEqual(mutated[rel], self.files[rel])
+        self.assertTrue(any(f.startswith("shared_with names the principles of the shared index rows") for f in self._fails(mutated)))
 
     def test_missing_repair_holds_the_principle(self):
         cfg = em.load_yaml((self.tmp / "config" / "volumes" / f"{self.vid}.yaml").read_text(encoding="utf-8"))
@@ -366,7 +424,8 @@ class CodeReviewFixesTest(unittest.TestCase):
         self.assertEqual(em._cell("|x|y"), r"\|x\|y")
 
     def test_untitled_principle_heading_equals_its_frontmatter_title(self):
-        cfg = {"volume_id": "Admin-principles-1443-v6", "collection_name_ar": "م", "collection_name_en": "C", "year_hijri": "1443", "volume_number": "6"}
+        cfg = {"volume_id": "Admin-principles-1443-v6", "collection_name_ar": "م", "collection_name_en": "C", "year_hijri": "1443", "volume_number": "6",
+               "publisher_ar": "ن", "publisher_en": "P"}
         p = vm.Principle("57", [_facet(0, title=None, paragraphs=("القواعد المنظمة تعد من النظام العام؛ وللمحكمة أن تتصدى لها.",))])
         front = em.principle_front(cfg, p)
         body = em.principle_body(cfg, p)
@@ -1336,6 +1395,808 @@ class PublishedSwapTest(unittest.TestCase):
         old.mkdir()
         self.assertEqual(project.volume_ids(), ["V"])  # volumes are the configured ones, never a folder listing
         self.assertEqual(vv.published_files(self.published), {"Principles/p001.md": "old", "Principles/p999.md": "old", "index.md": "old"})
+
+
+def _topic_volume(rows_per_subtopic=(2, 1), extra_letter=False):
+    """A synthetic volume: letter «أ» with two topics (the first with two sub-topics), optionally a letter «د»."""
+    from types import SimpleNamespace as NS
+    vid = "Admin-principles-1443-v6"
+    cfg = {"volume_id": vid, "collection_name_ar": "مجموعة المبادئ", "collection_name_en": "Principles", "year_hijri": "1443"}
+    subs = [{"label": "أولاً/", "title": "الإجراءات القضائية", "loc": "page[8]:r1:c0:L0"},
+            {"label": "ثانياً/", "title": "شروط قبول الدعوى", "loc": "page[8]:r2:c0:L0"}]
+    t1 = vi.TopicRecord("أ", "حرف (أ)", "اختصاص", 8, 1, outline=["أولاً/ الإجراءات القضائية", "ثانياً/ شروط قبول الدعوى"], subtopics=subs)
+    t2 = vi.TopicRecord("أ", "حرف (أ)", "أتعاب محاماة", 9, 1)
+    letters = [vi.LetterRecord("أ", "حرف (أ)", 8, 0, "page[8]:r0", topics=[t1, t2])]
+    if extra_letter:
+        letters.append(vi.LetterRecord("د", "حرف (د)", 10, 0, "page[10]:r0", topics=[vi.TopicRecord("د", "حرف (د)", "دعوى", 10, 1)]))
+    letter_h = {"level": "letter", "label_ar": "حرف (أ)", "title_ar": "أ"}
+    principles: dict[str, vm.Principle] = {}
+    n = 0
+    for si, count in enumerate(rows_per_subtopic):
+        for _ in range(count):
+            n += 1
+            f = _facet(n, title=f"عنوان {n}", paragraphs=(f"نص {n}.",))
+            f.hierarchy = [letter_h, {"level": "topic", "title_ar": "اختصاص"},
+                           {"level": "subtopic", "label_ar": subs[si]["label"], "title_ar": subs[si]["title"]}]
+            principles[str(n)] = vm.Principle(str(n), [f])
+    n += 1
+    f = _facet(n, title="عنوان أتعاب", paragraphs=("نص أتعاب.",))
+    f.hierarchy = [letter_h, {"level": "topic", "title_ar": "أتعاب محاماة"}]
+    principles[str(n)] = vm.Principle(str(n), [f])
+    return cfg, NS(letters=letters, summary_rows=[], table_pages=[]), principles
+
+
+def _table_rows(text: str) -> list[str]:
+    return [l for l in text.split("\n") if l.startswith("| ") and l not in em.INDEX_TABLE_HEADER]
+
+
+class TopicNavigationTest(unittest.TestCase):
+    """Revision 28/11/2026 (2): topics/<topic_id>.md per printed topic, parts above the size cap, the catalog."""
+
+    def test_topic_codes_follow_the_fixed_table_in_source_order(self):
+        _cfg, parse, _p = _topic_volume(extra_letter=True)
+        self.assertEqual([c for _L, _T, c in vm.topic_codes(parse.letters)], ["L-a-01", "L-a-02", "L-d-01"])
+        # a letter printed again continues its own numbering: a topic id never repeats
+        again = vi.LetterRecord("أ", "حرف (أ)", 11, 0, "page[11]:r0", topics=[vi.TopicRecord("أ", "حرف (أ)", "إثبات", 11, 1)])
+        self.assertEqual([c for _L, _T, c in vm.topic_codes(parse.letters + [again])][-1], "L-a-03")
+
+    def test_one_file_per_printed_topic_with_the_index_rows_of_that_topic(self):
+        cfg, parse, principles = _topic_volume()
+        files = em.topic_files(cfg, parse, principles)
+        self.assertEqual(sorted(files), ["topics/L-a-01.md", "topics/L-a-02.md"])
+        index = em.volume_index(cfg, parse, principles)
+        expected = [r.replace("](Principles/", "](../Principles/") for r in _table_rows(index)]
+        self.assertEqual(_table_rows(files["topics/L-a-01.md"]) + _table_rows(files["topics/L-a-02.md"]), expected)
+        front, body = vv.split_front(files["topics/L-a-01.md"])
+        front = em.load_yaml(front)
+        self.assertEqual(front["topic_id"], "Admin-principles-1443-v6:L-a-01")
+        self.assertEqual((front["index_letter"], front["topic_title_ar"], front["row_count"]), ("أ", "اختصاص", 3))
+        self.assertIn("### اختصاص", body)
+        self.assertIn("أولاً/ الإجراءات القضائية", body)  # the outline lines as printed
+        self.assertIn("](../index.md)", body)
+        rep = vv.Report()
+        vv.check_vault_files({**files, "index.md": index, "Principles/p001.md": "x", "Principles/p002.md": "x", "Principles/p003.md": "x",
+                              "Principles/p004.md": "x"}, rep, None, "")
+        self.assertNotIn(True, ["broken relative links" in f for f in rep.failures()], rep.failures())
+
+    def test_volume_index_gains_one_line_linking_its_topics(self):
+        cfg, parse, principles = _topic_volume()
+        index = em.volume_index(cfg, parse, principles)
+        lines = [l for l in index.split("\n") if "topics/L-a-01.md" in l]
+        self.assertEqual(len(lines), 1)
+        self.assertIn("(topics/L-a-02.md)", lines[0])
+
+    def test_a_topic_above_the_cap_is_split_at_its_subtopics(self):
+        cfg, parse, principles = _topic_volume(rows_per_subtopic=(3, 2))
+        whole = em.topic_files(cfg, parse, principles)["topics/L-a-01.md"]
+        cap = len(whole.encode("utf-8")) - 1
+        files = em.topic_files(cfg, parse, principles, cap=cap)
+        parts = sorted(k for k in files if k.startswith("topics/L-a-01-"))
+        self.assertEqual(parts, ["topics/L-a-01-01.md", "topics/L-a-01-02.md"])
+        self.assertTrue(all(len(t.encode("utf-8")) <= cap for t in files.values()))
+        listing = em.load_yaml(vv.split_front(files["topics/L-a-01.md"])[0])
+        self.assertEqual(listing["row_count"], 5)
+        self.assertEqual(listing["parts"], [{"file": "L-a-01-01.md", "row_count": 3}, {"file": "L-a-01-02.md", "row_count": 2}])
+        self.assertIn("(L-a-01-01.md)", files["topics/L-a-01.md"])
+        self.assertEqual(_table_rows(files["topics/L-a-01-01.md"]) + _table_rows(files["topics/L-a-01-02.md"]),
+                         _table_rows(whole))
+        self.assertIn("#### ثانياً/ شروط قبول الدعوى", files["topics/L-a-01-02.md"])
+
+    def test_a_subtopic_above_the_cap_on_its_own_is_split_at_its_rows(self):
+        cfg, parse, principles = _topic_volume(rows_per_subtopic=(12, 1))
+        whole = em.topic_files(cfg, parse, principles)["topics/L-a-01.md"]
+        cap = len(whole.encode("utf-8")) * 2 // 3
+        files = em.topic_files(cfg, parse, principles, cap=cap)
+        parts = sorted(k for k in files if k.startswith("topics/L-a-01-"))
+        self.assertGreater(len(parts), 2)
+        self.assertTrue(all(len(t.encode("utf-8")) <= cap for t in files.values()))
+        self.assertEqual([r for p in parts for r in _table_rows(files[p])], _table_rows(whole))
+
+    def test_catalog_groups_topics_only_on_identical_nfc_names(self):
+        nfd = unicodedata.normalize("NFD", "أتعاب محاماة")
+        self.assertNotEqual(nfd, "أتعاب محاماة")
+        volumes = [
+            ("Admin-principles-1442", [{"index_letter": "أ", "topic_title_ar": "أتعاب محاماة", "topic_id": "Admin-principles-1442:L-a-01", "row_count": 4}]),
+            ("Admin-principles-1443-v6", [{"index_letter": "أ", "topic_title_ar": nfd, "topic_id": "Admin-principles-1443-v6:L-a-02", "row_count": 7},
+                                          {"index_letter": "أ", "topic_title_ar": "اتعاب محاماة", "topic_id": "Admin-principles-1443-v6:L-a-03", "row_count": 1}]),
+        ]
+        text = em.topic_catalog(volumes)
+        body = vv.split_front(text)[1]
+        self.assertEqual(body.count("### "), 2)  # the NFD spelling joins the NFC one; a different spelling stays apart
+        self.assertIn("(Admin-principles-1442/topics/L-a-01.md)", body)
+        self.assertIn("(Admin-principles-1443-v6/topics/L-a-02.md)", body)
+        self.assertIn("(Admin-principles-1443-v6/topics/L-a-03.md)", body)
+        self.assertLessEqual(len(text.encode("utf-8")), em.NAV_MAX_BYTES)
+        self.assertEqual(text, em.topic_catalog(list(reversed(volumes))))  # deterministic whatever the input order
+
+    def test_catalog_entries_are_read_back_from_the_topic_files(self):
+        cfg, parse, principles = _topic_volume(rows_per_subtopic=(3, 2))
+        whole = em.topic_files(cfg, parse, principles)["topics/L-a-01.md"]
+        files = em.topic_files(cfg, parse, principles, cap=len(whole.encode("utf-8")) - 1)
+        entries = em.topic_catalog_entries(files)
+        self.assertEqual([(e["topic_id"], e["row_count"]) for e in entries],
+                         [("Admin-principles-1443-v6:L-a-01", 5), ("Admin-principles-1443-v6:L-a-02", 1)])  # parts are not topics
+
+
+CFG_ONE_YEAR = {"volume_id": "Admin-principles-1443-v6", "collection_name_ar": "مجموعة المبادئ التي قررتها المحكمة الإدارية العليا",
+                "collection_name_en": "Principles Decided by the Supreme Administrative Court", "volume_ordinal_ar": "المجلد السادس",
+                "volume_number": "6", "year_hijri": "1443", "publisher_ar": "ديوان المظالم", "publisher_en": "Board of Grievances"}
+CFG_RANGE = {"volume_id": "Admin-principles-1439-1441", "collection_name_ar": "مجموعة المبادئ التي قررتها المحكمة الإدارية العليا",
+             "collection_name_en": "Principles Decided by the Supreme Administrative Court", "year_hijri": "1439-1440-1441",
+             "publisher_ar": "ديوان المظالم", "publisher_en": "Board of Grievances"}
+
+
+class CitationAndSharedWithTest(unittest.TestCase):
+    """Revision 28/11/2026 (3) citation_ar / citation_en and (6) shared_with, in the revision's key order."""
+
+
+    def _principle(self, key, labels, refs=()):
+        facets = []
+        for i, label in enumerate(labels):
+            f = _facet(i, title="عنوان")
+            f.facet, f.page_label = i + 1, label
+            facets.append(f)
+        facets[0].references = [vi.RulingRef(r, "ب", "1", "1443", "page[1]:r1:c0:L1") for r in refs]
+        return vm.Principle(key, facets)
+
+    def test_year_phrase_for_one_year_and_for_a_range(self):
+        self.assertEqual(em.year_phrase_ar("1443"), "لعام 1443هـ")
+        self.assertEqual(em.year_phrase_ar("1439-1440-1441"), "للأعوام 1439-1440-1441هـ")
+
+    def test_citation_of_a_principle_of_a_volume_with_an_ordinal(self):
+        p = self._principle("383", ["1777"], ["(ب/1752/1443)"])
+        self.assertEqual(em.citation_ar(CFG_ONE_YEAR, p),
+                         "مجموعة المبادئ التي قررتها المحكمة الإدارية العليا لعام 1443هـ، المجلد السادس، ديوان المظالم، المبدأ رقم (383)، ص 1777، "
+                         "(ب/1752/1443) — Admin-principles-1443-v6:p383")
+        self.assertEqual(em.citation_en(CFG_ONE_YEAR, p),
+                         "Principles Decided by the Supreme Administrative Court, 1443 AH (Board of Grievances), Vol. 6, Principle No. 383, p. 1777, "
+                         "ruling ref. (ب/1752/1443) — Admin-principles-1443-v6:p383")
+
+    def test_citation_of_a_decision_over_a_range_of_years_without_an_ordinal(self):
+        p = self._principle("d1", ["12", "15", "12"])
+        self.assertEqual(em.citation_ar(CFG_RANGE, p),
+                         "مجموعة المبادئ التي قررتها المحكمة الإدارية العليا للأعوام 1439-1440-1441هـ، ديوان المظالم، قرار (1)، ص 12، 15"
+                         " — Admin-principles-1439-1441:d001")
+        self.assertEqual(em.citation_en(CFG_RANGE, p),
+                         "Principles Decided by the Supreme Administrative Court, 1439-1440-1441 AH (Board of Grievances), Decision No. 1, p. 12, 15"
+                         " — Admin-principles-1439-1441:d001")
+
+    def test_own_references_are_joined_by_a_space(self):
+        p = self._principle("7", ["5"], ["(ب/1/1443)", "(ب/2/1443)"])
+        self.assertTrue(em.citation_ar(CFG_ONE_YEAR, p).endswith("، ص 5، (ب/1/1443) (ب/2/1443) — Admin-principles-1443-v6:p007"))
+        self.assertIn(", p. 5, ruling ref. (ب/1/1443) (ب/2/1443) — ", em.citation_en(CFG_ONE_YEAR, p))
+
+    def test_shared_with_lists_the_numbers_of_the_shared_row_in_key_order(self):
+        from types import SimpleNamespace as NS
+        principles = {k: self._principle(k, ["9"]) for k in ("308", "9", "d2")}
+        for p in principles.values():
+            p.facets[0].block_index = 0
+        principles["40"] = vm.Principle("40", [_facet(1)])
+        parse = NS(file="a.pdf", blocks=[NS(continues_block=None), NS(continues_block=None)])
+        vm.resolve_relations(principles, {"a.pdf": parse}, "Admin-principles-1443-v6")
+        front = em.principle_front(CFG_ONE_YEAR, principles["308"])
+        self.assertEqual(front["shared_with"], ["Admin-principles-1443-v6:p009", "Admin-principles-1443-v6:d002"])
+        self.assertNotIn("shared_with", em.principle_front(CFG_ONE_YEAR, principles["40"]))  # empty: omitted
+        self.assertEqual(list(front), ["collection_name_ar", "collection_name_en", "volume_number", "principle_id", "principle_number",
+                                       "principle_title_ar", "principle_title_en", "citation_ar", "citation_en", "page_id", "index_page_id",
+                                       "shared_with"])
+        self.assertEqual(vv.KEY_ORDER, ["collection_name_ar", "collection_name_en", "volume_number", "principle_id", "principle_number",
+                                        "principle_title_ar", "principle_title_en", "citation_ar", "citation_en", "index_letter", "page_id",
+                                        "index_page_id", "ruling_references", "ruling_index", "shared_with", "source_anomalies"])
+
+    def test_the_verifier_recomputes_citations_and_shared_with(self):
+        from types import SimpleNamespace as NS
+        principles = {"1": self._principle("1", ["4"]), "2": self._principle("2", ["4"])}
+        parse = NS(file="a.pdf", blocks=[NS(continues_block=None)])
+        vm.resolve_relations(principles, {"a.pdf": parse}, CFG_ONE_YEAR["volume_id"])
+        vb = NS(principles=principles, held=set(), vid=CFG_ONE_YEAR["volume_id"], cfg=CFG_ONE_YEAR)
+        files = {f"Principles/{vm.principle_filename(k)}": em.rtl_file(em.principle_front(vb.cfg, p), em.principle_body(vb.cfg, p))
+                 for k, p in principles.items()}
+        rep = vv.Report()
+        vv.check_citations_and_shared_with(vb, files, rep)
+        self.assertTrue(rep.ok, rep.failures())
+        bad = dict(files)
+        bad["Principles/p001.md"] = files["Principles/p001.md"].replace("ص 4", "ص 5", 1)
+        rep = vv.Report()
+        vv.check_citations_and_shared_with(vb, bad, rep)
+        self.assertEqual([f.split(":")[0] for f in rep.failures()], ["citation strings equal their recomputation"])
+        bad = dict(files)
+        bad["Principles/p002.md"] = files["Principles/p002.md"].replace('shared_with:\n- "Admin-principles-1443-v6:p001"\n', "", 1)
+        self.assertNotEqual(bad["Principles/p002.md"], files["Principles/p002.md"])
+        rep = vv.Report()
+        vv.check_citations_and_shared_with(vb, bad, rep)
+        self.assertEqual([f.split(":")[0] for f in rep.failures()], ["shared_with names the principles of the shared index rows"])
+
+
+
+def _join_volume(held=()):
+    """A synthetic volume with a sectioned rulings index (a decisions table and an objections table continued on a
+    page without a header) and an instruments index (revision 28/11/2026 (4) and (5))."""
+    from types import SimpleNamespace as NS
+    labels = {"d1": ["1"], "1": ["15"], "2": ["24"], "3": ["29", "30"], "4": ["36"], "5": ["36"], "6": ["40"]}
+    principles = {}
+    topic_h = [{"level": "letter", "label_ar": "حرف (أ)", "title_ar": "أ"}, {"level": "topic", "title_ar": "اختصاص"}]
+    for i, (k, ls) in enumerate(labels.items()):
+        facets = []
+        for j, label in enumerate(ls):
+            f = _facet(i, title=f"عنوان {k}")
+            f.facet, f.page_label, f.hierarchy = j + 1, label, list(topic_h)
+            facets.append(f)
+        principles[k] = vm.Principle(k, facets)
+    objections = ["م", "رقم الاعتراض", "رقم القضية في محكمة الاستئناف الإدارية", "رقم الحكم في المجموعة", "رقم الصفحة"]
+    pages = [
+        {"page": 90, "headings": ["أولاً/قرارات الهيئة العامة للمحكمة الإدارية العليا"], "header": ["م", "رقم القرار", "رقم القرار في المجموعة", "رقم الصفحة"],
+         "rows": [["1", "1 لعام 1441هـ", "1", "1"]], "row_locs": ["page[90]:r1"]},
+        {"page": 91, "headings": ["ثانياً/الأحكام الصادرة في الاعتراضات"], "header": objections,
+         "rows": [["1", "46 لعام 1439هـ", "525/ق لعام 1437هـ", "1", "15"],  # number and page: principle 1
+                  ["2", "147 لعام 1439هـ", "4817/ق لعام 1438هـ", "", "24"],  # no collection number: page 24 is carried by one file only
+                  ["3", "155 لعام 1439هـ", "687/ق لعام 1439هـ", "4", "36"],  # number 4 on page 36, although 5 shares the page
+                  ["4", "203 لعام 1439هـ", "1560/ق لعام 1439هـ", "8", "36"],  # no principle 8, two files on page 36: not joined
+                  ["5", "210 لعام 1439هـ", "1561/ق لعام 1439هـ", "3", "30"],  # the second page label of principle 3
+                  ["7", "401 لعام 1440هـ", "1801/ق لعام 1439هـ", "9", "24"]],  # number 9 contradicts the only file on page 24
+         "row_locs": ["page[91]:r1", "page[91]:r2", "page[91]:r3", "page[91]:r4", "page[91]:r5", "page[91]:r6"]},
+        {"page": 92, "headings": [], "header": None, "rows": [["6", "300 لعام 1440هـ", "1700/ق لعام 1439هـ", "6", "40"]], "row_locs": ["page[92]:r0"]},
+        {"page": 93, "headings": [], "header": ["م", "مستند الحكم", "رقم الصفحة"],
+         "rows": [["1", "نظام القضاء الصادر بالمرسوم الملكي رقم (م/78)", "15، 31، 36"], ["2", "نظام العمل", "10"]],
+         "row_locs": ["page[93]:r1", "page[93]:r2"]},
+    ]
+    letters = [vi.LetterRecord("أ", "حرف (أ)", 8, 0, "page[8]:r0", topics=[vi.TopicRecord("أ", "حرف (أ)", "اختصاص", 8, 1)])]
+    parse = NS(letters=letters, summary_rows=[], table_pages=pages)
+    vb = NS(principles=principles, held=set(held), vid=CFG_RANGE["volume_id"], cfg=CFG_RANGE, parse=parse, anomalies=[])
+    vb.table_joins = em.table_index_joins(parse, principles, vb.held)
+    return vb
+
+
+def _join_files(vb):
+    files = {f"Principles/{vm.principle_filename(k)}": em.rtl_file(em.principle_front(vb.cfg, p, vb.held, vb.table_joins.ruling_index.get(k)),
+                                                                  em.principle_body(vb.cfg, p))
+             for k, p in vb.principles.items() if k not in vb.held}
+    files.update(em.table_indexes(vb.cfg, vb.parse, vb.table_joins.links, vb.table_joins.page_links))
+    # the volume index: its rows are the published source of a held principle's pages (rows marked HELD_MARK)
+    files["index.md"] = em.volume_index(vb.cfg, vb.parse, vb.principles, vb.anomalies, {k: [] for k in vb.held})
+    return files
+
+
+class TableIndexJoinTest(unittest.TestCase):
+    """Revision 28/11/2026 (4) ruling_index and (5) the generated last column «الملف (مولَّد)» of the table indexes."""
+
+    def test_generated_column_header_is_an_nfc_literal(self):
+        self.assertEqual(em.GENERATED_COLUMN_AR, "الملف (مول\u064e\u0651د)")
+        self.assertTrue(unicodedata.is_normalized("NFC", em.GENERATED_COLUMN_AR))
+
+    def test_rulings_rows_join_by_number_and_page_else_by_a_page_only_one_file_carries(self):
+        joins = _join_volume().table_joins
+        self.assertEqual({loc: keys for loc, keys in joins.links.items() if not loc.startswith("page[93]")},
+                         {"page[90]:r1": ["d1"], "page[91]:r1": ["1"], "page[91]:r2": ["2"], "page[91]:r3": ["4"], "page[91]:r5": ["3"],
+                          "page[92]:r0": ["6"]})
+        self.assertEqual(joins.counts["rulings"], {"number_and_page": 5, "page": 1, "unjoined": 2})
+        self.assertEqual([n for n in joins.notes if "page[91]:r4" in n],
+                         ["rulings-index.md page[91]:r4 not joined: number 8 does not settle it and 2 files carry page 36"])
+
+    def test_a_printed_collection_number_that_contradicts_the_sole_page_carrier_is_not_joined(self):
+        joins = _join_volume().table_joins
+        self.assertNotIn("page[91]:r6", joins.links)
+        self.assertEqual([n for n in joins.notes if "page[91]:r6" in n],
+                         ["rulings-index.md page[91]:r6 not joined: the printed number 9 differs from P0002, the only file carrying page 24"])
+
+    def test_without_a_collection_number_column_the_serial_joins_together_with_the_page(self):
+        principles = {"12": vm.Principle("12", [_facet(0)]), "13": vm.Principle("13", [_facet(1)])}
+        principles["12"].facets[0].page_label = principles["13"].facets[0].page_label = "100"
+        header = ["م", "رقم الاعتراض", "رقم الصفحة"]
+        self.assertEqual(em._join_ruling_row(["12", "5 لعام 1443هـ", "100"], header, principles), ("12", "number_and_page", ""))
+        # the serial is no collection number: one that differs from the only file of the page does not stop the page join
+        only = {"7": vm.Principle("7", [_facet(0)])}
+        only["7"].facets[0].page_label = "100"
+        self.assertEqual(em._join_ruling_row(["5", "5 لعام 1443هـ", "100"], header, only), ("7", "page", ""))
+
+    def test_ruling_index_holds_every_printed_cell_with_its_header_and_section(self):
+        joins = _join_volume().table_joins
+        self.assertEqual(joins.ruling_index["d1"], [{
+            "section_ar": "أولاً/قرارات الهيئة العامة للمحكمة الإدارية العليا",
+            "cells": [{"header_ar": "م", "value_ar": "1"}, {"header_ar": "رقم القرار", "value_ar": "1 لعام 1441هـ"},
+                      {"header_ar": "رقم القرار في المجموعة", "value_ar": "1"}, {"header_ar": "رقم الصفحة", "value_ar": "1"}],
+            "join_basis": "number_and_page"}])
+        self.assertEqual(joins.ruling_index["2"][0]["join_basis"], "page")
+        # a page without a printed header continues the table above it: its cells carry that header
+        self.assertEqual(joins.ruling_index["6"][0]["section_ar"], "ثانياً/الأحكام الصادرة في الاعتراضات")
+        self.assertEqual([c["header_ar"] for c in joins.ruling_index["6"][0]["cells"]],
+                         ["م", "رقم الاعتراض", "رقم القضية في محكمة الاستئناف الإدارية", "رقم الحكم في المجموعة", "رقم الصفحة"])
+        self.assertNotIn("5", joins.ruling_index)
+
+    def test_instrument_pages_link_the_exact_file_else_the_file_whose_span_contains_the_page(self):
+        joins = _join_volume().table_joins
+        self.assertEqual(joins.links["page[93]:r1"], ["1", "3", "4", "5"])  # 15 exact, 31 within the span of 3, 36 exact (two files)
+        self.assertEqual(joins.links["page[93]:r2"], ["d1"])  # 10 within the span of the decision printed from page 1
+        self.assertEqual(joins.counts["instruments"], {"exact": 2, "within_span": 2, "unlinked": 0})
+
+    def test_a_span_starts_at_every_printed_listing_and_a_shared_last_start_is_not_linked(self):
+        # principle 123 is listed at pages 657 and 653; principle 122 at 653 only (the shape of a real volume)
+        principles = {}
+        for k, labels in (("122", ["653"]), ("123", ["657", "653"])):
+            facets = []
+            for j, label in enumerate(labels):
+                f = _facet(j)
+                f.facet, f.page_label = j + 1, label
+                facets.append(f)
+            principles[k] = vm.Principle(k, facets)
+        starts = em._span_starts(principles)
+        # no file starts after page 658 and it lies beyond the last printed page of P0123: the span is not known
+        self.assertEqual(em._link_instrument_page("658", principles, starts),
+                         ([], None, "no file starts after it and it is beyond page 657, the last printed page of P0123"))
+        later = dict(principles, **{"124": vm.Principle("124", [_facet(3)])})
+        later["124"].facets[0].page_label = "660"
+        self.assertEqual(em._link_instrument_page("658", later, em._span_starts(later)), (["123"], "within_span", ""))
+        self.assertEqual(em._link_instrument_page("653", principles, starts), (["122", "123"], "exact", ""))
+        self.assertEqual(em._link_instrument_page("655", principles, starts),
+                         ([], None, "2 principles start on page 653, the last start before it"))
+        self.assertEqual(em._link_instrument_page("600", principles, starts), ([], None, "no principle starts on or before it"))
+
+    def test_ruling_index_follows_ruling_references_in_the_frontmatter(self):
+        vb = _join_volume()
+        front = em.principle_front(vb.cfg, vb.principles["1"], vb.held, vb.table_joins.ruling_index.get("1"))
+        self.assertEqual(list(front), ["collection_name_ar", "collection_name_en", "principle_id", "principle_number", "principle_title_ar",
+                                       "principle_title_en", "citation_ar", "citation_en", "index_letter", "page_id", "index_page_id", "ruling_index"])
+        self.assertNotIn("ruling_index", em.principle_front(vb.cfg, vb.principles["5"], vb.held, vb.table_joins.ruling_index.get("5")))
+
+    def test_table_indexes_gain_the_generated_column_and_keep_the_printed_columns(self):
+        vb = _join_volume()
+        files = em.table_indexes(vb.cfg, vb.parse, vb.table_joins.links, vb.table_joins.page_links)
+        rulings = files["rulings-index.md"]
+        self.assertIn("| م | رقم القرار | رقم القرار في المجموعة | رقم الصفحة | الملف (مول\u064e\u0651د) |\n| --- | --- | --- | --- | --- |\n"
+                      "| 1 | 1 لعام 1441هـ | 1 | 1 | [D0001](Principles/d001.md) |\n", rulings)
+        self.assertIn("| 4 | 203 لعام 1439هـ | 1560/ق لعام 1439هـ | 8 | 36 |  |\n", rulings)
+        # page -> file pairs in printed page order; a within_span link is marked with a trailing «~»
+        self.assertIn("| 15، 31، 36 | 15: [P0001](Principles/p001.md)؛ 31: [P0003](Principles/p003.md)~؛ 36: [P0004](Principles/p004.md)، "
+                      "[P0005](Principles/p005.md) |\n", files["instruments-index.md"])
+        self.assertIn("| 10 | 10: [D0001](Principles/d001.md)~ |\n", files["instruments-index.md"])
+        printed = em.table_indexes(vb.cfg, vb.parse)
+        self.assertNotIn(em.GENERATED_COLUMN_AR, printed["rulings-index.md"])
+        self.assertEqual({rel: vv.without_generated_column(t) for rel, t in files.items()}, printed)
+
+    def test_a_held_principle_is_not_linked_and_its_rows_are_notes(self):
+        vb = _join_volume(held=["2"])
+        self.assertNotIn("page[91]:r2", vb.table_joins.links)
+        self.assertNotIn("2", vb.table_joins.ruling_index)
+        self.assertEqual(vb.table_joins.counts["rulings"], {"number_and_page": 5, "page": 0, "unjoined": 3})
+        self.assertIn("rulings-index.md page[91]:r2 not joined: the page joins P0002, which is held", vb.table_joins.notes)
+
+    def test_the_verifier_checks_the_joins_the_printed_columns_and_the_links(self):
+        vb = _join_volume()
+        files = _join_files(vb)
+        rep = vv.Report()
+        vv.check_table_indexes(vb, files, rep)
+        self.assertTrue(rep.ok, rep.failures())
+        mutations = {
+            # a printed cell of the rulings index changed: the printed columns no longer equal the source
+            "printed columns of the table indexes equal the printed tables": ("rulings-index.md", "| 46 لعام 1439هـ |", "| 47 لعام 1439هـ |"),
+            # a generated link moved to another file
+            "generated links of the table indexes equal their joins": ("rulings-index.md", "[P0001](Principles/p001.md)", "[P0002](Principles/p002.md)"),
+            # a ruling_index cell that the rulings index does not print
+            "ruling_index cells equal the printed cells of rulings-index.md": ("Principles/p001.md", 'value_ar: "525/ق لعام 1437هـ"', 'value_ar: "526/ق لعام 1437هـ"'),
+        }
+        for name, (rel, old, new) in mutations.items():
+            self.assertIn(old, files[rel])
+            bad = dict(files)
+            bad[rel] = files[rel].replace(old, new, 1)
+            rep = vv.Report()
+            vv.check_table_indexes(vb, bad, rep)
+            self.assertIn(name, [f.split(":")[0] for f in rep.failures()], rel)
+        bad = dict(files)
+        del bad["Principles/p003.md"]  # a generated link that no longer resolves
+        rep = vv.Report()
+        vv.check_table_indexes(vb, bad, rep)
+        self.assertIn("every generated link of the table indexes resolves", [f.split(":")[0] for f in rep.failures()])
+
+
+INDEPENDENT_LINK_CHECK = "generated links agree with the linked files' pages and numbers"
+
+
+class ReviewFollowUpTest(unittest.TestCase):
+    """The fixes of the review of revision 28/11/2026 (F1-F11)."""
+
+    def test_an_instruments_row_that_yields_no_page_is_a_note_and_counted_unlinked(self):
+        from types import SimpleNamespace as NS
+        principles = {"1": vm.Principle("1", [_facet(0)])}
+        pages = [{"page": 5, "headings": [], "header": ["م", "مستند الحكم", "رقم الصفحة"], "rows": [["1", "نظام العمل", ""]], "row_locs": ["page[5]:r1"]},
+                 {"page": 6, "headings": ["ب"], "header": ["م", "مستند الحكم"], "rows": [["2", "نظام المرافعات"]], "row_locs": ["page[6]:r1"]},
+                 {"page": 7, "headings": ["ج"], "header": None, "rows": [["3", "نظام", "4"]], "row_locs": ["page[7]:r0"]}]
+        joins = em.table_index_joins(NS(letters=[], summary_rows=[], table_pages=pages), principles)
+        self.assertEqual(joins.notes, ["instruments-index.md page[5]:r1 not linked: no page number under «رقم الصفحة»",
+                                       "instruments-index.md page[6]:r1 not linked: the table prints no «رقم الصفحة» column",
+                                       "instruments-index.md page[7]:r0 not linked: the table prints no header row"])
+        self.assertEqual(joins.counts["instruments"], {"exact": 0, "within_span": 0, "unlinked": 3})
+
+    def test_a_label_or_cell_with_non_decimal_digits_is_skipped_not_a_crash(self):
+        p, q = vm.Principle("1", [_facet(0)]), vm.Principle("2", [_facet(1)])
+        p.facets[0].page_label, q.facets[0].page_label = "²", "5"
+        principles = {"1": p, "2": q}
+        self.assertEqual(em._span_starts(principles), [(5, "2")])
+        self.assertEqual(em._link_instrument_page("³", principles, em._span_starts(principles)), ([], None, "not a page number"))
+        header = ["م", "رقم الاعتراض", "رقم الصفحة"]
+        self.assertEqual(em._join_ruling_row(["1", "x", "²"], header, principles)[0], None)
+        self.assertEqual(em._join_ruling_row(["²", "x", "5"], header, principles), ("2", "page", ""))
+        self.assertEqual(em.g_id("²"), "G²")
+
+    def test_the_verifier_rejects_a_wrong_link_whatever_the_joins_say(self):
+        def corrupt(case, j):
+            if case == "ruling page":  # row 1 (number 1, page 15) moved to P0002, which does not carry page 15
+                j.links["page[91]:r1"] = ["2"]
+                j.ruling_index["2"] = j.ruling_index.pop("1") + j.ruling_index["2"]
+            elif case == "ruling number":  # row 3 (number 4, page 36) moved to P0005, which carries page 36 but is number 5
+                j.links["page[91]:r3"] = ["5"]
+                j.ruling_index["5"] = j.ruling_index.pop("4")
+            elif case == "exact page":  # instrument page 15 linked to P0002, which does not carry it
+                j.page_links["page[93]:r1"][0] = ("15", ["2"], "exact")
+            else:  # instrument page 31 linked within the span of P0001, although P0002 and P0003 start between 15 and 31
+                j.page_links["page[93]:r1"][1] = ("31", ["1"], "within_span")
+
+        vb = _join_volume()
+        rep = vv.Report()
+        vv.check_table_indexes(vb, _join_files(vb), rep)
+        self.assertTrue(rep.ok, rep.failures())
+        for case in ("ruling page", "ruling number", "exact page", "within span"):
+            vb = _join_volume()
+            corrupt(case, vb.table_joins)
+            rep = vv.Report()
+            vv.check_table_indexes(vb, _join_files(vb), rep)
+            names = [f.split(":")[0] for f in rep.failures()]
+            self.assertIn(INDEPENDENT_LINK_CHECK, names, case)
+            self.assertNotIn("generated links of the table indexes equal their joins", names, case)  # the joins themselves are wrong
+
+    def test_a_topic_catalog_above_the_cap_is_split_per_volume(self):
+        volumes = [(f"Admin-principles-14{n}", [{"index_letter": "أ", "topic_title_ar": f"موضوع {i}", "topic_id": f"Admin-principles-14{n}:L-a-{i:02d}",
+                                                 "row_count": i} for i in range(1, 6)]) for n in (42, 43)]
+        whole = em.topic_catalog(volumes)
+        self.assertEqual(em.topic_catalog_files(volumes), {"topics.md": whole})
+        cap = len(whole.encode("utf-8")) - 1
+        files = em.topic_catalog_files(volumes, cap=cap)
+        self.assertEqual(sorted(files), ["topics-Admin-principles-1442.md", "topics-Admin-principles-1443.md", "topics.md"])
+        self.assertTrue(all(len(t.encode("utf-8")) <= cap for t in files.values()))
+        front = em.load_yaml(vv.split_front(files["topics.md"])[0])
+        self.assertEqual(front["parts"], [{"file": "topics-Admin-principles-1442.md", "volume_id": "Admin-principles-1442", "topic_count": 5},
+                                          {"file": "topics-Admin-principles-1443.md", "volume_id": "Admin-principles-1443", "topic_count": 5}])
+        self.assertIn("(topics-Admin-principles-1442.md)", files["topics.md"])
+        self.assertIn("(Admin-principles-1442/topics/L-a-01.md)", files["topics-Admin-principles-1442.md"])
+        self.assertIn("(topics.md)", files["topics-Admin-principles-1442.md"])
+        self.assertEqual(em.vault_file_kind("topics-Admin-principles-1442.md"), "topics-<volume_id>.md")
+        self.assertTrue(vv.is_navigation("topics-Admin-principles-1442.md"))
+
+    def test_the_collection_navigation_check_rejects_an_oversized_catalog_and_a_broken_link(self):
+        coll, _guide, paths = _guide_collection()
+        entry = [{"index_letter": "أ", "topic_title_ar": "اختصاص", "topic_id": "V:L-a-01", "row_count": 1}]
+        bad = dict(coll, **{"topics.md": em.topic_catalog([("V", entry)])})
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as other:
+            for folder in paths:  # the registry links each volume's index.md
+                (Path(root) / folder).mkdir()
+                (Path(root) / folder / "index.md").write_text("x", encoding="utf-8")
+            rep = vv.Report()
+            vv.check_collection_navigation(coll, rep, [Path(root)])
+            self.assertTrue(rep.ok, rep.failures())
+            rep = vv.Report()
+            vv.check_collection_navigation(coll, rep, [Path(root)], cap=100)
+            self.assertEqual([f.split(":")[0] for f in rep.failures()], ["every collection navigation file is at most 100 bytes"])
+            rep = vv.Report()
+            vv.check_collection_navigation(bad, rep, [Path(root)])
+            self.assertEqual([f.split(":")[0] for f in rep.failures()], ["0 broken links in the collection navigation files"])
+            (Path(other) / "V" / "topics").mkdir(parents=True)  # a volume published earlier, not built in this run
+            (Path(other) / "V" / "topics" / "L-a-01.md").write_text("x", encoding="utf-8")
+            rep = vv.Report()
+            vv.check_collection_navigation(bad, rep, [Path(root), Path(other)])
+            self.assertTrue(rep.ok, rep.failures())
+
+    def test_a_topic_file_that_differs_from_its_rendering_is_rejected(self):
+        from types import SimpleNamespace as NS
+        cfg, parse, principles = _topic_volume(rows_per_subtopic=(400, 1))
+        files = {"index.md": em.volume_index(cfg, parse, principles), **em.topic_files(cfg, parse, principles)}
+        self.assertIn("topics/L-a-01-02.md", files)
+        vb = NS(cfg=cfg, parse=parse, principles=principles, held=set(), vid=cfg["volume_id"])
+        rep = vv.Report()
+        vv.check_topic_files(vb, files, rep)
+        self.assertTrue(rep.ok, rep.failures())
+        mutations = [("topics/L-a-01.md", "أولاً/ الإجراءات القضائية\n\n", ""),  # an outline line dropped
+                     ("topics/L-a-01-02.md", "#### أولاً/ الإجراءات القضائية", "#### ثانياً/ الإجراءات القضائية"),  # a wrong sub-topic heading
+                     ("topics/L-a-02.md", "### أتعاب محاماة", "### أتعاب")]  # a wrong topic heading
+        for rel, old, new in mutations:
+            self.assertIn(old, files[rel], rel)
+            rep = vv.Report()
+            vv.check_topic_files(vb, dict(files, **{rel: files[rel].replace(old, new, 1)}), rep)
+            self.assertEqual([f.split(":")[0] for f in rep.failures()], ["each topic file holds exactly the index rows of its topic"], rel)
+
+    def test_parts_of_one_subtopic_split_by_rows_name_their_neighbours(self):
+        cfg, parse, principles = _topic_volume(rows_per_subtopic=(12, 1))
+        whole = em.topic_files(cfg, parse, principles)["topics/L-a-01.md"]
+        cap = len(whole.encode("utf-8")) * 2 // 3
+        files = em.topic_files(cfg, parse, principles, cap=cap)
+        parts = sorted(k for k in files if k.startswith("topics/L-a-01-"))
+        names = [p.split("/")[1] for p in parts]
+        fronts = [em.load_yaml(vv.split_front(files[p])[0]) for p in parts]
+        # every part but the last carries the first sub-topic; the last part is the second sub-topic on its own
+        run = len(fronts) - 1
+        self.assertGreaterEqual(run, 2)
+        for i, f in enumerate(fronts[:run]):
+            self.assertEqual(f.get("continues_from"), names[i - 1] if i > 0 else None, names[i])
+            self.assertEqual(f.get("continues_in"), names[i + 1] if i < run - 1 else None, names[i])
+        self.assertFalse({"continues_from", "continues_in"} & set(fronts[-1]))
+        self.assertEqual(list(fronts[0])[:4], ["volume_id", "topic_id", "part", "continues_in"])
+        self.assertNotIn("(تابع)", "".join(files.values()))
+        self.assertTrue(all(len(t.encode("utf-8")) <= cap for t in files.values()))
+
+    def test_recorded_source_anomalies_are_published_and_verified(self):
+        vb = _join_volume()
+        rec = {"principle": "3", "location": "page[11]:r3:c0:L0", "observed": "منح الأرضي", "note_ar": "ورد في العنوان «منح الأرضي»؛ أُثبت كما طُبع."}
+        vb.anomalies = [rec]
+        vb.principles["3"].anomalies.append(rec)
+        front = em.principle_front(vb.cfg, vb.principles["3"])
+        self.assertIs(front["source_anomalies"], True)
+        self.assertEqual(list(front)[-1], "source_anomalies")
+        self.assertNotIn("source_anomalies", em.principle_front(vb.cfg, vb.principles["1"]))
+        item = "- [P0003](Principles/p003.md) `Admin-principles-1439-1441:p003`: ورد في العنوان «منح الأرضي»؛ أُثبت كما طُبع."
+        index = em.volume_index(vb.cfg, vb.parse, vb.principles, vb.anomalies)
+        details = em.volume_details(vb.cfg, vb.parse, [], None, vb.anomalies, None, [])
+        for text in (index, details):
+            self.assertIn("## ملاحظات على نص المصدر\n\n" + item + "\n", text)
+        self.assertNotIn("ملاحظات على نص المصدر", em.volume_index(vb.cfg, vb.parse, vb.principles, []))
+        self.assertNotIn("ملاحظات على نص المصدر", em.volume_details(vb.cfg, vb.parse, [], None, [], None, []))
+        files = {**_join_files(vb), "index.md": index, "volume-details.md": details}
+        rep = vv.Report()
+        vv.check_source_anomalies(vb, files, rep)
+        self.assertTrue(rep.ok, rep.failures())
+        cases = {"index.md": index.replace("أُثبت كما", "صُحّح كما", 1),
+                 "volume-details.md": details.replace(item + "\n", "", 1),
+                 "Principles/p003.md": files["Principles/p003.md"].replace("source_anomalies: true\n", "", 1)}
+        for rel, text in cases.items():
+            self.assertNotEqual(text, files[rel], rel)
+            rep = vv.Report()
+            vv.check_source_anomalies(vb, dict(files, **{rel: text}), rep)
+            self.assertEqual([f.split(":")[0] for f in rep.failures()], ["source anomalies are published as recorded"], rel)
+
+    def test_the_registry_counts_principle_and_decision_files_apart(self):
+        v = pipeline.volume_summary({"volume_id": "Admin-principles-1442", "collection_name_ar": "مجموعة المبادئ", "collection_name_en": "Principles",
+                                     "year_hijri": "1442"}, 240, 0, 0, decisions=1)
+        text = em.collection_registry([v])
+        self.assertIn(" — الملفات: 240 (المبادئ: 239، القرارات: 1)\n", text)
+        self.assertNotIn("240 مبدأ", text)
+        self.assertEqual(unicodedata.normalize("NFC", text), text)
+
+
+GUIDE_NAMES = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "llms.txt"]
+
+
+def _guide_volumes():
+    """Two volume summaries as pipeline.volume_summary gives them: one with an ordinal, one over a range of years."""
+    return [pipeline.volume_summary({"volume_id": "Admin-principles-1439-1441", "collection_name_ar": "مجموعة المبادئ", "collection_name_en": "Principles",
+                                     "year_hijri": "1439-1440-1441"}, 160, 0, 0),
+            pipeline.volume_summary({"volume_id": "Admin-principles-1443-v6", "collection_name_ar": "مجموعة المبادئ", "collection_name_en": "Principles",
+                                     "year_hijri": "1443", "volume_number": "6", "volume_ordinal_ar": "المجلد السادس"}, 444, 0, 2)]
+
+
+def _guide_collection(volumes=None):
+    """The collection files of the guide volumes, with the guide rendered from the repository templates, and the
+    published paths of each volume folder."""
+    volumes = volumes or _guide_volumes()
+    guide = em.guide_files(pipeline.load_guide_templates(pipeline.Project(ROOT)), volumes)
+    coll = {"README.md": em.collection_readme(volumes), "index.md": em.collection_registry(volumes), em.TOPIC_CATALOG: em.topic_catalog([]), **guide}
+    paths = {v["folder"]: ["Principles/p001.md", "Principles/d001.md", "topics/L-a-01.md", "topics/L-d-01-02.md", "index.md", "volume-details.md",
+                           "rulings-index.md", "instruments-index.md"] for v in volumes}
+    return coll, guide, paths
+
+
+class ReReviewTest(unittest.TestCase):
+    """The fixes of the re-review of revision 28/11/2026 (R1-R6)."""
+
+    def _verify(self, vb):
+        rep = vv.Report()
+        vv.check_table_indexes(vb, _join_files(vb), rep)
+        return [f.split(":")[0] for f in rep.failures()]
+
+    def test_r1_a_held_last_start_bounds_the_span_and_the_build_verifies(self):
+        vb = _join_volume(held=["6"])  # principle 6 (page 40) is the last start and is held
+        vb.parse.table_pages[3]["rows"].append(["3", "نظام", "38"])
+        vb.parse.table_pages[3]["row_locs"].append("page[93]:r3")
+        vb.principles["5"].facets[0].page_label = "37"
+        vb.table_joins = em.table_index_joins(vb.parse, vb.principles, vb.held)
+        self.assertEqual(vb.table_joins.page_links["page[93]:r3"], [("38", ["5"], "within_span")])
+        self.assertEqual(self._verify(vb), [])
+
+    def test_r2_a_page_basis_row_linked_to_one_of_two_carriers_is_rejected(self):
+        vb = _join_volume()
+        row = ["8", "500 لعام 1440هـ", "1900/ق لعام 1439هـ", "", "36"]
+        vb.parse.table_pages[1]["rows"].append(row)
+        vb.parse.table_pages[1]["row_locs"].append("page[91]:r7")
+        vb.table_joins = em.table_index_joins(vb.parse, vb.principles, vb.held)
+        self.assertNotIn("page[91]:r7", vb.table_joins.links)
+        hdr = vb.parse.table_pages[1]["header"]
+        vb.table_joins.links["page[91]:r7"] = ["4"]
+        vb.table_joins.ruling_index["4"].append({"section_ar": "ثانياً/الأحكام الصادرة في الاعتراضات",
+                                                 "cells": [{"header_ar": h, "value_ar": v} for h, v in zip(hdr, row)], "join_basis": "page"})
+        self.assertIn(INDEPENDENT_LINK_CHECK, self._verify(vb))
+
+    def test_r2_a_page_basis_row_whose_page_a_held_file_also_carries_is_rejected(self):
+        vb = _join_volume(held=["5"])
+        row = ["8", "500 لعام 1440هـ", "1900/ق لعام 1439هـ", "", "36"]  # no collection number; page 36: P0004 published, P0005 held
+        vb.parse.table_pages[1]["rows"].append(row)
+        vb.parse.table_pages[1]["row_locs"].append("page[91]:r7")
+        vb.table_joins = em.table_index_joins(vb.parse, vb.principles, vb.held)
+        self.assertNotIn("page[91]:r7", vb.table_joins.links)
+        hdr = vb.parse.table_pages[1]["header"]
+        vb.table_joins.links["page[91]:r7"] = ["4"]
+        vb.table_joins.ruling_index["4"].append({"section_ar": "ثانياً/الأحكام الصادرة في الاعتراضات",
+                                                 "cells": [{"header_ar": h, "value_ar": v} for h, v in zip(hdr, row)], "join_basis": "page"})
+        self.assertIn(INDEPENDENT_LINK_CHECK, self._verify(vb))
+
+    def test_r2_an_exact_instrument_page_that_misses_a_carrier_is_rejected(self):
+        vb = _join_volume()
+        self.assertEqual(vb.table_joins.page_links["page[93]:r1"][2], ("36", ["4", "5"], "exact"))
+        vb.table_joins.page_links["page[93]:r1"][2] = ("36", ["4"], "exact")
+        vb.table_joins.links["page[93]:r1"] = ["1", "3", "4"]
+        self.assertIn(INDEPENDENT_LINK_CHECK, self._verify(vb))
+
+    def test_r3_pages_with_leading_zeros_or_arabic_indic_digits_match_a_label_exactly(self):
+        for page in ("030", "٣٠"):
+            vb = _join_volume()
+            vb.parse.table_pages[3]["rows"].append(["3", "نظام", page])
+            vb.parse.table_pages[3]["row_locs"].append("page[93]:r3")
+            vb.parse.table_pages[1]["rows"].append(["9", "1 لعام 1440هـ", "2/ق لعام 1439هـ", "3", page])
+            vb.parse.table_pages[1]["row_locs"].append("page[91]:r9")
+            vb.table_joins = em.table_index_joins(vb.parse, vb.principles, vb.held)
+            self.assertEqual(vb.table_joins.page_links["page[93]:r3"], [(page, ["3"], "exact")], page)
+            self.assertEqual(vb.table_joins.links["page[91]:r9"], ["3"], page)
+            self.assertEqual(vb.table_joins.ruling_index["3"][-1]["join_basis"], "number_and_page", page)
+            self.assertIn(f"| نظام | {page} |", em.table_indexes(vb.cfg, vb.parse)["instruments-index.md"])  # printed verbatim
+            self.assertEqual(self._verify(vb), [], page)
+        self.assertEqual(em._join_ruling_row(["1", "x", "٢٤"], ["م", "رقم الاعتراض", "رقم الصفحة"], _join_volume().principles), ("2", "page", ""))
+
+    def test_r4_one_key_normaliser_for_anomaly_records(self):
+        self.assertEqual(vm.record_key("083"), "83")
+        self.assertEqual(vm.record_key(83), "83")
+        self.assertEqual(vm.record_key("قرار (1)"), "d1")
+        self.assertIsNone(vm.record_key("x"))
+        self.assertIsNone(vm.record_key(None))
+        lines = em.source_anomaly_lines(CFG_RANGE, [{"principle": "083", "note_ar": "أ"}, {"principle": "قرار (1)", "note_ar": "ب"}])
+        self.assertIn("(Principles/p083.md)", lines[2])
+        self.assertIn("(Principles/d001.md)", lines[3])
+        src = (ROOT / "scripts" / "pipeline.py").read_text(encoding="utf-8")
+        self.assertIn("vm.record_key(rec.get(\"principle\"))", src)
+        self.assertNotIn("str(int(rec[\"principle\"]))", src)
+
+    def test_r5_a_multi_line_note_renders_as_one_lint_clean_line(self):
+        # a YAML block scalar ends with a newline and may hold blank lines: one item line, lines joined by a space
+        lines = em.source_anomaly_lines(CFG_RANGE, [{"principle": "3", "note_ar": "سطر أول\n\n  سطر ثان\n"}])
+        self.assertEqual(lines[2:], ["- [P0003](Principles/p003.md) `" + vm.principle_id(CFG_RANGE["volume_id"], "3") + "`: سطر أول سطر ثان", ""])
+        vb = _join_volume()
+        rec = {"principle": "3", "note_ar": "سطر أول\nسطر ثان\n"}
+        vb.anomalies = [rec]
+        vb.principles["3"].anomalies.append(rec)
+        files = _join_files(vb)
+        rep = vv.Report()
+        vv.check_source_anomalies(vb, files, rep)
+        vv.check_vault_files(files, rep, None, "")  # the fixture has no topic files: only the lint and whitespace checks count
+        self.assertFalse([x for x in rep.failures() if "Markdown lint" in x or "trailing whitespace" in x], rep.failures())
+        self.assertTrue(any("Markdown lint" in c[0] for c in rep.checks), rep.checks)
+
+    def test_r4_arabic_indic_record_numbers_resolve_and_unresolved_records_are_notes(self):
+        self.assertEqual(vm.record_key("٨٣"), "83")
+        self.assertEqual(vm.record_key("قرار (١)"), "d1")
+        src = (ROOT / "scripts" / "pipeline.py").read_text(encoding="utf-8")
+        self.assertIn("names no principle of the volume", src)
+
+    def test_r2_a_number_and_page_link_that_another_file_of_that_number_also_fits_is_rejected(self):
+        vb = _join_volume()
+        vb.principles["d5"] = vm.Principle("d5", [_facet(9, title="عنوان d5")])
+        f = vb.principles["d5"].facets[0]
+        f.page_label = "36"
+        f.hierarchy = list(vb.principles["5"].facets[0].hierarchy)
+        vb.parse.table_pages[1]["rows"].append(["8", "500 لعام 1440هـ", "1900/ق لعام 1439هـ", "5", "36"])
+        vb.parse.table_pages[1]["row_locs"].append("page[91]:r7")
+        vb.table_joins = em.table_index_joins(vb.parse, vb.principles, vb.held)
+        self.assertNotIn("page[91]:r7", vb.table_joins.links)  # the emitter does not settle it
+        hdr, row = vb.parse.table_pages[1]["header"], vb.parse.table_pages[1]["rows"][-1]
+        vb.table_joins.links["page[91]:r7"] = ["d5"]
+        vb.table_joins.ruling_index.setdefault("d5", []).append(
+            {"section_ar": "ثانياً/الأحكام الصادرة في الاعتراضات", "cells": [{"header_ar": h, "value_ar": v} for h, v in zip(hdr, row)],
+             "join_basis": "number_and_page"})
+        rep = vv.Report()
+        vv.check_table_indexes(vb, _join_files(vb), rep)
+        self.assertFalse(rep.ok)
+        self.assertTrue(any("also fit" in x for x in rep.failures()), rep.failures())
+
+    def test_r6_agents_md_says_the_printed_tables_are_kept_whole(self):
+        agents = em.guide_files(pipeline.load_guide_templates(pipeline.Project(ROOT)), _guide_volumes())["AGENTS.md"]
+        for phrase in ("can exceed 30,000 bytes", "printed tables kept whole", "whole-file read", "printed order",
+                       "by «م», not by objection number", "a single row can be long"):
+            self.assertIn(phrase, agents)
+
+
+class VaultGuideTest(unittest.TestCase):
+    """Revision 28/11/2026 (1): AGENTS.md and its pointer files rendered from config/vault_guide/, and README.md."""
+
+    def test_a_template_is_filled_from_its_values_and_an_unknown_placeholder_is_refused(self):
+        self.assertEqual(em.render_template("a {{x}} b {{x}}\n\n", {"x": "1", "unused": "2"}), "a 1 b 1\n")
+        with self.assertRaises(ValueError):
+            em.render_template("{{missing}}\n", {"x": "1"})
+
+    def test_the_guide_files_are_rendered_from_the_repository_templates(self):
+        volumes = _guide_volumes()
+        guide = em.guide_files(pipeline.load_guide_templates(pipeline.Project(ROOT)), volumes)
+        self.assertEqual(sorted(guide), GUIDE_NAMES)
+        for name, text in guide.items():
+            self.assertEqual(unicodedata.normalize("NFC", text), text, name)
+            self.assertNotIn("{{", text, name)
+            self.assertTrue(text.endswith("\n") and not text.endswith("\n\n") and "\r" not in text, name)
+            self.assertLessEqual(len(text.encode("utf-8")), em.NAV_MAX_BYTES, name)
+        for name in ("CLAUDE.md", "GEMINI.md", "llms.txt"):
+            self.assertIn("AGENTS.md", guide[name])
+            self.assertLessEqual(len(guide[name].strip().split("\n")), 10, name)
+        agents = guide["AGENTS.md"]
+        # filled from data: the volume list with counts, the key names in their order, the generated column
+        self.assertIn("`Admin-principles-1443-v6/`", agents)
+        self.assertIn("444", agents)
+        self.assertIn("1439-1440-1441 AH", agents)
+        self.assertIn(", ".join(f"`{k}`" for k in em.PRINCIPLE_KEY_ORDER), agents)
+        self.assertIn(em.GENERATED_COLUMN_AR, agents)
+        self.assertIn(em.HELD_MARK, agents)
+        self.assertIn("`د` d", agents)
+        self.assertLess(len(agents.encode("utf-8")), 20_000)  # concise: well under the navigation cap
+
+    def test_agents_md_states_every_rule_of_the_revision(self):
+        agents = em.guide_files(pipeline.load_guide_templates(pipeline.Project(ROOT)), _guide_volumes())["AGENTS.md"]
+        for phrase in ("read-only", "pipeline", "verbatim", "backslash", "YAML", '<div dir="rtl">', "Western digit",
+                       "`citation_ar`", "`citation_en`", "`principle_id`", "`P0151`", "`D0001`", "`G0697`", "`GI0016`",
+                       "`ruling_references`", "`shared_with`", "`ruling_index`", "`join_basis`", "`##`",
+                       "`<volume>/Principles/p151.md`", "`<volume>/Principles/dNNN.md`", "`*/topics/L-d-05*.md`", "[topics.md](topics.md)",
+                       "`<volume>/rulings-index.md`", "`<volume>/instruments-index.md`", "`<volume>/volume-details.md`", "`<volume>/index.md`",
+                       "facts or reasoning", "status", "later changes", "«راجع»", "decision dates", "anomal",
+                       # the review follow-up of 28/11/2026
+                       "`continues_from`", "`continues_in`", "`~`", "`source_anomalies`", "«ملاحظات على نص المصدر»", "quoted as printed, never corrected",
+                       "serial «م» together with the page", "`topics-<volume_id>.md`", "complete keyword search", "may belong to no file",
+                       "backslash escapes", "own reference line", "p061"):
+            self.assertIn(phrase, agents)
+        # English rules first, then the Arabic glossary
+        self.assertLess(agents.index("## Quoting"), agents.index("## Arabic glossary"))
+        self.assertIn("| المبدأ |", agents)
+
+    def test_readme_names_every_published_file_kind_and_links_agents(self):
+        coll, _guide, paths = _guide_collection()
+        readme = coll["README.md"]
+        kinds = {em.vault_file_kind(rel) for rel in coll} | {em.vault_file_kind(f"{v}/{rel}") for v, rels in paths.items() for rel in rels}
+        for kind in kinds:
+            self.assertIn(f"`{kind}`", readme)
+        self.assertIn("](AGENTS.md)", readme)
+        self.assertNotIn("work/", readme)
+        self.assertEqual(unicodedata.normalize("NFC", readme), readme)
+        with tempfile.TemporaryDirectory() as vault:  # the README's link to AGENTS.md resolves at the vault root
+            (Path(vault) / "AGENTS.md").write_text(coll["AGENTS.md"], encoding="utf-8")
+            rep = vv.Report()
+            vv.check_vault_files({"README.md": readme}, rep, Path(vault))
+        self.assertTrue(rep.ok, rep.failures())
+
+    def test_file_kinds_of_published_paths(self):
+        self.assertEqual(em.vault_file_kind("AGENTS.md"), "AGENTS.md")
+        self.assertEqual(em.vault_file_kind("Admin-principles-1442/Principles/p007.md"), "<volume>/Principles/pNNN.md")
+        self.assertEqual(em.vault_file_kind("Admin-principles-1442/Principles/d001.md"), "<volume>/Principles/dNNN.md")
+        self.assertEqual(em.vault_file_kind("Admin-principles-1442/topics/L-d-01-02.md"), "<volume>/topics/")
+        self.assertEqual(em.vault_file_kind("Admin-principles-1442/rulings-index.md"), "<volume>/rulings-index.md")
+
+    def test_the_verifier_rejects_a_guide_that_differs_from_its_rendering(self):
+        coll, guide, paths = _guide_collection()
+        rep = vv.Report()
+        vv.check_guide_files(coll, guide, paths, rep, None)
+        self.assertTrue(rep.ok, rep.failures())
+        cases = {
+            "guide and pointer files equal their template rendering": dict(coll, **{"AGENTS.md": coll["AGENTS.md"].replace("read-only", "editable", 1)}),
+            "AGENTS.md and README.md name every published file kind": dict(coll, **{"README.md": coll["README.md"].replace("`<volume>/rulings-index.md`", "", 1)}),
+            "guide files are NFC, LF, one trailing newline and at most the navigation cap": dict(coll, **{"llms.txt": coll["llms.txt"] + "\n"}),
+            "0 broken links in the guide files": {k: v for k, v in coll.items() if k != em.TOPIC_CATALOG},
+        }
+        for name, bad in cases.items():
+            self.assertNotEqual(bad, coll, name)
+            rep = vv.Report()
+            vv.check_guide_files(bad, guide, paths, rep, None)
+            self.assertIn(name, [f.split(":")[0] for f in rep.failures()], name)
+        # a published file kind that the guide does not name
+        rep = vv.Report()
+        vv.check_guide_files(coll, guide, {**paths, "Admin-principles-1442": ["notes/n1.md"]}, rep, None)
+        self.assertIn("AGENTS.md and README.md name every published file kind", [f.split(":")[0] for f in rep.failures()])
 
 
 if __name__ == "__main__":

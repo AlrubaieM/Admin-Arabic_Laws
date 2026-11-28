@@ -52,6 +52,17 @@ def number_key(token: str) -> str | None:
     return None
 
 
+def record_key(value) -> str | None:
+    """The principle key a record names (a source anomaly's `principle`): the printed number read by number_key, its
+    leading zeros dropped as in the principle keys («083» -> "83», «قرار (1)» -> "d1"); None when it names none."""
+    if value in (None, ""):
+        return None
+    text = "".join(str(int(c)) if c.isdecimal() else c for c in str(value))  # Arabic-Indic digits read as their values
+    key = number_key(text)
+    m = RE_KEY.match(key) if key else None
+    return f"{m.group('kind')}{int(m.group('n'))}" if m else None
+
+
 def key_kind(key: str) -> str:
     m = RE_KEY.match(key)
     return m.group("kind") if m else ""
@@ -647,6 +658,23 @@ def _match_see_also(path: str, facets_index: list[tuple[str, Facet]]) -> tuple[s
 # ----------------------------------------------------------------------------
 
 
+def topic_codes(letters) -> list[tuple]:
+    """(letter, topic, code) for every printed topic with a letter of the fixed table, in source order; code is the
+    topic_id without the volume ("L-d-05", section 6 TOPIC IDS), which is also the topic file's name. A letter printed
+    again continues its own numbering, so a code never repeats; a letter outside the table gets no code (validate_ids
+    reports it)."""
+    seen: dict[str, int] = {}
+    out = []
+    for L in letters:
+        slug = letter_slug(L.letter)
+        if slug is None:
+            continue
+        for T in L.topics:
+            seen[slug] = seen.get(slug, 0) + 1
+            out.append((L, T, f"L-{slug}-{seen[slug]:02d}"))
+    return out
+
+
 def validate_ids(volume_id: str, principles: dict[str, Principle], letters) -> list[str]:
     problems: list[str] = []
     if not RE_VOLUME_ID.match(volume_id):
@@ -664,15 +692,17 @@ def validate_ids(volume_id: str, principles: dict[str, Principle], letters) -> l
         lid = f"{volume_id}:L-{slug}" if slug else None
         if lid is None or not RE_LETTER_ID.match(lid):
             problems.append(f"letter {L.letter!r} has no slug in the fixed table")
-            continue
-        for ti, T in enumerate(L.topics, start=1):
-            tid = f"{lid}-{ti:02d}"
-            if not RE_TOPIC_ID.match(tid):
-                problems.append(tid)
-            for si in range(1, len(T.subtopics) + 1):
-                sid = f"{tid}-{si:02d}"
-                if not RE_SUBTOPIC_ID.match(sid):
-                    problems.append(sid)
+    codes = [code for _L, _T, code in topic_codes(letters)]
+    if len(codes) != len(set(codes)):
+        problems.append("a topic_id repeats")
+    for _L, T, code in topic_codes(letters):
+        tid = f"{volume_id}:{code}"
+        if not RE_TOPIC_ID.match(tid):
+            problems.append(tid)
+        for si in range(1, len(T.subtopics) + 1):
+            sid = f"{tid}-{si:02d}"
+            if not RE_SUBTOPIC_ID.match(sid):
+                problems.append(sid)
     return problems
 
 

@@ -44,6 +44,7 @@ class Project:
     def __init__(self, root: Path):
         self.root = root
         self.config_dir = root / "config" / "volumes"
+        self.guide_dir = root / "config" / "vault_guide"  # the reader-rule templates (revision 28/11/2026 (1))
         self.input_dir = root / "Input"
         self.work = root / "work"
         self.vault = root / VAULT_DIR
@@ -129,6 +130,7 @@ class VolumeBuild:
         self.file_entries: list[dict] = []
         self.year_span_value: dict | None = None
         self.notes: list[str] = []  # findings printed as found (project rule 3): build-report notes, not review items
+        self.table_joins = em.TableJoins()  # revision 28/11/2026 (4) and (5): rulings / instruments index joins
 
     def source_path(self, entry: dict) -> Path:
         return self.project.source_path(self.vid, entry)
@@ -222,6 +224,10 @@ class VolumeBuild:
                 continue
             self.cataloging_lines.append(l.text)
         self._summaries()
+        # revision 28/11/2026 (4) and (5): join the table indexes to the principle files; a row or page that does not
+        # join is a build-report note (project rule 3), never a review item
+        self.table_joins = em.table_index_joins(self.parse, self.principles, self.held)
+        self.notes += self.table_joins.notes
 
     def _glyph_items(self, doc, parse: vi.IndexParse) -> None:
         crops_dir = self.project.work / "review" / "crops" / self.vid
@@ -298,10 +304,12 @@ class VolumeBuild:
         for a in self.cfg.get("source_anomalies") or []:
             rec = dict(a)
             self.anomalies.append(rec)
-            if rec.get("principle"):
-                p = self.principles.get(str(int(rec["principle"])))
-                if p is not None:
-                    p.anomalies.append(rec)
+            key = vm.record_key(rec.get("principle"))  # one normaliser with vault_emit.source_anomaly_lines
+            p = self.principles.get(key) if key is not None else None
+            if p is not None:
+                p.anomalies.append(rec)
+            elif rec.get("principle") not in (None, ""):  # visible, never dropped silently (project rule 1)
+                self.notes.append(f"source anomaly record {rec.get('principle')!r} names no principle of the volume; published unlinked")
         # project rule 3 (extract and convert only): configured reading questions are report notes; the value is
         # published as the reader converts it (digit groups right to left as printed)
         self.notes += [f"{q['location']}: {q.get('observed', '')} — {q.get('note', '')}" for q in self.cfg.get("reading_questions") or []]
@@ -405,12 +413,16 @@ class VolumeBuild:
             if key in self.held:
                 continue
             p = self.principles[key]
-            files[f"Principles/{vm.principle_filename(key)}"] = em.rtl_file(em.principle_front(cfg, p, self.held), em.principle_body(cfg, p, self.principles, self.held))
+            front = em.principle_front(cfg, p, self.held, self.table_joins.ruling_index.get(key))
+            files[f"Principles/{vm.principle_filename(key)}"] = em.rtl_file(front, em.principle_body(cfg, p, self.principles, self.held))
         held_items = {k: [i["item_id"] for i in self.review if vm.principle_id(self.vid, k) in i.get("affected_ids", [])] for k in self.held}
         files["index.md"] = em.volume_index(cfg, self.parse, self.principles, self.anomalies, held_items)
+        files.update(em.topic_files(cfg, self.parse, self.principles, held_items))  # topic navigation (revision 28/11/2026)
         files["volume-details.md"] = em.volume_details(cfg, self.parse, self.cataloging_lines, self.extraction_summary, self.anomalies,
-                                                       self.year_span_value, self.file_entries, len(self.held))
-        files.update(em.table_indexes(cfg, self.parse))  # the volume's other index tables, verbatim
+                                                       self.year_span_value, self.file_entries, len(self.held),
+                                                       set(self.principles) - self.held)
+        # the volume's other index tables, verbatim, with the generated column linking the joined files
+        files.update(em.table_indexes(cfg, self.parse, self.table_joins.links, self.table_joins.page_links))
         return files
 
     def records(self) -> dict:
@@ -445,11 +457,12 @@ def _wording_key(p: vm.Principle) -> str:
 # ----------------------------------------------------------------------------
 
 
-def volume_summary(cfg: dict, principles_count: int, with_body: int, held: int) -> dict:
+def volume_summary(cfg: dict, principles_count: int, with_body: int, held: int, decisions: int = 0) -> dict:
+    """`principles_count` counts the published files (principles and decisions); `decisions` the decision files."""
     return {"volume_id": cfg["volume_id"], "collection_name_ar": cfg["collection_name_ar"], "collection_name_en": cfg["collection_name_en"],
             "year_hijri": str(cfg["year_hijri"]), "volume_number": str(cfg.get("volume_number") or ""), "volume_ordinal_ar": cfg.get("volume_ordinal_ar") or "",
             "folder": cfg.get("folder_name") or cfg["volume_id"], "principle_count": principles_count, "principles_with_body": with_body,
-            "principles_held": held}
+            "principles_held": held, "decision_count": decisions}
 
 
 def build_volume_files(project: Project, volume_id: str) -> tuple[VolumeBuild, dict[str, str]]:
@@ -459,16 +472,31 @@ def build_volume_files(project: Project, volume_id: str) -> tuple[VolumeBuild, d
     return vb, vb.emit()
 
 
+def load_guide_templates(project: Project) -> dict[str, str]:
+    """{published name: template text} of AGENTS.md and its pointer files, from config/vault_guide/."""
+    templates = {}
+    for name, template in em.GUIDE_TEMPLATES.items():
+        path = project.guide_dir / template
+        if not path.is_file():
+            raise SystemExit(f"reader-rule template {path} is missing (revision 28/11/2026 (1)); nothing built")
+        templates[name] = path.read_text(encoding="utf-8")
+    return templates
+
+
 def manifest(files: dict[str, str]) -> dict[str, str]:
     return {k: hashlib.sha256(v.encode("utf-8")).hexdigest() for k, v in sorted(files.items())}
 
 
 def collection_files(project: Project, builds: dict[str, tuple[VolumeBuild, dict[str, str]]]) -> dict[str, str]:
+    """The collection files: reader guide, registry, topic catalog, and AGENTS.md with its pointer files. A volume not
+    built in this run is described by its published files."""
     summaries = []
+    topics: list[tuple[str, list[dict]]] = []
     for vid in project.volume_ids():
         if vid in builds:
-            vb = builds[vid][0]
-            summaries.append(volume_summary(vb.cfg, len(vb.principles) - len(vb.held), 0, len(vb.held)))
+            vb, files = builds[vid]
+            decisions = sum(1 for k in vb.principles if k not in vb.held and vm.key_kind(k) == "d")
+            summary = volume_summary(vb.cfg, len(vb.principles) - len(vb.held), 0, len(vb.held), decisions)
         else:
             cfg = project.load_config(vid)
             idx = project.vault / vid / "index.md"
@@ -476,9 +504,16 @@ def collection_files(project: Project, builds: dict[str, tuple[VolumeBuild, dict
             if idx.exists():
                 front = em.load_yaml(idx.read_text(encoding="utf-8").split("---\n")[1])
                 count, held = int(front.get("principle_count", 0)), int(front.get("principles_held", 0))
-            summaries.append(volume_summary(cfg, count, 0, held))
+            summary = volume_summary(cfg, count, 0, held)
+            pdir = project.vault / summary["folder"] / "Principles"
+            summary["decision_count"] = sum(1 for _p in pdir.glob("d*.md")) if pdir.is_dir() else 0
+            tdir = project.vault / summary["folder"] / em.TOPICS_DIR
+            files = {f"{em.TOPICS_DIR}/{p.name}": p.read_text(encoding="utf-8") for p in sorted(tdir.glob("*.md"))} if tdir.is_dir() else {}
+        summaries.append(summary)
+        topics.append((summary["folder"], em.topic_catalog_entries(files)))
     summaries.sort(key=lambda s: s["volume_id"])
-    return {"README.md": em.collection_readme(summaries), "index.md": em.collection_registry(summaries)}
+    return {"README.md": em.collection_readme(summaries), "index.md": em.collection_registry(summaries),
+            **em.topic_catalog_files(topics), **em.guide_files(load_guide_templates(project), summaries)}
 
 
 def swap_names(published: Path) -> tuple[Path, Path]:
@@ -545,6 +580,17 @@ def cmd_build(project: Project, volume_ids: list[str]) -> int:
         rep = vv.content_checks(vb, files, staging, vid)
         if not rep.ok:
             raise SystemExit(f"{vid}: staged files fail the content checks; nothing replaced: " + "; ".join(rep.failures()[:3]))
+    rep = vv.Report()
+    vv.check_guide_files(collection, {n: collection[n] for n in em.GUIDE_TEMPLATES}, {vid: list(files) for vid, (_vb, files) in builds.items()},
+                         rep, staging)
+    if not rep.ok:
+        raise SystemExit("staged guide files fail their checks; nothing replaced: " + "; ".join(rep.failures()[:3]))
+    # the collection navigation files (topics.md and its parts, the registry, README.md): size cap and links, against
+    # the staged volumes and the published ones not built in this run
+    rep = vv.Report()
+    vv.check_collection_navigation(collection, rep, [staging, project.vault])
+    if not rep.ok:
+        raise SystemExit("staged collection navigation files fail their checks; nothing replaced: " + "; ".join(rep.failures()[:3]))
     for vid, (vb, files) in builds.items():
         published = project.vault / vid
         restore_interrupted_swap(published)
@@ -563,6 +609,9 @@ def cmd_build(project: Project, volume_ids: list[str]) -> int:
         write_text(project.work / "reports" / f"{vid}-build-r{run}.md", build_report(vb, files, run))
     for rel, content in collection.items():
         write_text(project.vault / rel, content)
+    for stale in project.vault.glob("topics-*.md"):  # catalog parts of an earlier build that this build does not publish
+        if stale.name not in collection:
+            stale.unlink()
     mpath = project.work / "ledger" / "manifest.yaml"
     manifests = read_yaml(mpath) if mpath.exists() else {}
     for vid, (vb, files) in builds.items():
@@ -668,6 +717,8 @@ def build_report(vb: VolumeBuild, files: dict[str, str], run: int) -> str:
              "- fonts identified by identical outlines in other verified sources: " + ("; ".join(
                  f"{name}: {r['font']} = {', '.join(r['same_font_in'])} ({r['glyph_ids_with_text']} texts, {r['inherited_repairs']} repairs)"
                  for name, rows in sorted((vb.extraction_details.get('reference_fonts') or {}).items()) for r in rows) or "none"),
+             f"- rulings index join (rows by join_basis): {vb.table_joins.counts.get('rulings')}",
+             f"- instruments index page links (pages by basis): {vb.table_joins.counts.get('instruments')}",
              f"- review items: {len(vb.review)} (open: {sum(1 for i in vb.review if i.get('status') == 'open')})",
              "- notes (not review items; project rule 3, extract and convert only):",
              *[f"  - {n}" for n in vb.notes],

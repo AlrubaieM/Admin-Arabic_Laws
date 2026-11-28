@@ -47,6 +47,7 @@ class SampleBuildTest(unittest.TestCase):
             shutil.copy(ROOT / sample["source"], root / "Input" / vid / sample["stored_name"])
             (root / "tests" / "fixtures").mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / sample["expected"], root / "tests" / "fixtures" / f"{vid}.expected.yaml")
+        shutil.copytree(ROOT / "config" / "vault_guide", root / "config" / "vault_guide")  # the reader-rule templates
         return pipeline.Project(root)
 
     def test_a_volume_alone_holds_lines_it_cannot_read(self) -> None:
@@ -73,6 +74,13 @@ class SampleBuildTest(unittest.TestCase):
                 vault = project.vault / vid
                 self.assertTrue((vault / "index.md").exists())
                 self.assertTrue((vault / "volume-details.md").exists())
+                # revision 28/11/2026 (2): topic navigation per volume and the cross-volume catalog
+                self.assertTrue(sorted((vault / "topics").glob("L-*.md")))
+                self.assertIn(f"({vid}/topics/", (project.vault / "topics.md").read_text(encoding="utf-8"))
+                # revision 28/11/2026 (1): the reader rules and their pointer files at the vault root
+                for name in ("AGENTS.md", "llms.txt", "CLAUDE.md", "GEMINI.md"):
+                    self.assertIn("AGENTS.md", (project.vault / name).read_text(encoding="utf-8"))
+                self.assertIn(f"`{vid}/`", (project.vault / "AGENTS.md").read_text(encoding="utf-8"))
                 files = sorted(p.name for p in (vault / "Principles").glob("p*.md"))
                 expected = em.load_yaml((ROOT / sample["expected"]).read_text(encoding="utf-8"))
                 self.assertEqual(files, [f"p{n:03d}.md" for n in sorted(expected["principle_numbers"])])
