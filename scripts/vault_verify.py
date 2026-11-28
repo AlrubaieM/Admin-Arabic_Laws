@@ -269,15 +269,19 @@ def check_wording_equality(vb, files: dict[str, str], rep: Report) -> None:
         if rel not in files:
             mismatches.append(f"{rel}: missing")
             continue
+        # each text must be printed in the records' order, every one at its own place: a text found only where another
+        # facet prints the same text (one reference closing two facets) is not found
         out_paras = body_lines(files[rel])
-        for f in p.facets:
-            for e in list(f.wording_paragraphs) + ([f.reference_line] if f.reference_line else []):
-                if e not in out_paras:
-                    mismatches.append(f"{rel} facet {f.facet}: {e[:40]!r}")
-        for alt in p.alt_wordings:
-            for e in list(alt.paragraphs) + ([alt.reference_line] if alt.reference_line else []):
-                if e not in out_paras:
-                    mismatches.append(f"{rel} alt wording {alt.file}: {e[:40]!r}")
+        pos = 0
+        expected = [(f"facet {f.facet}", e) for f in p.facets for e in list(f.wording_paragraphs) + ([f.reference_line] if f.reference_line else [])]
+        expected += [(f"alt wording {alt.file}", e) for alt in p.alt_wordings
+                     for e in list(alt.paragraphs) + ([alt.reference_line] if alt.reference_line else [])]
+        for where, e in expected:
+            at = next((i for i in range(pos, len(out_paras)) if out_paras[i] == e), None)
+            if at is None:
+                mismatches.append(f"{rel} {where}: {e[:40]!r}")
+            else:
+                pos = at + 1
     rep.add("normalized source text equals normalized output text (0 mismatches)", not mismatches,
             "; ".join(mismatches[:3]) or f"{sum(len(p.facets) for k, p in vb.principles.items() if k not in vb.held)} facets")
 
@@ -300,6 +304,12 @@ def check_coverage(vb, rep: Report, files: dict[str, str]) -> None:
     tables_text = " ".join(em.md_unescape(split_front(t)[1]).replace("\\|", "|") for rel, t in files.items()
                            if rel in em.TABLE_INDEX_FILES.values())
     unmapped = []
+    # the wording and reference lines of each cell, split as the parser splits them (a reference may wrap)
+    cell_lines: dict[tuple, list] = {}
+    for l in vb.parse.lines:
+        if l.cls in ("index_wording", "ruling_reference"):
+            cell_lines.setdefault((l.page, l.row, l.col), []).append(l)
+    split_of = {l.loc: s for ls in cell_lines.values() for l, s in zip(ls, vi.split_references([x.text for x in ls]))}
     for l in vb.parse.lines:
         if l.cls not in CONTENT_CLASSES or not l.text or l.loc in held_locs:
             continue
@@ -309,11 +319,8 @@ def check_coverage(vb, rep: Report, files: dict[str, str]) -> None:
             ok = t in details or (m is not None and m.group("label").strip() in details and m.group("value").strip() in details)
         elif l.cls in ("index_wording", "ruling_reference"):
             # a wording line that ends with its reference is published as wording paragraph + reference line
-            parts = [t]
-            if l.cls == "index_wording":
-                refs = [m.group(0).strip() for m in vi.RE_REF.finditer(t)]
-                head = vi.RE_REF.sub("", t).rstrip()
-                parts = ([head] if head else []) + refs
+            head, _refs, ref_parts = split_of[l.loc]
+            parts = ([head] if head else []) + ref_parts
             # the outline of a topic is published under the topic heading of the index
             ok = all(any(x in para for paras in bodies.values() for para in paras) for x in parts)
         elif l.cls in ("title", "subtopic_opener"):
@@ -611,6 +618,14 @@ def second_reader_confirms(published: str, page_text: str) -> bool:
 RUN_TOGETHER_MIN_LETTERS = 4
 
 
+def facet_numbers(number: str, facet) -> list[str]:
+    """The numbers the second reader must print on a facet's page: the principle number, the page label, and every
+    digit group of each ruling reference's number. The second reader prints a reference's groups in its own order and
+    with its own separators (a range «2771-2893», groups joined by «،», a ruling number of another series «س223/2»,
+    «هـ37/ت/4»), so each group is looked up alone; the letters between them are not numbers."""
+    return [number] + ([facet.page_label] if facet.page_label else []) + [d for r in facet.references for d in re.findall(r"[0-9]+", r.number)]
+
+
 def cmd_crosscheck(project, volume_ids: list[str]) -> int:
     import pipeline  # noqa: E402
 
@@ -669,7 +684,7 @@ def cmd_crosscheck(project, volume_ids: list[str]) -> int:
                 page_skeleton = vm.skeleton(page)
                 reader_words = [vm.skeleton(w) for w in page.split()]
                 reader_sorted = collections.Counter("".join(sorted(w)) for w in reader_words if w)
-                digits = [str(p.number)] + ([f.page_label] if f.page_label else []) + [d for r in f.references for d in r.number.split("-")]
+                digits = facet_numbers(str(p.number), f)
                 numbers_ok = all(d in page for d in digits)
                 words = [w for w in (vm.skeleton(w) for para in f.wording_paragraphs for w in para.split()) if w]
                 missing_exact = [w for w in words if w not in page_skeleton]

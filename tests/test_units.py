@@ -5,15 +5,18 @@ Run through uv:
 """
 from __future__ import annotations
 
+import io
 import shutil
 import sys
 import tempfile
+import unicodedata
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import pymupdf  # noqa: E402
 import pdf_source as ps  # noqa: E402
 import pipeline  # noqa: E402
 import vault_emit as em  # noqa: E402
@@ -91,12 +94,57 @@ class ReaderUnitTest(unittest.TestCase):
         digit = glyph("9", 10, 4, 5)
         self.assertIn(None, ps._line_tokens([colon_right, digit], ps.ReaderSettings()))  # a space after a colon
 
+    def test_a_word_gap_after_a_straight_quote_is_a_space_only_when_the_quote_closes(self):
+        # «قال "نص" ثم» drawn right to left with side-bearing around both quotes
+        def text(gs):
+            return "".join("·" if t is None else t.text for t in ps._line_tokens(gs, ps.ReaderSettings()))
+        qaf, sp, opening, nun, closing, tha = (glyph("ق", 100, 6, 1), glyph(" ", 96, 3, 2, gid=3, status="space"), glyph('"', 90, 3, 3),
+                                               glyph("ن", 78, 6, 4), glyph('"', 72, 3, 5), glyph("ث", 60, 6, 6))
+        self.assertEqual(text([qaf, sp, opening, nun, closing, tha]), 'ق "ن"·ث')  # no space inside the opening quote
+        self.assertEqual(text([glyph('"', 90, 3, 1), glyph("ن", 78, 6, 2)]), '"ن')  # a quote opening the line opens
+        self.assertEqual(text([glyph("ق", 100, 6, 1), glyph('"', 88, 3, 2), glyph("ن", 76, 6, 3)]), 'ق"ن')  # set after a word gap: opens
+
     def test_overlapping_space_glyphs_are_one_space(self):
         s1 = glyph(" ", 10.0, 2.1, 1, gid=3, status="space")
         s2 = glyph(" ", 11.4, 2.1, 2, gid=3, status="space")  # starts inside s1
         s3 = glyph(" ", 20.0, 2.1, 3, gid=3, status="space")
         ps._drop_overlapping_spaces([s1, s2, s3])
         self.assertEqual([g.status for g in (s1, s2, s3)], ["space", "drop:duplicate_space", "space"])
+
+    def test_spaces_of_a_neighbouring_baseline_are_not_duplicates(self):
+        # two header cells side by side whose baselines differ by half a point: a space of the right cell (x 253.6)
+        # must not swallow the spaces of the left cell drawn further left (x 73.0 and 148.3)
+        right = glyph(" ", 253.63, 2.1, 34, gid=3, status="space", oy=134.58)
+        left1 = glyph(" ", 73.0, 2.1, 77, gid=3, status="space", oy=135.08)
+        left2 = glyph(" ", 148.27, 2.1, 65, gid=3, status="space", oy=135.08)
+        ps._drop_overlapping_spaces([right, left1, left2])
+        self.assertEqual([g.status for g in (right, left1, left2)], ["space", "space", "space"])
+        over = glyph(" ", 149.0, 2.1, 66, gid=3, status="space", oy=135.08)  # starts inside left2: still one space
+        ps._drop_overlapping_spaces([left2, over])
+        self.assertEqual(over.status, "drop:duplicate_space")
+
+    def test_space_covered_by_a_letter_beside_an_open_space_is_dropped(self):
+        # «ذلك لا»: the space glyph after «ك» lies inside the box of «ك» (set back over it); the open space beside
+        # it makes the one printed gap
+        kaf = glyph("ك", 318.23, 7.62, 1130, gid=147)
+        covered = glyph(" ", 318.23, 2.1, 1129, gid=3, status="space")
+        open_space = glyph(" ", 316.13, 2.1, 1128, gid=3, status="space")
+        lam_alef = glyph("لا", 311.40, 5.32, 1127, gid=176, status="repair:lam_alef")
+        ps._drop_covered_spaces([kaf, covered, open_space, lam_alef])
+        self.assertEqual((covered.status, open_space.status), ("drop:covered_space", "space"))
+        line = ps.form_lines([kaf, covered, open_space, lam_alef])[0]
+        self.assertEqual(line.text, "ك لا")
+        # two spaces drawn side by side in the open stay two spaces
+        dash = glyph("-", 329.59, 5.19, 372, gid=16)
+        s1 = glyph(" ", 327.49, 2.1, 371, gid=3, status="space")
+        s2 = glyph(" ", 324.63, 2.1, 370, gid=3, status="space")
+        ta = glyph("ت", 320.81, 3.07, 369, gid=45)
+        ps._drop_covered_spaces([dash, s1, s2, ta])
+        self.assertEqual((s1.status, s2.status), ("space", "space"))
+        # a covered space with no open space beside it is the only gap: kept
+        lone = glyph(" ", 318.23, 2.1, 2, gid=3, status="space")
+        ps._drop_covered_spaces([glyph("ك", 318.23, 7.62, 3, gid=147), lone, glyph("لا", 311.40, 5.32, 1, gid=176)])
+        self.assertEqual(lone.status, "space")
 
     def test_tatweel_rule(self):
         self.assertEqual(ps.strip_decorative_tatweel("يقــرر"), ("يقرر", 1))
@@ -446,6 +494,85 @@ class LigatureContinuationTest(unittest.TestCase):
         self.assertEqual(glyphs[2].status, "drop:ligature_continuation")
 
 
+class MarkPlacementTest(unittest.TestCase):
+    """A zero-width mark is drawn away from its origin, which the text trace puts at the pen position between two
+    letters: the mark belongs to the letter under its outline, and inside a ligature glyph to the letter whose part
+    of the glyph holds it (pages 110, 125 and 173 of the 1443 index: «المُستند», «يتعيَّن», «تسلُّم»)."""
+
+    @staticmethod
+    def g(seq, gid, text, x0, x1, status="cmap", oy=479.93):
+        return ps.Glyph(110, seq, "AXtManal", gid, ord(text[0]) if text else 0, text, x0, oy - 10, x1, oy + 3, x0, oy, 14.0, 1, status)
+
+    def mark(self, seq, gid, text, ox, ink, oy=478.56):
+        m = self.g(seq, gid, text, ox, ox, oy=oy)
+        m.ink_x0, m.ink_x1 = ink
+        return m
+
+    def test_a_mark_whose_origin_touches_the_letter_on_its_left_goes_to_the_letter_under_its_outline(self):
+        # «المُستند»: the damma's origin (248.06) lies inside the seen, its outline over the meem of «لم»
+        glyphs = [self.g(1, 155, "ن", 235.34, 238.75), self.g(2, 103, "ت", 238.75, 241.61), self.g(3, 122, "س", 244.49, 248.10, "repair:head"),
+                  self.mark(4, 79, "ُ", 248.06, (247.32, 250.83)), self.g(5, 180, "لم", 248.10, 252.09), self.g(6, 42, "ا", 252.09, 254.81)]
+        self.assertEqual(ps.form_lines(glyphs)[0].text, "المُستن")
+        # «تسلُّم»: two separate glyphs; the damma+shadda's origin (220.74) lies inside the meem, its outline over the lam
+        glyphs = [self.g(1, 153, "م", 215.54, 220.93), self.mark(2, 84, "ُّ", 220.74, (220.76, 223.51)), self.g(3, 149, "ل", 220.95, 223.34),
+                  self.g(4, 122, "س", 226.22, 229.84, "repair:head"), self.g(5, 103, "ت", 229.84, 232.70)]
+        self.assertEqual(ps.form_lines(glyphs)[0].text, unicodedata.normalize("NFC", "تسلُّم"))
+
+    def test_a_mark_inside_a_ligature_follows_the_letter_whose_part_holds_it(self):
+        # «يتعيَّن»: the shadda+fatha stands over the right half of «ين», i.e. on the yaa
+        glyphs = [self.g(1, 205, "ين", 332.62, 340.57), self.mark(2, 83, "َّ", 337.53, (337.52, 339.63)), self.g(3, 134, "ع", 340.57, 344.39),
+                  self.g(4, 103, "ت", 344.39, 347.25), self.g(5, 74, "ي", 347.25, 350.38)]
+        self.assertEqual(ps.form_lines(glyphs)[0].text, unicodedata.normalize("NFC", "يتعيَّن"))
+        # the same ligature with the mark over its left half: the mark follows the nun
+        glyphs[1].ink_x0, glyphs[1].ink_x1 = 333.0, 335.0
+        self.assertEqual(ps.form_lines(glyphs)[0].text, unicodedata.normalize("NFC", "يتعينَّ"))
+        # a mark over the right arm of «لا» is the lam's
+        glyphs = [self.g(1, 201, "لا", 365.69, 373.71), self.mark(2, 78, "َ", 370.15, (370.70, 372.71)), self.g(3, 58, "ط", 373.71, 380.79)]
+        self.assertEqual(ps.form_lines(glyphs)[0].text, "طلَا")
+
+    def test_a_mark_over_the_first_quarter_of_a_tooth_ligature_is_the_tooth_letters(self):
+        # the producer centres a mark on its letter's equal share of a ligature (every mark inside a ligature glyph
+        # of the four indexes stands at 1/4 or 3/4 of its width). 1444 index page 27 draws the damma over the baa
+        # of «بم» (crop: right of the meem loop, above the baa's dot): «بُمضي» as printed, not the usual «بمُضي»
+        glyphs = [self.g(1, 164, "ي", 227.67, 233.32, oy=392.81), self.g(2, 166, "ض", 236.21, 241.85, "repair:head", oy=392.81),
+                  self.g(3, 167, "بم", 241.85, 249.37, oy=392.81), self.mark(4, 79, "ُ", 246.44, (245.70, 249.21), oy=393.63)]
+        self.assertEqual(ps.form_lines(glyphs)[0].text, "بُمضي")
+        # 1439-1441 index page 13: the shadda stands over the yaa's tooth of «ين» in «وبيّن»
+        glyphs = [self.g(1, 205, "ين", 361.15, 369.10, oy=312.87), self.mark(2, 81, "ّ", 366.02, (366.06, 368.18), oy=313.17),
+                  self.g(3, 43, "ب", 369.10, 372.25, oy=312.87), self.g(4, 72, "و", 372.25, 375.85, oy=312.87)]
+        self.assertEqual(ps.form_lines(glyphs)[0].text, "وبيّن")
+
+    def test_the_outline_of_a_zero_width_mark_is_read_from_the_embedded_font(self):
+        from fontTools.fontBuilder import FontBuilder
+        from fontTools.pens.ttGlyphPen import TTGlyphPen
+
+        def box(x0, y0, x1, y1):
+            pen = TTGlyphPen(None)
+            pen.moveTo((x0, y0)); pen.lineTo((x0, y1)); pen.lineTo((x1, y1)); pen.lineTo((x1, y0)); pen.closePath()
+            return pen.glyph()
+        fb = FontBuilder(1000, isTTF=True)
+        fb.setupGlyphOrder([".notdef", "beh", "damma"])
+        fb.setupCharacterMap({0x0628: "beh", 0x064F: "damma"})
+        fb.setupGlyf({".notdef": box(0, 0, 500, 700), "beh": box(20, 0, 480, 300), "damma": box(100, 700, 400, 900)})
+        fb.setupHorizontalMetrics({".notdef": (500, 0), "beh": (500, 20), "damma": (0, 100)})
+        fb.setupHorizontalHeader(ascent=900, descent=-200)
+        fb.setupNameTable({"familyName": "MarkProbe", "styleName": "Regular"})
+        fb.setupOS2()
+        fb.setupPost()
+        buf = io.BytesIO()
+        fb.save(buf)
+        doc = pymupdf.open()
+        page = doc.new_page()
+        page.insert_font(fontname="probe", fontbuffer=buf.getvalue())
+        page.insert_text((100, 100), "\u0628\u064F\u0628", fontname="probe", fontsize=20)  # visual order: beh, damma at the pen, beh
+        doc = pymupdf.open("pdf", doc.tobytes())
+        glyphs = ps.page_glyphs(doc, 1, ps.load_font_maps(doc), {})
+        mark = next(x for x in glyphs if x.text == "\u064F")
+        self.assertEqual((mark.ox, round(mark.ink_x0, 2), round(mark.ink_x1, 2)), (110.0, 112.0, 118.0))
+        # the damma is drawn over the right-hand beh (110-120), the first letter in reading order
+        self.assertEqual(ps.form_lines(glyphs)[0].text, "بُب")
+
+
 class LabelledNumberTest(unittest.TestCase):
     def test_a_decision_listed_in_the_principles_index_gets_its_own_identifier(self):
         self.assertEqual(vm.number_key("364"), "364")
@@ -494,6 +621,68 @@ class TableFrameTest(unittest.TestCase):
         table = ps.segment_table(89, rulings, [glyph])
         self.assertEqual(table.outside, [])
         self.assertEqual([c.text_lines for c in table.rows[0].cells][0], ["1"])  # column 0 is the rightmost
+
+    def test_the_rule_pieces_beside_a_one_line_row_keep_its_cells(self):
+        # a three-column table drawn cell by cell: the vertical pieces beside the 16 pt row are shorter than the
+        # minimum ruling length but continue the rules above and below, so that row keeps its three cells;
+        # a short stroke on no rule (a 10 pt tick at x 300) is not a ruling
+        doc = pymupdf.open()
+        page = doc.new_page(width=480, height=400)
+        xs, ys = (60, 170, 390, 415), (100, 126, 142, 172)
+        for y in ys:
+            page.draw_line((xs[0], y), (xs[-1], y), color=(0, 0, 0), width=1.5)
+        for top, bottom in zip(ys[:-1], ys[1:]):
+            for x in xs:
+                page.draw_line((x, top + 0.75), (x, bottom - 0.75), color=(0, 0, 0), width=1.5)
+        page.draw_line((300, 300), (300, 310), color=(0, 0, 0), width=1.0)
+        rulings = ps.merge_rulings(ps.page_rulings(page))
+        self.assertEqual(sorted(round(r.pos) for r in rulings if r.orientation == "v"), [60, 170, 390, 415])
+        table = ps.segment_table(1, rulings, [])
+        self.assertEqual([len(r.cells) for r in table.rows], [3, 3, 3])
+        self.assertFalse(table.rows[1].full_width)
+        self.assertEqual([(c.x0, c.x1) for c in table.rows[1].cells], [(390, 415), (170, 390), (60, 170)])
+
+
+class DashWrapTest(unittest.TestCase):
+    """§4 WRAP JOINING: a dash that the line break pushed to the start of a line continues the line above it."""
+
+    CELL = ps.Cell(1, 3, 0, 100.0, 100.0, 300.0, 160.0)  # the «المبدأ» cell, x 100-300
+
+    def cell_lines(self, last_x0: int) -> list[vi.SourceLine]:
+        # line 1 runs right to left from x 296 to `last_x0`; line 2 opens with «- » under it
+        first = [glyph("ب", x, 10, i, oy=120) for i, x in enumerate(range(286, last_x0 - 1, -12))]
+        second = [glyph("-", 290, 6, 100, oy=140), glyph(" ", 286, 3, 101, gid=3, status="space", oy=140)]
+        second += [glyph("ت", x, 10, 102 + i, oy=140) for i, x in enumerate(range(274, 200, -12))]
+        out = []
+        for k, l in enumerate(ps.form_lines(first + second)):
+            sl = vi.SourceLine(1, 3, 0, k, l.text, 0.0, 0, 0)
+            sl.room, sl.lead = vi._line_room(l, self.CELL.x0), vi._lead_width(l, ps.ReaderSettings().space_gap_ratio)
+            out.append(sl)
+        return out
+
+    def test_a_full_line_forces_the_break_before_the_dash(self):
+        full, nxt = self.cell_lines(102)  # line 1 ends 6 pt from the left rule: no room for «-» and a space
+        self.assertTrue(nxt.text.startswith("- "))
+        self.assertTrue(vi._break_forced(full, nxt))
+        short, nxt = self.cell_lines(200)  # line 1 ends 102 pt from the left rule: the break was chosen
+        self.assertFalse(vi._break_forced(short, nxt))
+        nxt.k += 1  # not the printed line just below
+        self.assertFalse(vi._break_forced(full, nxt))
+        self.assertFalse(vi._break_forced(None, nxt))
+
+    def test_a_forced_break_before_a_dash_is_a_wrap(self):
+        # without geometric evidence a dash still opens a unit
+        self.assertFalse(vi._is_wrap("نص بلا نهاية", "- تتمة"))
+        self.assertFalse(vi._is_wrap("نص بلا نهاية", "– تتمة"))
+        # the in-sentence separator and a step of a «راجع» path pushed to the next line by a full line
+        self.assertTrue(vi._is_wrap("ليست عائدة لملكية المدعي", "– تقرير المحكمة الإدارية العليا", forced=True))
+        self.assertTrue(vi._is_wrap("راجع: (حرف أ/ اختصاص - مخالفة المصلحة العامة", "- الحكم بعدم الاختصاص)", forced=True))
+        # closing punctuation and the other unit markers still end the paragraph
+        self.assertFalse(vi._is_wrap("جملة تامة.", "- بند", forced=True))
+        self.assertFalse(vi._is_wrap("عنوان:", "- بند", forced=True))
+        self.assertFalse(vi._is_wrap("نص", "• عنوان", forced=True))
+        self.assertFalse(vi._is_wrap("نص", "1- بند", forced=True))
+        self.assertFalse(vi._is_wrap("نص", "راجع: (حرف أ)", forced=True))
 
 
 class LetterLabelTest(unittest.TestCase):
@@ -619,6 +808,534 @@ class ReferenceFontTest(unittest.TestCase):
         orig = pymupdf.open(str(self.S1443))
         g1443 = ps.page_glyphs(orig, 8, ps.load_font_maps(orig), {}, ps.ReaderSettings())
         self.assertEqual([g for g in g1443 if g.status == "vector_bullet"], [])
+
+
+class SimpleFontUnitTest(unittest.TestCase):
+    """A simple (single-byte) font's ToUnicode CMap is keyed by character code, while the text trace reports the
+    glyph id of the embedded program; the reader re-keys it through the font's encoding and its program's glyph names."""
+
+    @staticmethod
+    def _simple_cff_font_pdf(code: int = 0x22, uni: str = "0022", glyph_names=(".notdef", "quotedbl"), encoding: str = "/WinAnsiEncoding"):
+        import pymupdf
+        from fontTools.fontBuilder import FontBuilder
+        from fontTools.pens.t2CharStringPen import T2CharStringPen
+
+        fb = FontBuilder(1000, isTTF=False)
+        fb.setupGlyphOrder(list(glyph_names))
+        strings = {}
+        for n in glyph_names:
+            pen = T2CharStringPen(300, None)
+            if n != ".notdef":
+                pen.moveTo((50, 500)); pen.lineTo((100, 500)); pen.lineTo((100, 700)); pen.lineTo((50, 700)); pen.closePath()
+            strings[n] = pen.getCharString()
+        fb.setupCFF("TestFont", {"FullName": "TestFont"}, strings, {})
+        fb.setupHorizontalMetrics({n: (300, 0) for n in glyph_names})
+        cff = fb.font["CFF "].compile(fb.font)
+        doc = pymupdf.open()
+        page = doc.new_page()
+
+        def obj(src: str, stream: bytes | None = None) -> int:
+            x = doc.get_new_xref()
+            doc.update_object(x, src)
+            if stream is not None:
+                doc.update_stream(x, stream)
+            return x
+
+        prog = obj("<</Subtype/Type1C>>", cff)
+        tu = obj("<<>>", (f"/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /Adobe-Identity-UCS def /CMapType 2 def\n"
+                          f"1 begincodespacerange <00> <FF> endcodespacerange\n1 beginbfchar <{code:02X}> <{uni}> endbfchar\n"
+                          f"endcmap CMapName currentdict /CMap defineresource pop end end").encode())
+        fd = obj(f"<</Type/FontDescriptor/FontName/ABCDEF+TestFont/Flags 32/FontBBox[0 -200 1000 800]/ItalicAngle 0/Ascent 800"
+                 f"/Descent -200/CapHeight 700/StemV 80/FontFile3 {prog} 0 R>>")
+        font = obj(f"<</Type/Font/Subtype/Type1/BaseFont/ABCDEF+TestFont{'/Encoding' + encoding if encoding else ''}/FirstChar {code}/LastChar {code}"
+                   f"/Widths[300]/FontDescriptor {fd} 0 R/ToUnicode {tu} 0 R>>")
+        contents = obj("<<>>", f"BT /F1 14 Tf 100 100 Td <{code:02X}> Tj ET".encode())
+        doc.xref_set_key(page.xref, "Contents", f"{contents} 0 R")
+        doc.xref_set_key(page.xref, "Resources", f"<</Font<</F1 {font} 0 R>>>>")
+        return pymupdf.open("pdf", doc.tobytes())
+
+    def test_simple_font_text_is_keyed_by_glyph_id(self):
+        doc = self._simple_cff_font_pdf()
+        fm = ps.load_font_maps(doc)
+        (font,) = fm.fonts.values()
+        self.assertEqual((font.kind, font.cmap), ("simple", {1: '"'}))  # code 0x22 -> /quotedbl -> glyph id 1
+        glyphs = ps.page_glyphs(doc, 1, fm, {}, ps.ReaderSettings())
+        self.assertEqual([(g.gid, g.text, g.status) for g in glyphs], [(1, '"', "cmap")])
+
+    def test_inline_encoding_differences_rename_a_code(self):
+        # an encoding dictionary written inline in the font: /Differences give code 0x41 the glyph /quotedbl
+        doc = self._simple_cff_font_pdf(code=0x41, encoding="<</Type/Encoding/BaseEncoding/WinAnsiEncoding/Differences[65/quotedbl]>>")
+        fm = ps.load_font_maps(doc)
+        (font,) = fm.fonts.values()
+        self.assertEqual(font.cmap, {1: '"'})
+
+    def test_two_font_objects_that_disagree_take_the_drawing_objects_text(self):
+        # one font name, two objects on a page: a CID subset (gid 1 = space) and a simple subset (gid 1 = quotedbl)
+        cid = ps.FontObject(1, "MinionPro-Regular", "BMYXJL+MinionPro-Regular", "Identity-H", {1: " ", 116: "•"}, "identity", [105])
+        simple = ps.FontObject(2, "MinionPro-Regular", "BMYXJL+MinionPro-Regular", "WinAnsiEncoding", {1: '"'}, "simple", [105])
+        fm = ps.FontMaps({1: cid, 2: simple}, {105: {"MinionPro-Regular": [1, 2]}})
+        self.assertEqual(ps.resolve_glyph_text(fm, 105, "MinionPro-Regular", 1, '"'), ('"', "cmap_drawing_object"))
+        self.assertEqual(ps.resolve_glyph_text(fm, 105, "MinionPro-Regular", 1, " ")[0], " ")
+        # a decoded text that neither object gives never becomes the reading
+        self.assertEqual(ps.resolve_glyph_text(fm, 105, "MinionPro-Regular", 1, "x")[1], "unresolved:ambiguous_font_object")
+        self.assertEqual(ps.resolve_glyph_text(fm, 105, "MinionPro-Regular", 1)[1], "unresolved:ambiguous_font_object")
+
+    def test_a_ligature_glyph_whose_engine_text_is_its_first_character_resolves(self):
+        # two subsets of one Arabic font; only one maps the lam-alef ligature glyph, and the engine reports «ل» for it
+        a = ps.FontObject(1, "AXtManal", "AAAAAA+AXtManal", "Identity-H", {176: "لا"}, "identity", [8])
+        b = ps.FontObject(2, "AXtManal", "BBBBBB+AXtManal", "Identity-H", {3: "ب"}, "identity", [8])
+        fm = ps.FontMaps({1: a, 2: b}, {8: {"AXtManal": [1, 2]}})
+        self.assertEqual(ps.resolve_glyph_text(fm, 8, "AXtManal", 176, "ل"), ("لا", "cmap"))
+        self.assertEqual(ps.resolve_glyph_text(fm, 8, "AXtManal", 176, "x")[1], "unresolved:ambiguous_font_object")
+
+    def test_a_simple_font_without_an_encoding_stays_keyed_by_code(self):
+        # no /Encoding: the program's built-in encoding applies, not StandardEncoding, so no glyph id is proven
+        doc = self._simple_cff_font_pdf(code=0x41, encoding="")
+        fm = ps.load_font_maps(doc)
+        (font,) = fm.fonts.values()
+        self.assertEqual(font.cmap, {0x41: '"'})
+
+    def test_type3_font_without_a_glyph_program_keeps_its_code_keyed_text(self):
+        # a Type3 font draws each code with a content-stream procedure: there is no embedded program whose glyph
+        # names would prove a glyph id, and the text trace reports the character code itself (0x41 = 65)
+        import pymupdf
+
+        doc = pymupdf.open()
+        page = doc.new_page()
+
+        def obj(src: str, stream: bytes | None = None) -> int:
+            x = doc.get_new_xref()
+            doc.update_object(x, src)
+            if stream is not None:
+                doc.update_stream(x, stream)
+            return x
+
+        proc = obj("<<>>", b"500 0 0 0 400 600 d1 0 0 400 600 re f")
+        tu = obj("<<>>", (b"/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /Adobe-Identity-UCS def "
+                          b"/CMapType 2 def\n1 begincodespacerange <00> <FF> endcodespacerange\n1 beginbfchar <41> <0628> endbfchar\n"
+                          b"endcmap CMapName currentdict /CMap defineresource pop end end"))
+        font = obj(f"<</Type/Font/Subtype/Type3/Name/T3Test/BaseFont/T3Test/FontBBox[0 0 1000 1000]/FontMatrix[0.001 0 0 0.001 0 0]"
+                   f"/CharProcs<</box {proc} 0 R>>/Encoding<</Type/Encoding/Differences[65/box]>>/FirstChar 65/LastChar 65"
+                   f"/Widths[500]/ToUnicode {tu} 0 R/Resources<<>>>>")
+        contents = obj("<<>>", b"BT /F1 14 Tf 100 100 Td <41> Tj ET")
+        doc.xref_set_key(page.xref, "Contents", f"{contents} 0 R")
+        doc.xref_set_key(page.xref, "Resources", f"<</Font<</F1 {font} 0 R>>>>")
+        doc = pymupdf.open("pdf", doc.tobytes())
+        fm = ps.load_font_maps(doc)
+        (obj3,) = fm.fonts.values()
+        self.assertEqual((obj3.kind, obj3.cmap), ("simple", {65: "ب"}))
+        glyphs = ps.page_glyphs(doc, 1, fm, {}, ps.ReaderSettings())
+        self.assertEqual([(g.gid, g.text, g.status) for g in glyphs], [(65, "ب", "cmap")])
+
+    def test_simple_font_glyph_texts_fall_back_to_codes_only_without_a_readable_program(self):
+        # no embedded program: no glyph id is proven, the code-keyed map is kept as it is
+        doc = self._simple_cff_font_pdf()
+        (xref,) = [x for x in range(1, doc.xref_length()) if doc.xref_get_key(x, "Subtype") == ("name", "/Type1")]
+        doc.xref_set_key(int(doc.xref_get_key(xref, "FontDescriptor")[1].split()[0]), "FontFile3", "null")
+        self.assertEqual(ps.simple_font_glyph_texts(doc, xref, {0x22: '"', 0x20: " "}), {0x22: '"', 0x20: " "})
+        # a readable program: only the proven glyph ids, never a code-keyed entry mixed in
+        doc = self._simple_cff_font_pdf()
+        self.assertEqual(ps.simple_font_glyph_texts(doc, xref, {0x22: '"', 0x20: " "}), {1: '"'})
+
+    def test_an_object_without_the_glyph_does_not_let_the_other_objects_text_win_over_the_traced_text(self):
+        # the simple object's map has no entry for gid 1 (its glyph ids could not all be proven), the CID object's
+        # gid 1 is a space; the engine decoded '"' for the glyph, so the space object did not draw it
+        cid = ps.FontObject(1, "MinionPro-Regular", "BMYXJL+MinionPro-Regular", "Identity-H", {1: " "}, "identity", [105])
+        simple = ps.FontObject(2, "MinionPro-Regular", "BMYXJL+MinionPro-Regular", "WinAnsiEncoding", {}, "simple", [105])
+        fm = ps.FontMaps({1: cid, 2: simple}, {105: {"MinionPro-Regular": [1, 2]}})
+        self.assertEqual(ps.resolve_glyph_text(fm, 105, "MinionPro-Regular", 1, '"'), (None, "unresolved:ambiguous_font_object"))
+        self.assertEqual(ps.resolve_glyph_text(fm, 105, "MinionPro-Regular", 1, ps.REPLACEMENT)[1], "unresolved:ambiguous_font_object")
+        # the traced text is the one object's text: that object drew it
+        self.assertEqual(ps.resolve_glyph_text(fm, 105, "MinionPro-Regular", 1, " "), (" ", "cmap"))
+        # without a traced text the only text found is still taken; objects that all map the glyph alike always agree
+        self.assertEqual(ps.resolve_glyph_text(fm, 105, "MinionPro-Regular", 1), (" ", "cmap"))
+        both = ps.FontMaps({1: cid, 2: ps.FontObject(2, "MinionPro-Regular", "X", "WinAnsiEncoding", {1: " "}, "simple", [105])},
+                           {105: {"MinionPro-Regular": [1, 2]}})
+        self.assertEqual(ps.resolve_glyph_text(both, 105, "MinionPro-Regular", 1, '"'), (" ", "cmap"))
+
+    def test_word_gap_after_a_closing_quotation_mark_is_a_space(self):
+        # right to left: «ر» «"» then, a word gap to the left, the page number «464»
+        line = ps.form_lines([glyph("ر", 204.0, 4.0, 1), glyph('"', 200.0, 3.8, 2, font="MinionPro-Regular"),
+                              glyph("4", 160.0, 5.0, 3), glyph("6", 155.0, 5.0, 4), glyph("4", 150.0, 5.0, 5)])
+        self.assertEqual([l.text for l in line], ['ر" 464'])
+        # a quotation mark touching the punctuation after it gets no space (no space glyph is drawn)
+        line = ps.form_lines([glyph("ب", 307.8, 7.2, 1), glyph('"', 303.35, 4.45, 2, font="MinionPro-Regular"), glyph("؛", 300.3, 3.05, 3)])
+        self.assertEqual([l.text for l in line], ['ب"؛'])
+
+
+class IndexStructureTest(unittest.TestCase):
+    """Rows and cells whose printed structure the parser must keep: a wrapped outline item, an opener printed as a
+    closed sentence above its own bullet title, rows without a title of their own under a title printed above, and
+    a shared row of one sentence per number."""
+
+    H = vi.Hierarchy(letter="ت", letter_label="حرف (ت)", topic="تعويض", subtopic_label="خامساً/", subtopic_title="المسؤولية التقصيرية")
+
+    @staticmethod
+    def line(text: str, k: int = 0, bold: float = 0.0) -> vi.SourceLine:
+        return vi.SourceLine(20, 1, 0, k, text, bold, 0, 0)
+
+    def block(self, title=None, title_lines=(), wording=(), hierarchy=None) -> vi.EntryBlock:
+        b = vi.EntryBlock(20, 1, "entry", hierarchy or self.H, title_ar=title, title_basis="bullet_title" if title else "none")
+        b.title_lines = [self.line(t, k, 1.0) for k, t in enumerate(title_lines)]
+        b.wording_lines = [self.line(t, k + len(title_lines)) for k, t in enumerate(wording)]
+        return b
+
+    def test_a_wrapped_outline_item_is_one_item(self):
+        item = "رابعاً/ خروج الدعاوى المتعلقة بالأوقاف التي تقوم بنظارتها الهيئة العامة للأوقاف عن اختصاص"
+        self.assertTrue(vi.outline_wraps(item, 0.0, "المحاكم الإدارية.", 0.0))
+        self.assertFalse(vi.outline_wraps(item, 0.0, "أوقاف", 1.0))  # a topic title is set in the title font
+        self.assertFalse(vi.outline_wraps("ثانياً/ النظام الحاكم للأوقاف.", 0.0, "المحاكم الإدارية.", 0.0))  # the item closed
+        self.assertFalse(vi.outline_wraps(item, 0.0, "خامساً/ أثر ذلك.", 0.0))  # the next item
+
+    def test_an_opener_printed_as_a_sentence_ends_before_its_bullet_title(self):
+        texts = ["سابعاً/ مدة العقد.", "• أثر انتهاء مدة العقد على انتهاء العلاقة العقدية:", "انتهاء مدة العقد لا يعني بالضرورة انتهاء العلاقة العقدية."]
+        self.assertEqual(vi.opener_end(texts, 0), 0)
+        self.assertEqual(vi.opener_end(["أولاً/ المختص بالفصل في منازعاتها:", "الفصل في النزاع."], 0), 0)
+        self.assertEqual(vi.opener_end(["ثاني عشر/ التعويض عن حجز", "سيارة:", "نص."], 0), 1)  # a wrapped opener
+        self.assertIsNone(vi.opener_end(["أولاً/ المختص بالفصل", "نص بلا نقطتين"], 0))
+        # a dash item that is not a title (its run closes with «.», not «:») does not end an opener printed as a sentence
+        self.assertIsNone(vi.opener_end(["ثالثاً/ يعد القرار نهائياً.", "- أول البنود.", "- ثاني البنود."], 0))
+        self.assertEqual(vi.opener_end(["سابعاً/ مدة العقد.", "- أثر انتهاء مدة", "العقد:", "نص."], 0), 0)  # a wrapped dash title
+
+    def test_a_row_without_a_title_takes_the_nearest_heading_printed_above_it(self):
+        # 1442 index p.20: «• ركن الضرر:», then «- الأصل فيه:» (31) with the untitled row 169 below it, then
+        # «- ثبوته:» (18) with the untitled «راجع» row 141 below it
+        bullet = self.block("ركن الضرر", ["• ركن الضرر:"], ["الضرر العام هو الذي يصيب أشخاصاً غير محددين."])
+        dash_title = self.block("الخطأ في تطبيق المسؤولية", ["- الخطأ في تطبيق المسؤولية:"],
+                                ["- الخطأ في تطبيق أركان المسؤولية التقصيرية يعتبر من قبيل الخطأ في", "تطبيق النظام. (ج/1625/1440)"])
+        dash_row = self.block(wording=["- الخطأ في تطبيق أركان المسؤولية التقصيرية وتقدير التعويض فيها يعتبر"])
+        see_also = self.block(wording=["راجع: (حرف د/ دعوى - الحكم في الدعوى - إغفال مستند تحقق ركن", "الضرر في المسؤولية) (ب/1266/1440)"])
+        plain = self.block(wording=["الأصل في التعويض أن يكون عن الضرر المباشر للفعل الضار."])
+        # one rule for every kind of row: the nearest heading above it in the same block chain, the dash sub-heading
+        # when there is one, else the bullet title
+        self.assertEqual(vi.title_source([bullet, dash_title], dash_row), 1)
+        self.assertEqual(vi.title_source([bullet, dash_title], see_also), 1)
+        self.assertEqual(vi.title_source([bullet, dash_title], plain), 1)
+        self.assertEqual(vi.title_source([bullet], dash_row), 0)
+        self.assertEqual(vi.title_source([bullet], see_also), 0)
+        self.assertEqual(vi.title_source([bullet], plain), 0)
+        # a row that took a heading passes it on: the next untitled row takes the same heading
+        inherited = self.block(wording=["نص."])
+        inherited.title_ar, inherited.title_basis, inherited.continues_block = "الخطأ في تطبيق المسؤولية", "bullet_title", 1
+        self.assertEqual(vi.title_source([bullet, dash_title, inherited], plain), 2)
+        # else the sub-topic: a block titled by its sub-topic line
+        sub = self.block(wording=["نص."])
+        sub.title_ar, sub.title_basis = self.H.subtopic_title, "subtopic_line"
+        self.assertEqual(vi.title_source([sub], plain), 0)
+        # untitled rows above are passed over to the nearest heading
+        self.assertEqual(vi.title_source([bullet, self.block(wording=["نص."])], plain), 0)
+        # never across a sub-topic; nothing above in the chain leaves the heading to the wording
+        other = vi.Hierarchy(**{**vars(self.H), "subtopic_label": "سادساً/", "subtopic_title": "التعويض عن القرارات"})
+        self.assertIsNone(vi.title_source([bullet, dash_title], self.block(wording=["- الخطأ في تطبيق القواعد يعتبر"], hierarchy=other)))
+        self.assertIsNone(vi.title_source([bullet], self.block(wording=["راجع: (حرف د/ دعوى)"], hierarchy=other)))
+        self.assertIsNone(vi.title_source([bullet], self.block(wording=["نص."], hierarchy=other)))
+        self.assertIsNone(vi.title_source([self.block(wording=["نص."])], plain))
+        # a row with its own title or opener takes none
+        self.assertIsNone(vi.title_source([bullet], dash_title))
+
+    def test_each_number_of_a_shared_row_takes_the_sentence_its_reference_closes(self):
+        from types import SimpleNamespace as NS
+        H = vi.Hierarchy(letter="أ", letter_label="حرف (أ)", topic="أتعاب محاماة", subtopic_label="أولاً/", subtopic_title="المختص بالفصل في منازعاتها")
+
+        def ref(prefix, number, year, loc):
+            return vi.RulingRef(f"({prefix}/{number}/{year})", prefix, number, year, loc)
+
+        first = "الفصل في النزاع بين المحامي وموكله حول أتعاب المحاماة ينعقد للجهة القضائية التي فصلت في المنازعة محل الأتعاب."
+        second = "الفصل في النزاع حول أتعاب المحاماة ينعقد للمحكمة التي نظرت القضية محل الأتعاب."
+        shared = vi.EntryBlock(4, 2, "entry", H, title_ar=H.subtopic_title, title_basis="subtopic_line", wording_paragraphs=[first, second],
+                               paragraph_references=[[0], [1]], paragraph_locs=[["page[4]:r2:c0:L1", "page[4]:r2:c0:L2"], ["page[4]:r2:c0:L3", "page[4]:r2:c0:L4"]],
+                               references=[ref("ب", "2664", "1441", "page[4]:r2:c0:L2"), ref("ج", "1431", "1442", "page[4]:r2:c0:L4")],
+                               numbers=["150", "240"], labels=["807", "1264"])
+        alone_150 = vi.EntryBlock(4, 3, "entry", H, title_ar="t", title_basis="bullet_title", wording_paragraphs=["نص."], paragraph_references=[[0]],
+                                  references=[ref("ج", "2664", "1441", "page[4]:r3:c0:L1")], numbers=["150"], labels=["807"])
+        alone_240 = vi.EntryBlock(4, 4, "entry", H, title_ar="t", title_basis="bullet_title", wording_paragraphs=["نص آخر."], paragraph_references=[[0]],
+                                  references=[ref("د", "1431", "1442", "page[4]:r4:c0:L1")], numbers=["240"], labels=["1264"])
+        principles, _ = vm.build_principles(NS(file="a.pdf", blocks=[shared, alone_150, alone_240]), "Admin-principles-1442")
+        f150, f240 = principles["150"].facets[0], principles["240"].facets[0]
+        self.assertEqual((f150.wording_paragraphs, f150.reference_line), ([first], "(ب/2664/1441)"))
+        self.assertEqual((f240.wording_paragraphs, f240.reference_line), ([second], "(ج/1431/1442)"))
+        self.assertEqual(f240.text_locations, ["page[4]:r2:c0:L3", "page[4]:r2:c0:L4"])
+        # numbers listed in the other order than their sentences: the other listings still decide
+        swapped = vi.EntryBlock(4, 2, "entry", H, title_ar=H.subtopic_title, title_basis="subtopic_line", wording_paragraphs=[first, second],
+                                paragraph_references=[[0], [1]], paragraph_locs=[["a"], ["b"]], references=list(shared.references),
+                                numbers=["240", "150"], labels=["1264", "807"])
+        principles, _ = vm.build_principles(NS(file="a.pdf", blocks=[swapped, alone_150, alone_240]), "Admin-principles-1442")
+        self.assertEqual(principles["150"].facets[0].wording_paragraphs, [first])
+        self.assertEqual(principles["240"].facets[0].wording_paragraphs, [second])
+        # no other listing confirms the pairing: every number keeps the whole row, as printed
+        principles, _ = vm.build_principles(NS(file="a.pdf", blocks=[shared]), "Admin-principles-1442")
+        self.assertEqual(principles["150"].facets[0].wording_paragraphs, [first, second])
+        self.assertEqual(principles["240"].facets[0].reference_line, "(ب/2664/1441) (ج/1431/1442)")
+
+
+class RulingReferenceFormsTest(unittest.TestCase):
+    """Ruling references as the indexes print them (vault check of 28/11/2026): every printed form is collected,
+    separated from its wording line, kept verbatim, and paired by the volume's rulings index."""
+
+    def test_a_tail_glyph_inside_a_table_cell_does_not_open_a_space(self):
+        # page 78 of the 1439-1441 index prints «(ي/س٧١٠/١٤٣٦)»: the س head (389.27-393.16) and its silent tail
+        # (384.16-389.27) touch the digit run (379.30-384.16)
+        R = ps.Ruling
+        rulings = [R(78, "h", 160.0, 300.0, 420.0, False, 1.0, (0, 0, 0)), R(78, "h", 190.0, 300.0, 420.0, False, 1.0, (0, 0, 0)),
+                   R(78, "v", 300.0, 160.0, 190.0, False, 1.0, (0, 0, 0)), R(78, "v", 420.0, 160.0, 190.0, False, 1.0, (0, 0, 0))]
+        spec = [("(", 404.64, 409.65, "cmap"), ("ي", 398.41, 404.64, "cmap"), ("/", 393.16, 398.41, "cmap"), ("س", 389.27, 393.16, "repair:head"),
+                ("", 384.16, 389.27, "repair:tail"), ("0", 379.30, 384.16, "cmap"), ("1", 374.44, 379.30, "cmap"), ("7", 369.58, 374.44, "cmap"),
+                ("/", 364.33, 369.58, "cmap"), ("6", 359.48, 364.33, "cmap"), ("3", 354.62, 359.48, "cmap"), ("4", 349.76, 354.62, "cmap"),
+                ("1", 344.90, 349.76, "cmap"), (")", 339.89, 344.90, "cmap")]
+        glyphs = [ps.Glyph(78, i + 1, "AXtManal", 1, 0, t, x0, 167.0, x1, 181.0, x0, 177.33, 14.0, 0, st) for i, (t, x0, x1, st) in enumerate(spec)]
+        ps._drop_tails(glyphs, ps.ReaderSettings())
+        table = ps.segment_table(78, rulings, glyphs)
+        self.assertEqual(table.rows[0].cells[0].text_lines, ["(ي/س710/1436)"])
+        self.assertEqual(ps.form_lines(glyphs)[0].text, "(ي/س710/1436)")  # the same reading as without a table
+        # a silent tail is not a drawn letter: it does not count among the fonts of the line
+        tail_font = [ps.Glyph(1, 1, "AXtManal", 56, 0, "ص", 50, 90, 56, 103, 50, 100, 14.0, 0, "repair:head"),
+                     ps.Glyph(1, 2, "OtherFont", 127, 0, "", 44, 90, 50, 103, 44, 100, 14.0, 0, "drop:tail")]
+        self.assertEqual(ps.form_lines(tail_font)[0].fonts, {"AXtManal": 1})
+        # a tail still ends its letter: a word gap after it is a space
+        head, tail, nxt = glyph("ص", 50, 6, 1, gid=56, status="repair:head"), glyph("", 44, 6, 2, gid=127, status="drop:tail"), glyph("ب", 30, 8, 3)
+        self.assertEqual(["·" if t is None else t.text for t in ps._line_tokens([head, tail, nxt], ps.ReaderSettings())], ["ص", "·", "ب"])
+
+    def test_the_kashida_of_the_hijri_abbreviation_is_one_tatweel(self):
+        # page 24 of the 1443 index draws the «هـ» of «(هـ/4914/1442)» with two abutting tatweel glyphs
+        self.assertEqual(ps.strip_decorative_tatweel("(هــ/4914/1442)"), ("(هـ/4914/1442)", 1))
+        self.assertEqual(ps.strip_decorative_tatweel("7811 لعام 1440هــ"), ("7811 لعام 1440هـ", 1))
+        self.assertEqual(ps.strip_decorative_tatweel("(هـ/4657/1442)"), ("(هـ/4657/1442)", 0))
+        self.assertEqual(ps.strip_decorative_tatweel("وجهــه"), ("وجهه", 1))  # a decorative run inside a word is still removed
+
+    def test_every_printed_reference_form_is_a_reference(self):
+        for ref, num, year in (("(444/1439)", "444", "1439"), ("(أ/3147، 2554/1441)", "3147، 2554", "1441"), ("(ب/183/1441هـ)", "183", "1441"),
+                               ("(ي/س710/1436)", "710", "1436"), ("(ب/س223/2/1433)", "223/2", "1433"), ("(ج/هـ37/ت/4/1422)", "37/ت/4", "1422"),
+                               ("(أ/ط101/158/1439)", "101/158", "1439"), ("(ب/ط/ت/2/1440)", "ت/2", "1440"), ("(ب/452/ 1439)", "452", "1439")):
+            m = vi.RE_REF.fullmatch(ref)
+            self.assertIsNotNone(m, ref)
+            self.assertEqual((m.group("num") or m.group("plain"), m.group("year")), (num, year), ref)
+        for text in ("(13/أ)", "(19)", "(1/1/1440)", "(حرف ق/ قرار إداري)"):
+            self.assertIsNone(vi.RE_REF.search(text), text)
+
+    def test_a_reference_wrapped_over_two_lines_is_one_reference_of_the_line_that_opens_it(self):
+        lines = ["(أ/3913/1442) (ج/4176/1441) (ج/4434/1442) (أ/3712،", "3271/1442) (ج/3849/1442)", "يعد قصوراً في التسبيب. (ب/4559،", "4644/1442)",
+                 "وأقامت قضاءها على أسباب تكفي لحمله.(444/1439)", "راجع: (حرف ق/ قرار إداري - الخصومة", "- استمرارها) (373/1439)"]
+        out = vi.split_references(lines)
+        self.assertEqual(out[0], ("", ["(أ/3913/1442)", "(ج/4176/1441)", "(ج/4434/1442)", "(أ/3712، 3271/1442)"],
+                                  ["(أ/3913/1442)", "(ج/4176/1441)", "(ج/4434/1442)", "(أ/3712،"]))
+        self.assertEqual(out[1], ("", ["(ج/3849/1442)"], ["3271/1442)", "(ج/3849/1442)"]))
+        self.assertEqual(out[2], ("يعد قصوراً في التسبيب.", ["(ب/4559، 4644/1442)"], ["(ب/4559،"]))
+        self.assertEqual(out[3], ("", [], ["4644/1442)"]))
+        self.assertEqual(out[4], ("وأقامت قضاءها على أسباب تكفي لحمله.", ["(444/1439)"], ["(444/1439)"]))
+        self.assertEqual(out[5], ("راجع: (حرف ق/ قرار إداري - الخصومة", [], []))  # a see-also path is not a reference
+        self.assertEqual(out[6], ("- استمرارها)", ["(373/1439)"], ["(373/1439)"]))
+
+    def test_the_rulings_index_decides_which_reference_each_number_takes(self):
+        # 1439-1441 page 52: numbers 59, 70, 73, 78 print their references in the order 643, 59, 123, 674; the rulings
+        # index places ruling 674/1439 on page 419 (number 73) and 123/1440 on page 442 (number 78)
+        def ref(text, num, year):
+            return vi.RulingRef(text, "ب", num, year, "page[52]:r1:c0:L6")
+        refs = [ref("(ب/643/1439)", "643", "1439"), ref("(ب/59/1440)", "59", "1440"), ref("(ب/123/1440)", "123", "1440"), ref("(ب/674/1439)", "674", "1439")]
+        block = vi.EntryBlock(52, 1, "entry", vi.Hierarchy(), title_ar="ما يجوز الاعتراض عليه", title_basis="bullet_title",
+                              wording_paragraphs=["نص"], references=refs, numbers=["59", "70", "73", "78"], labels=["365", "405", "419", "442"])
+        rulings = {"page": 90, "headings": [], "header": ["م", "رقم الاعتراض", "رقم القضية في محكمة الاستئناف الإدارية", "رقم الحكم في المجموعة", "رقم الصفحة"],
+                   "rows": [["1", "643 لعام 1439هـ", "1/ق لعام 1439هـ", "59", "365"], ["2", "59 لعام 1440هـ", "2/ق لعام 1439هـ", "70", "405"],
+                            ["3", "674 لعام 1439هـ", "3/ق لعام 1439هـ", "73", "419"], ["4", "_ _ _", "710/ق لعام 1436هـ", "74", "430"],
+                            ["5", "123 لعام 1440هـ", "4/ق لعام 1439هـ", "78", "442"]], "row_locs": []}
+        parse = vi.IndexParse("f.pdf", {}, [], [], [block], [], {}, {}, {}, [], table_pages=[rulings])
+        principles, _review = vm.build_principles(parse, "Admin-principles-1439-1441")
+        self.assertEqual({n: [r.ref_ar for r in principles[n].references] for n in ("59", "70", "73", "78")},
+                         {"59": ["(ب/643/1439)"], "70": ["(ب/59/1440)"], "73": ["(ب/674/1439)"], "78": ["(ب/123/1440)"]})
+        self.assertEqual(principles["73"].facets[0].pairing_basis, "confirmed_by_rulings_index")
+        # a row without a ruling number still ends the ruling before it; a page of two rulings is settled by elimination
+        starts = vm.rulings_index_starts(parse)
+        self.assertEqual(vm.rulings_on_page(starts, "435"), set())
+        self.assertEqual(vm.rulings_on_page(starts, "442"), {("123", "1440")})
+        self.assertEqual(vm._evidence_order(["425", "426"], [{("4657", "1442")}, {("4914", "1442")}],
+                                            {"425": {("3766", "1442"), ("4657", "1442")}, "426": {("4657", "1442"), ("4914", "1442")}}, eliminate=True), [0, 1])
+
+    def test_references_the_rulings_index_leaves_unpaired_claim_no_confirmed_pairing(self):
+        # the other listings pair 1 with B and 2 with A, but the rulings index places B on the page of number 2 too
+        def ref(text, num):
+            return vi.RulingRef(text, "ب", num, "1440", "page[5]:r1:c0:L2")
+        a, b = ref("(ب/11/1440)", "11"), ref("(ب/22/1440)", "22")
+        shared = vi.EntryBlock(5, 1, "entry", vi.Hierarchy(), title_ar="t", title_basis="bullet_title", wording_paragraphs=["نص"],
+                               references=[a, b], numbers=["1", "2"], labels=["10", "10"])
+        alone_1 = vi.EntryBlock(5, 2, "entry", vi.Hierarchy(), title_ar="t", title_basis="bullet_title", wording_paragraphs=["نص"],
+                                references=[b], numbers=["1"], labels=["10"])
+        alone_2 = vi.EntryBlock(5, 3, "entry", vi.Hierarchy(), title_ar="t", title_basis="bullet_title", wording_paragraphs=["نص"],
+                                references=[a], numbers=["2"], labels=["10"])
+        rulings = {"page": 90, "headings": [], "header": ["م", "رقم الاعتراض", "رقم الصفحة"], "rows": [["1", "22 لعام 1440هـ", "10"]], "row_locs": []}
+        parse = vi.IndexParse("f.pdf", {}, [], [], [shared, alone_1, alone_2], [], {}, {}, {}, [], table_pages=[rulings])
+        principles, review = vm.build_principles(parse, "Admin-principles-1439-1441")
+        f2 = principles["2"].facets[0]
+        self.assertEqual([r.ref_ar for r in f2.references], ["(ب/11/1440)", "(ب/22/1440)"])  # recorded unpaired
+        self.assertTrue(any("contradicts" in r.get("note", "") for r in review))
+        self.assertEqual((principles["1"].facets[0].pairing_basis, f2.pairing_basis), ("references_unpaired", "references_unpaired"))
+
+
+    def test_a_row_printing_more_references_than_numbers_is_paired_when_the_rulings_index_settles_every_number(self):
+        # 1443-v6 page 64: eight numbers and nine references; the rulings index places exactly one of the row's rulings
+        # on each number's page, and the ninth (a ruling of a principle the row does not list) on none of them
+        def ref(num):
+            return vi.RulingRef(f"(أ/{num}/1442)", "أ", num, "1442", "page[64]:r2:c0:L4")
+        refs = [ref("11"), ref("99"), ref("22"), ref("33")]
+        block = vi.EntryBlock(64, 2, "entry", vi.Hierarchy(), title_ar="اختصاص محكمة الموضوع فيه", title_basis="bullet_title",
+                              wording_paragraphs=["نص"], references=refs, numbers=["1", "2", "3"], labels=["10", "20", "30"])
+
+        def parse_with(rows):
+            rulings = {"page": 90, "headings": [], "header": ["م", "رقم الاعتراض", "رقم الصفحة"], "rows": rows, "row_locs": []}
+            return vi.IndexParse("f.pdf", {}, [], [], [block], [], {}, {}, {}, [], table_pages=[rulings])
+
+        rows = [["1", "11 لعام 1442هـ", "10"], ["2", "22 لعام 1442هـ", "20"], ["3", "33 لعام 1442هـ", "30"], ["4", "99 لعام 1442هـ", "50"]]
+        principles, review = vm.build_principles(parse_with(rows), "Admin-principles-1443-v6")
+        self.assertEqual({n: [r.ref_ar for r in principles[n].references] for n in ("1", "2", "3")},
+                         {"1": ["(أ/11/1442)"], "2": ["(أ/22/1442)"], "3": ["(أ/33/1442)"]})
+        f2 = principles["2"].facets[0]
+        self.assertEqual(f2.pairing_basis, "confirmed_by_rulings_index")
+        self.assertEqual(f2.reference_line, "(أ/11/1442) (أ/99/1442) (أ/22/1442) (أ/33/1442)")  # the row as printed
+        self.assertTrue(any("(أ/99/1442)" in r["observed"] and r.get("notice") for r in review))
+        # the extra ruling also begins on the page of number 2: the evidence no longer settles it, every number keeps all
+        rows[3][2] = "20"
+        principles, review = vm.build_principles(parse_with(rows), "Admin-principles-1443-v6")
+        self.assertEqual([r.ref_ar for r in principles["1"].references], [r.ref_ar for r in refs])
+        self.assertEqual(principles["1"].facets[0].pairing_basis, "references_unpaired")
+        self.assertTrue(any("differs from the number count" in r.get("note", "") for r in review))
+
+
+class ReferenceFormChecksTest(unittest.TestCase):
+    """The second-reader comparison and the mutation test on every printed reference form (vault check of 28/11/2026)."""
+
+    def test_the_second_reader_looks_up_every_digit_group_of_a_reference(self):
+        # pdftotext prints a reference's digit groups in its own order and with its own separators («1441/2554 ،3147أ»):
+        # each digit group of the reference number is looked up on the page, whatever joins the groups
+        for num, groups in (("3147، 2554", ["3147", "2554"]), ("2771-2893", ["2771", "2893"]), ("223/2", ["223", "2"]),
+                            ("37/ت/4", ["37", "4"]), ("101/158", ["101", "158"]), ("ت/2", ["2"]), ("183", ["183"]), ("444", ["444"])):
+            f = _facet(0)
+            f.page_label = "212"
+            f.references = [vi.RulingRef(f"(أ/{num}/1441)", "أ", num, "1441", "page[1]:r1:c0:L1")]
+            self.assertEqual(vv.facet_numbers("43", f), ["43", "212"] + groups, num)
+        f = _facet(0)
+        f.page_label = None
+        self.assertEqual(vv.facet_numbers("7", f), ["7"])
+
+    def test_a_changed_reference_is_rejected_when_another_facet_prints_the_same_reference(self):
+        # 1442 p001: facets 1 and 3 both close with «(ب/183/1441هـ)»; changing the first must not pass because the
+        # same text is still printed under facet 3
+        from types import SimpleNamespace as NS
+        ref = "(ب/183/1441هـ)"
+        f1, f2, f3 = _facet(0, paragraphs=("أ.",)), _facet(1, paragraphs=("ب.",)), _facet(2, paragraphs=("ج.",))
+        f1.reference_line, f2.reference_line, f3.reference_line = ref, "(أ/183/1441هـ)", ref
+        vb = NS(principles={"1": vm.Principle("1", [f1, f2, f3])}, held=set())
+        rel = f"Principles/{vm.principle_filename('1')}"
+
+        def text(r1):
+            return ("---\nprincipal: 1\n---\n\n<div dir=\"rtl\">\n\n# t\n\nأ.\n\n" + r1 + "\n\n## t\n\nب.\n\n(أ/183/1441هـ)\n\n## t\n\nج.\n\n"
+                    + ref + "\n\n</div>\n")
+        rep = vv.Report()
+        vv.check_wording_equality(vb, {rel: text(ref)}, rep)
+        self.assertTrue(rep.ok, rep.failures())
+        for changed in ("(ب/783/1441هـ)", "(ب/183/7441هـ)"):
+            rep = vv.Report()
+            vv.check_wording_equality(vb, {rel: text(changed)}, rep)
+            self.assertFalse(rep.ok, changed)
+        # the facets' texts printed in another order are not the records either
+        rep = vv.Report()
+        swapped = text(ref).replace("أ.\n\n" + ref, "TMP").replace("ج.\n\n" + ref, "أ.\n\n" + ref).replace("TMP", "ج.\n\n" + ref)
+        vv.check_wording_equality(vb, {rel: swapped}, rep)
+        self.assertFalse(rep.ok)
+
+
+class PublishedSwapTest(unittest.TestCase):
+    """A published volume is replaced by a swap of whole folders: an interruption never leaves a half-written volume."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="principles-vault-swap-"))
+        self.staged = self.tmp / "work" / "staging" / "V"
+        self.published = self.tmp / "Saudi-Principles" / "V"
+        for root, text in ((self.staged, "new"), (self.published, "old")):
+            (root / "Principles").mkdir(parents=True)
+            (root / "index.md").write_text(text, encoding="utf-8")
+            (root / "Principles" / "p001.md").write_text(text, encoding="utf-8")
+        (self.published / "Principles" / "p999.md").write_text("old", encoding="utf-8")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _tree(self, root: Path) -> dict[str, str]:
+        return {str(p.relative_to(root)).replace("\\", "/"): p.read_text(encoding="utf-8") for p in sorted(root.rglob("*")) if p.is_file()}
+
+    def test_the_staged_volume_replaces_the_published_one_and_no_temporary_folder_is_left(self):
+        pipeline.replace_published(self.staged, self.published)
+        self.assertEqual(self._tree(self.published), {"index.md": "new", "Principles/p001.md": "new"})
+        self.assertEqual(self._tree(self.staged), {"index.md": "new", "Principles/p001.md": "new"})  # the staged copy stays
+        self.assertEqual(sorted(p.name for p in self.published.parent.iterdir()), ["V"])
+        # a first publication: nothing to put aside
+        shutil.rmtree(self.published)
+        pipeline.replace_published(self.staged, self.published)
+        self.assertEqual(self._tree(self.published), {"index.md": "new", "Principles/p001.md": "new"})
+
+    def test_a_failed_final_rename_puts_the_previous_volume_back(self):
+        from unittest import mock
+        real_rename = Path.rename
+
+        def rename(self_, target):
+            if self_.name.endswith(".incoming"):
+                raise PermissionError("held by another process")
+            return real_rename(self_, target)
+
+        with mock.patch.object(Path, "rename", rename), self.assertRaises(PermissionError):
+            pipeline.replace_published(self.staged, self.published)
+        self.assertEqual(self._tree(self.published)["index.md"], "old")
+
+    def test_a_locked_leftover_does_not_stop_the_restore(self):
+        _incoming, replaced = pipeline.swap_names(self.published)
+        (replaced / "Principles").mkdir(parents=True)
+        from unittest import mock
+        with mock.patch.object(shutil, "rmtree", lambda p, ignore_errors=False, **k: None if ignore_errors else (_ for _ in ()).throw(PermissionError())):
+            pipeline.restore_interrupted_swap(self.published)  # must not raise
+        self.assertEqual(self._tree(self.published)["index.md"], "old")
+
+    def test_an_interrupted_copy_leaves_the_published_volume_whole(self):
+        from unittest import mock
+        real = shutil.copytree
+        calls = []
+
+        def copy(s, d, **kw):
+            calls.append(s)
+            if len(calls) == 2:
+                raise KeyboardInterrupt
+            return shutil.copy2(s, d, **kw)
+
+        def interrupted_copy(src, dst, *a, **k):  # the copy is interrupted after its second file
+            if a:  # shutil's own recursion into a sub-folder passes the copy function on
+                return real(src, dst, *a, **k)
+            return real(src, dst, copy_function=copy, **k)
+        with mock.patch.object(shutil, "copytree", interrupted_copy), self.assertRaises(KeyboardInterrupt):
+            pipeline.replace_published(self.staged, self.published)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(self._tree(self.published), {"index.md": "old", "Principles/p001.md": "old", "Principles/p999.md": "old"})
+        # the next run removes the partial copy and replaces the volume
+        pipeline.replace_published(self.staged, self.published)
+        self.assertEqual(self._tree(self.published), {"index.md": "new", "Principles/p001.md": "new"})
+        self.assertEqual(sorted(p.name for p in self.published.parent.iterdir()), ["V"])
+
+    def test_a_volume_put_aside_by_an_interrupted_swap_is_restored_first(self):
+        # interrupted after the published folder was renamed aside and before the new one was renamed into place
+        new, old = pipeline.swap_names(self.published)
+        self.published.rename(old)
+        pipeline.restore_interrupted_swap(self.published)
+        self.assertEqual(self._tree(self.published)["Principles/p999.md"], "old")
+        self.assertFalse(old.exists())
+
+    def test_the_temporary_folders_are_never_volumes(self):
+        new, old = pipeline.swap_names(self.published)
+        for p in (new, old):
+            self.assertEqual(p.parent, self.published.parent)  # same filesystem: the renames are atomic
+            self.assertTrue(p.name.startswith("."))  # hidden from the vault reader
+            self.assertNotEqual(p.name, self.published.name)
+        project = pipeline.Project(self.tmp)
+        project.config_dir.mkdir(parents=True)
+        (project.config_dir / "V.yaml").write_text("volume_id: V\n", encoding="utf-8")
+        new.mkdir()
+        old.mkdir()
+        self.assertEqual(project.volume_ids(), ["V"])  # volumes are the configured ones, never a folder listing
+        self.assertEqual(vv.published_files(self.published), {"Principles/p001.md": "old", "Principles/p999.md": "old", "index.md": "old"})
 
 
 if __name__ == "__main__":

@@ -369,6 +369,7 @@ class VolumeBuild:
             "geometry_spaces": sum(l.gap_spaces for l in self.parse.lines),
             "tatweel_runs_removed": self.parse.tatweel_removed,
             "duplicate_space_glyphs_dropped": self.parse.glyph_status.get("drop:duplicate_space", 0),
+            "covered_space_glyphs_dropped": self.parse.glyph_status.get("drop:covered_space", 0),
             "font_objects": self.parse.font_objects,
             "page_apparatus": {str(k): v for k, v in self.parse.page_apparatus.items()},
             "summary_coverage": self.parse.summary_coverage,
@@ -480,6 +481,52 @@ def collection_files(project: Project, builds: dict[str, tuple[VolumeBuild, dict
     return {"README.md": em.collection_readme(summaries), "index.md": em.collection_registry(summaries)}
 
 
+def swap_names(published: Path) -> tuple[Path, Path]:
+    """The temporary folders of a swap: siblings of the published volume folder (same filesystem, so each rename is
+    one step), named with a leading dot so that neither the vault reader nor a folder listing takes them for a volume
+    (volumes are the configured ones). The incoming copy, and the published folder put aside."""
+    return published.with_name(f".{published.name}.incoming"), published.with_name(f".{published.name}.replaced")
+
+
+def restore_interrupted_swap(published: Path) -> None:
+    """After an interrupted swap: a volume put aside and not yet replaced is put back; a partial incoming copy and a
+    volume put aside after its replacement was in place are removed."""
+    incoming, replaced = swap_names(published)
+    if replaced.exists() and not published.exists():
+        replaced.rename(published)
+    for p in (incoming, replaced):
+        if p.exists():
+            # a leftover does not touch the published volume: a locked file must not stop the build
+            shutil.rmtree(p, ignore_errors=True)
+
+
+def replace_published(staged: Path, published: Path) -> None:
+    """Replace a published volume folder with a staged one by a swap (section 14): the staged volume is copied to a
+    temporary sibling, the published folder is renamed aside, the copy is renamed into place, then the old folder is
+    removed. Until the last rename the published folder is the previous volume, whole; the staged folder is kept."""
+    restore_interrupted_swap(published)
+    incoming, replaced = swap_names(published)
+    try:
+        shutil.copytree(staged, incoming)
+    except BaseException:
+        shutil.rmtree(incoming, ignore_errors=True)
+        raise
+    if replaced.exists():
+        shutil.rmtree(incoming, ignore_errors=True)
+        raise SystemExit(f"{published.name}: a leftover {replaced.name} could not be removed; nothing replaced")
+    put_aside = published.exists()
+    if put_aside:
+        published.rename(replaced)
+    try:
+        incoming.rename(published)
+    except BaseException:
+        # the new copy could not be put in place (e.g. a file held by another process): put the previous volume back
+        if put_aside and not published.exists():
+            replaced.rename(published)
+        raise
+    shutil.rmtree(replaced, ignore_errors=True)
+
+
 def cmd_build(project: Project, volume_ids: list[str]) -> int:
     import vault_verify as vv  # noqa: E402
 
@@ -500,6 +547,7 @@ def cmd_build(project: Project, volume_ids: list[str]) -> int:
             raise SystemExit(f"{vid}: staged files fail the content checks; nothing replaced: " + "; ".join(rep.failures()[:3]))
     for vid, (vb, files) in builds.items():
         published = project.vault / vid
+        restore_interrupted_swap(published)
         previous: dict[str, str] = {}
         if published.exists():
             previous = vv.published_files(published)
@@ -507,8 +555,7 @@ def cmd_build(project: Project, volume_ids: list[str]) -> int:
             if recovery.exists():
                 shutil.rmtree(recovery)
             shutil.copytree(published, recovery)
-            shutil.rmtree(published)
-        shutil.copytree(staging / vid, published)
+        replace_published(staging / vid, published)
         run = update_ledger(project, vb, files, previous)
         write_yaml(project.work / "records" / f"{vid}.yaml", vb.records())
         write_yaml(project.work / "review" / f"{vid}.yaml", {"volume_id": vid, "items": vb.review})
@@ -610,7 +657,8 @@ def build_report(vb: VolumeBuild, files: dict[str, str], run: int) -> str:
              f"- glyphs by status: {vb.extraction_details.get('glyphs_by_status')}",
              f"- wrap joins: {vb.extraction_details.get('wrap_joins')}; reference separations: {vb.extraction_details.get('reference_separations')}; "
              f"geometry-inserted spaces: {vb.extraction_details.get('geometry_spaces')}; tatweel runs removed: {vb.extraction_details.get('tatweel_runs_removed')}; "
-             f"duplicate space glyphs dropped: {vb.extraction_details.get('duplicate_space_glyphs_dropped')}",
+             f"duplicate space glyphs dropped: {vb.extraction_details.get('duplicate_space_glyphs_dropped')}; "
+             f"covered space glyphs dropped: {vb.extraction_details.get('covered_space_glyphs_dropped')}",
              f"- summary-index coverage: {vb.extraction_details.get('summary_coverage')}",
              "- configured files not read for wording: " + ("; ".join(
                  f"{e.get('stored_name') or e['original_name']} ({e.get('kind')}: {e.get('not_read_basis') or e.get('note') or 'no basis recorded'})"

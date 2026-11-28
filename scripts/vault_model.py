@@ -229,10 +229,67 @@ def letter_slug_of_prefix(prefix: str) -> str | None:
 
 
 def ruling_ref_id(volume_id: str, ref: RulingRef) -> str | None:
+    """Section 6 ruling_ref_id; None for a reference outside its grammar (no facet letter, or a number that is not
+    one digit group or range, e.g. «(أ/3147، 2554/1441)», «(هـ/هـ37/ت/4/1422)»): such a reference is kept verbatim."""
     slug = letter_slug_of_prefix(ref.prefix_ar)
-    if slug is None:
+    if slug is None or not re.fullmatch(r"[0-9]+(?:-[0-9]+)?", ref.number):
         return None
     return f"{volume_id}:r-{slug}-{ref.number}-{ref.year_hijri}"
+
+
+# a ruling's own number in a rulings index: «444 لعام 1439هـ»
+RE_RULING_CELL = re.compile(r"^([0-9]+)\s*لعام\s*([0-9]{3,4})\s*هـ?$")
+
+
+def rulings_index_starts(parse: IndexParse) -> list[tuple[int, tuple[str, str] | None]]:
+    """The rulings index printed in the index file (its table pages), as (first page, ruling) per row, sorted by page.
+
+    A table's ruling column is the column its rows most often fill first with «N لعام YYYYهـ»; a row is read when its
+    last cell is a page number, and a row whose ruling column prints no ruling number («_ _ _») still bounds the
+    rulings around it (ruling None). Tables without such a column (an instruments index) are not read."""
+    tables: list[list[list[str]]] = []
+    for page in getattr(parse, "table_pages", None) or []:  # a parse without table pages prints no rulings index
+        if page.get("header") or not tables:
+            tables.append([])
+        tables[-1].extend(page["rows"])
+    out: list[tuple[int, tuple[str, str] | None]] = []
+    for rows in tables:
+        firsts: dict[int, int] = {}
+        for r in rows:
+            col = next((i for i, c in enumerate(r) if RE_RULING_CELL.match(c)), None)
+            if col is not None:
+                firsts[col] = firsts.get(col, 0) + 1
+        if not firsts:
+            continue
+        col = max(firsts, key=lambda c: (firsts[c], -c))
+        for r in rows:
+            if len(r) > col + 1 and r[-1].strip().isdigit():
+                m = RE_RULING_CELL.match(r[col])
+                out.append((int(r[-1]), (m.group(1), m.group(2)) if m else None))
+    return sorted(out, key=lambda x: x[0])
+
+
+def rulings_on_page(starts: list[tuple[int, tuple[str, str] | None]], label: str | None) -> set[tuple[str, str]]:
+    """The rulings a rulings index places on a printed page: the ruling(s) beginning last at or before it, and, on a
+    page where a ruling begins, the one(s) that began before it (a ruling may end on the page where the next begins)."""
+    if not starts or not label or not label.isdigit():
+        return set()
+    page = int(label)
+    before = [s for s, _ in starts if s <= page]
+    if not before:
+        return set()
+    last = before[-1]
+    pages = {last}
+    if last == page:
+        earlier = [s for s in before if s < page]
+        if earlier:
+            pages.add(earlier[-1])
+    return {k for s, k in starts if s in pages and k is not None}
+
+
+def ref_keys(ref: RulingRef) -> set[tuple[str, str]]:
+    """The (number, year) rulings a reference cites: one, or each group of a «،»-joined number."""
+    return {(n.strip(), ref.year_hijri) for n in ref.number.split("،")}
 
 
 def hierarchy_list(block: EntryBlock) -> list[dict]:
@@ -262,17 +319,65 @@ def _pair_by_evidence(numbers: list[str], items: list, evidence: dict[str, set],
     item each number takes. Positional by default; when the numbers' other listings name exactly one matching item
     each, and those items are distinct, that evidence decides (a printed order of references may differ from the
     order of the numbers)."""
-    positional = list(range(len(numbers)))
-    if len(numbers) < 2 or len(items) != len(numbers):
-        return positional
-    keys = [(it,) if wrap else it for it in items]
-    choice = []
-    for n in numbers:
-        hits = [i for i, k in enumerate(keys) if k in evidence.get(n, set())]
-        if len(hits) != 1:
-            return positional
-        choice.append(hits[0])
-    return choice if len(set(choice)) == len(choice) else positional
+    keys = [{(it,)} if wrap else {it} for it in items]
+    return _evidence_order(numbers, keys, evidence) or list(range(len(numbers)))
+
+
+def _evidence_order(numbers: list[str], keys: list[set], evidence: dict[str, set], eliminate: bool = False) -> list[int] | None:
+    """The item each number takes when the evidence decides it (an item matches a number when one of its keys is in
+    the number's evidence), one distinct item per number; None when the evidence does not decide every number.
+
+    Without `eliminate`, every number must match exactly one item. With it, the evidence is propagated: a number
+    left with one untaken matching item takes it, and a last open number takes the last open item unless its own
+    evidence names another item. With `eliminate`, an entry may also print more items than numbers (an item cited for
+    a principle the entry does not list): every number must then be settled by its own evidence, and no item left over
+    may match any number's evidence."""
+    extra = len(keys) > len(numbers) and eliminate
+    if len(numbers) < 2 or (len(keys) != len(numbers) and not extra):
+        return None
+    cand = [{i for i, k in enumerate(keys) if k & evidence.get(n, set())} for n in numbers]
+    if not eliminate:
+        if any(len(c) != 1 for c in cand):
+            return None
+        choice = [next(iter(c)) for c in cand]
+        return choice if len(set(choice)) == len(choice) else None
+    choice: list[int | None] = [None] * len(numbers)
+    progress = True
+    while progress and None in choice:
+        progress = False
+        taken = {c for c in choice if c is not None}
+        open_pos = [p for p in range(len(numbers)) if choice[p] is None]
+        for p in open_pos:
+            left = cand[p] - taken
+            if len(left) == 1:
+                choice[p] = next(iter(left))
+                progress = True
+                break
+        if not progress and len(open_pos) == 1 and not extra:
+            choice[open_pos[0]] = next(iter(set(range(len(keys))) - taken))
+            progress = True
+    if None in choice or len(set(choice)) != len(choice):
+        return None
+    if any(cand[p] and choice[p] not in cand[p] for p in range(len(numbers))):
+        return None  # a number whose own evidence names other items cannot take the remainder
+    if extra and any(i not in choice and i in c for c in cand for i in range(len(keys))):
+        return None  # an item left over that a number's evidence also names: which of the two is its own is not settled
+    return choice
+
+
+def own_paragraphs(numbers: list[str], block, ref_order: list[int], confirmed: bool) -> list[int] | None:
+    """A shared row that prints one sentence per number, each closed by its own reference: when the pairing of
+    numbers and references is confirmed by the numbers' other listings, each number takes the paragraph its
+    reference closes (the index of that paragraph, per number). None when the row is not built that way or the
+    pairing is only positional: every number then keeps the whole row, as printed."""
+    n = len(numbers)
+    pr = getattr(block, "paragraph_references", None) or []
+    if not confirmed or n < 2 or len(block.wording_paragraphs) != n or len(block.references) != n or len(pr) != n:
+        return None
+    if any(len(refs) != 1 for refs in pr) or sorted(refs[0] for refs in pr) != list(range(n)):
+        return None
+    paragraph_of = {refs[0]: p for p, refs in enumerate(pr)}
+    return [paragraph_of[ref_order[pos]] for pos in range(n)]
 
 
 def _evidence_agrees(numbers: list[str], block, evidence: dict[str, set]) -> bool:
@@ -291,6 +396,7 @@ def build_principles(parse: IndexParse, volume_id: str) -> tuple[dict[str, Princ
     # label each number carries where the index lists it alone
     ruling_evidence: dict[str, set[tuple[str, str]]] = {}
     label_evidence: dict[str, set[str]] = {}
+    rulings_starts = rulings_index_starts(parse)
     for block in parse.blocks:
         nums = [k for k in (number_key(n) for n in block.numbers) if k]
         if len(nums) == 1:
@@ -301,37 +407,63 @@ def build_principles(parse: IndexParse, volume_id: str) -> tuple[dict[str, Princ
         for n in block.numbers:
             if number_key(n) is None:
                 review.append({"issue_type": "number", "location": block.loc, "observed": n, "note": "non-numeric principle number"})
-        ref_order = _pair_by_evidence(numbers, [(r.number, r.year_hijri) for r in block.references], ruling_evidence)
         label_order = _pair_by_evidence(numbers, list(block.labels), {n: {(l,) for l in v} for n, v in label_evidence.items()}, wrap=True)
+        # the volume's rulings index is independent evidence: the ruling it places on each number's printed page
+        index_keys = [ref_keys(r) for r in block.references]
+        index_evidence = ({n: rulings_on_page(rulings_starts, block.labels[label_order[pos]]) for pos, n in enumerate(numbers)}
+                          if len(block.labels) == len(numbers) else {})
+        by_index = _evidence_order(numbers, index_keys, index_evidence, eliminate=True) if index_evidence else None
+        ref_order = by_index or _pair_by_evidence(numbers, [(r.number, r.year_hijri) for r in block.references], ruling_evidence)
+        # a pairing the rulings index contradicts (a number whose page carries another of the entry's rulings) is not
+        # published: the references are recorded unpaired, as when their count differs from the number count
+        # a row printing more references than numbers is paired only when the rulings index settles every number
+        extra_refs = [block.references[i] for i in range(len(block.references)) if by_index is not None and i not in by_index]
+        paired = (len(block.references) == len(numbers) > 1 or (by_index is not None and len(block.references) > len(numbers))) and not (by_index is None and any(
+            any(k & index_evidence.get(n, set()) for k in index_keys) and not index_keys[ref_order[pos]] & index_evidence.get(n, set())
+            for pos, n in enumerate(numbers)))
+        confirmed = paired and (by_index is not None or ref_order != list(range(len(numbers))) or _evidence_agrees(numbers, block, ruling_evidence))
+        own = own_paragraphs(numbers, block, ref_order, confirmed)
         for pos, number in enumerate(numbers):
             label = block.labels[label_order[pos]] if len(block.labels) == len(numbers) else None
-            refs = [block.references[ref_order[pos]]] if len(block.references) == len(numbers) and len(numbers) > 1 else list(block.references)
+            refs = [block.references[ref_order[pos]]] if paired else list(block.references)
             pairing = None
-            if len(numbers) > 1:
+            if len(numbers) > 1 and block.references and not paired:
+                pairing = "references_unpaired"  # no pairing is published, whatever the other listings suggest
+            elif len(numbers) > 1:
                 by_evidence = ref_order != list(range(len(numbers))) or label_order != list(range(len(numbers)))
-                pairing = "confirmed_by_other_facets" if by_evidence or _evidence_agrees(numbers, block, ruling_evidence) else "positional"
+                pairing = ("confirmed_by_rulings_index" if by_index is not None else
+                           "confirmed_by_other_facets" if by_evidence or _evidence_agrees(numbers, block, ruling_evidence) else "positional")
             label_of.setdefault(number, set())
             if label:
                 label_of[number].add(label)
+            # a shared row of one sentence per number (each closed by its own reference): the number's own sentence
+            # and reference only; otherwise the whole row with every reference printed in it
+            line_refs = refs if own is not None else list(block.references)
             facet = Facet(
                 facet=0, block_index=bi, entry_kind=block.kind, title_ar=block.title_ar, title_basis=block.title_basis,
                 hierarchy=hierarchy_list(block), page_label=label, references=refs,
                 shared_with=[n for n in numbers if n != number], pairing_basis=pairing,
                 heading_locations=[l.loc for l in block.opener_lines + block.title_lines],
-                text_locations=[l.loc for l in block.wording_lines],
-                reference_locations=sorted({r.loc for r in block.references}, key=_loc_key),  # every reference printed in the facet's reference line
+                text_locations=list(block.paragraph_locs[own[pos]]) if own is not None else [l.loc for l in block.wording_lines],
+                reference_locations=sorted({r.loc for r in line_refs}, key=_loc_key),  # every reference printed in the facet's reference line
                 number_locations=[l.loc for l in block.number_lines + block.label_lines],
-                wording_paragraphs=list(block.wording_paragraphs),
-                reference_line=" ".join(r.ref_ar for r in block.references), see_also_text=block.see_also_text,
+                wording_paragraphs=[block.wording_paragraphs[own[pos]]] if own is not None else list(block.wording_paragraphs),
+                reference_line=" ".join(r.ref_ar for r in line_refs), see_also_text=block.see_also_text,
                 see_also_target=None, see_also_path_ar=_see_also_path(block.see_also_text), wrap_joins=list(block.wrap_joins), page=block.page,
                 file=parse.file,
             )
             p = principles.setdefault(number, Principle(number))
             facet.facet = len(p.facets) + 1
             p.facets.append(facet)
-        if len(numbers) > 1 and len(block.references) not in (len(numbers), 0):
+        if paired and extra_refs:
+            review.append({"issue_type": "reference", "location": block.loc, "observed": " ".join(r.ref_ar for r in extra_refs),
+                           "note": "reference(s) printed in a shared row whose rulings index pages are those of none of its numbers; "
+                                   "kept in the row's reference line, cited by none of its principles", "notice": True,
+                           "affected_ids": [principle_id(volume_id, n) for n in numbers]})
+        if len(numbers) > 1 and block.references and not paired:
             review.append({"issue_type": "reference", "location": block.loc, "observed": " ".join(r.ref_ar for r in block.references),
-                           "note": "reference count differs from the number count; references recorded unpaired", "notice": True,
+                           "note": "reference count differs from the number count; references recorded unpaired" if len(block.references) != len(numbers)
+                           else "the rulings index contradicts the printed order of the references; references recorded unpaired", "notice": True,
                            "affected_ids": [principle_id(volume_id, n) for n in numbers]})
     for number, labels in label_of.items():
         p = principles[number]
@@ -363,7 +495,7 @@ def build_principles(parse: IndexParse, volume_id: str) -> tuple[dict[str, Princ
             p.open_issues.append(item)
         for f in p.facets:
             for r in f.references:
-                if letter_slug_of_prefix(r.prefix_ar) is None:
+                if r.prefix_ar and letter_slug_of_prefix(r.prefix_ar) is None:
                     item = {"issue_type": "reference", "location": r.loc, "observed": r.ref_ar,
                             "note": "ruling-reference prefix outside the fixed transliteration table; no ref_id minted",
                             "affected_ids": [principle_id(volume_id, number)]}

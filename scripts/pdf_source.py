@@ -87,13 +87,24 @@ def normalize_text(text: str) -> str:
 
 _ARABIC_LETTER = "[\u0621-\u063a\u0641-\u064a]"
 _TATWEEL_RUN = re.compile(rf"(?<={_ARABIC_LETTER})\u0640+(?={_ARABIC_LETTER})")
+# the Hijri abbreviation «هـ» (also a ruling-reference prefix «هـ/»): an «ه» that starts its token, then a kashida run
+_ABBREVIATION_KASHIDA = re.compile(r"(?:(?<=[\s/(0-9])|^)\u0647\u0640{2,}")
 
 
 def strip_decorative_tatweel(text: str) -> tuple[str, int]:
     """Section 4: remove a run of U+0640 only between two Arabic letters, unless the
     run follows a «ه» that is preceded by a digit, a space, a slash, or the line start
-    (the Hijri abbreviation «هـ»).  Returns the text and the number of runs removed."""
+    (the Hijri abbreviation «هـ»).  The kashida of that abbreviation is one U+0640 however many tatweel glyphs the
+    typesetter drew for it (they abut as one stroke): a longer run is cut to one and counted as a removed run.
+    Returns the text and the number of runs removed."""
     removed = 0
+
+    def one_kashida(m):
+        nonlocal removed
+        removed += 1
+        return "\u0647\u0640"
+
+    text = _ABBREVIATION_KASHIDA.sub(one_kashida, text)
 
     def repl(m):
         nonlocal removed
@@ -169,6 +180,7 @@ class FontMaps:
     # base name -> glyph id -> text taken from a configured reference font whose outline for that glyph id is
     # byte-identical (fonts[].same_font_as); consulted only after the document's own CMaps
     reference: dict[str, dict[int, str]] = field(default_factory=dict)
+    ink: dict[int, dict[int, tuple[float, float]]] = field(default_factory=dict)  # xref -> glyph id -> outline x extent (em)
 
     def shared(self, base: str) -> list[FontObject]:
         return [f for f in self.fonts.values() if f.base == base]
@@ -212,6 +224,9 @@ def load_font_maps(doc: pymupdf.Document, references: dict[str, dict[int, str]] 
                     except Exception:  # pragma: no cover - defensive
                         cmap = {}
                     kind = "identity" if "Identity" in (encoding or "") else "simple"
+                    if kind == "simple":
+                        # a simple font's ToUnicode is keyed by character code, while the text trace reports glyph ids
+                        cmap = simple_font_glyph_texts(doc, xref, cmap)
                 fonts[xref] = FontObject(xref, base, name, encoding or "", cmap, kind)
             fonts[xref].pages.append(pno)
             page_fonts.setdefault(base, [])
@@ -219,6 +234,112 @@ def load_font_maps(doc: pymupdf.Document, references: dict[str, dict[int, str]] 
                 page_fonts[base].append(xref)
         by_page[pno] = page_fonts
     return FontMaps(fonts, by_page, dict(references or {}))
+
+
+# ----------------------------------------------------------------------------
+# Simple (single-byte) fonts: character codes to glyph ids
+# ----------------------------------------------------------------------------
+
+_BASE_ENCODING_CODECS = {"WinAnsiEncoding": "cp1252", "MacRomanEncoding": "mac_roman"}
+
+
+def _encoding_glyph_names(doc: pymupdf.Document, xref: int) -> dict[int, str]:
+    """Glyph name of each character code of a simple font: its base encoding (WinAnsi, MacRoman or Standard) with
+    the /Differences of an encoding dictionary applied (PDF 32000-1, 9.6.6)."""
+    from fontTools.agl import UV2AGL
+    from fontTools.encodings.StandardEncoding import StandardEncoding
+
+    kind, val = doc.xref_get_key(xref, "Encoding")
+    base, differences = "StandardEncoding", ""
+    if kind == "name":
+        base = val.lstrip("/")
+    elif kind == "xref":
+        enc = int(val.split()[0])
+        b = doc.xref_get_key(enc, "BaseEncoding")
+        if b[0] == "name":
+            base = b[1].lstrip("/")
+        differences = doc.xref_get_key(enc, "Differences")[1]
+    elif kind == "dict":  # an encoding dictionary written inline in the font dictionary
+        m = re.search(r"/BaseEncoding\s*/([^\s/\[\]<>]+)", val)
+        if m:
+            base = m.group(1)
+        m = re.search(r"/Differences\s*\[([^\]]*)\]", val)
+        differences = m.group(1) if m else ""
+    names: dict[int, str] = {}
+    if base in _BASE_ENCODING_CODECS:
+        for code in range(256):
+            try:
+                ch = bytes([code]).decode(_BASE_ENCODING_CODECS[base])
+            except UnicodeDecodeError:
+                continue
+            if ord(ch) in UV2AGL:
+                names[code] = UV2AGL[ord(ch)]
+    else:
+        names = {code: n for code, n in enumerate(StandardEncoding) if n != ".notdef"}
+    code = None
+    for tok in re.findall(r"/[^\s/\[\]]+|\d+", differences or ""):
+        if tok.startswith("/"):
+            if code is not None:
+                names[code] = tok[1:]
+                code += 1
+        else:
+            code = int(tok)
+    return names
+
+
+def _program_glyph_ids(doc: pymupdf.Document, xref: int) -> dict[str, int]:
+    """Glyph id of each glyph name of the embedded program of a simple font (bare CFF charset, or the glyph order of
+    an OpenType/TrueType program); empty when no program is embedded or it cannot be read."""
+    import io
+
+    try:
+        _n, ext, _t, buf = doc.extract_font(xref)
+        if not buf:
+            return {}
+        if ext == "cff":
+            from fontTools.cffLib import CFFFontSet
+
+            cff = CFFFontSet()
+            cff.decompile(io.BytesIO(buf), None)
+            order = list(cff[cff.fontNames[0]].charset)
+        else:
+            from fontTools.ttLib import TTFont
+
+            order = TTFont(io.BytesIO(buf), lazy=True).getGlyphOrder()
+    except Exception:  # pragma: no cover - an unreadable program: no glyph id is proven
+        return {}
+    out: dict[str, int] = {}
+    for gid, name in enumerate(order):
+        out.setdefault(name, gid)
+    return out
+
+
+def simple_font_glyph_texts(doc: pymupdf.Document, xref: int, code_texts: dict[int, str]) -> dict[int, str]:
+    """Re-key the ToUnicode texts of a simple font from character codes to glyph ids: code -> glyph name (the
+    font's encoding) -> glyph id (its embedded program). A code whose glyph is not in the program is left out, and so
+    is a glyph id reached by two codes of different text. Without a readable program (a Type3 font, whose glyphs are
+    drawing procedures and whose text trace reports the character code; an unembedded or unreadable program) no
+    glyph id can be proven, and the map stays keyed by character code as the ToUnicode CMap gives it."""
+    ids = _program_glyph_ids(doc, xref)
+    if not ids:
+        return dict(code_texts)
+    if doc.xref_get_key(xref, "Encoding")[0] == "null":
+        # no /Encoding: the program's built-in encoding applies (PDF 32000-1, 9.6.6.2), not StandardEncoding; it is
+        # not proven here, so the map stays keyed by character code
+        return dict(code_texts)
+    names = _encoding_glyph_names(doc, xref)
+    out: dict[int, str] = {}
+    clash: set[int] = set()
+    for code, text in code_texts.items():
+        gid = ids.get(names.get(code, ""))
+        if gid is None or gid == 0:
+            continue
+        if gid in out and out[gid] != text:
+            clash.add(gid)
+        out.setdefault(gid, text)
+    for gid in clash:
+        out.pop(gid, None)
+    return out
 
 
 # ----------------------------------------------------------------------------
@@ -261,6 +382,49 @@ def outline_hashes(doc: pymupdf.Document, base: str) -> dict[int, str]:
     for gid in conflict:
         out.pop(gid, None)
     return out
+
+
+def glyph_ink_extents(doc: pymupdf.Document, xref: int) -> dict[int, tuple[float, float]]:
+    """Horizontal extent of each drawn glyph of the embedded TrueType program `xref`, in em units from the glyph
+    origin (xMin/unitsPerEm, xMax/unitsPerEm). A zero-advance mark is drawn away from its origin (the pen position
+    between two letters): only its outline shows the letter it stands on. {} for a program that is not TrueType."""
+    import io
+
+    from fontTools.ttLib import TTFont
+
+    try:
+        _n, ext, _t, buf = doc.extract_font(xref)
+        if ext != "ttf" or not buf:
+            return {}
+        tt = TTFont(io.BytesIO(buf), lazy=True)
+        glyf, upm = tt["glyf"], float(tt["head"].unitsPerEm)
+        out: dict[int, tuple[float, float]] = {}
+        for gid, gname in enumerate(tt.getGlyphOrder()):
+            g = glyf[gname]
+            if g.numberOfContours == 0:
+                continue
+            g.recalcBounds(glyf)
+            out[gid] = (g.xMin / upm, g.xMax / upm)
+    except Exception:  # pragma: no cover - defensive: an unreadable program gives no evidence
+        return {}
+    return out
+
+
+def _mark_ink(doc: pymupdf.Document, fm: FontMaps, glyphs: list[Glyph], horizontal: set[int]) -> None:
+    """Page x extent of the outline of each zero-width mark drawn in a horizontal run, when every embedded program
+    of its font on the page draws that glyph id with the same extent."""
+    for g in glyphs:
+        if not (g.is_mark and g.is_zero_width and g.seq in horizontal):
+            continue
+        found = set()
+        for xref in fm.by_page.get(g.page, {}).get(g.font, []):
+            if xref not in fm.ink:
+                fm.ink[xref] = glyph_ink_extents(doc, xref)
+            if g.gid in fm.ink[xref]:
+                found.add(fm.ink[xref][g.gid])
+        if len(found) == 1:
+            lo, hi = next(iter(found))
+            g.ink_x0, g.ink_x1 = g.ox + lo * g.size, g.ox + hi * g.size
 
 
 def empty_glyph_advances(doc: pymupdf.Document, base: str) -> dict[int, int]:
@@ -429,6 +593,8 @@ class Glyph:
     status: str = "cmap"
     note: str = ""
     cell: tuple[int, int] | None = None  # (row, col) once assigned to a table cell
+    ink_x0: float | None = None  # x extent of a zero-width mark's outline (glyph_ink_extents), when known
+    ink_x1: float | None = None
 
     @property
     def width(self) -> float:
@@ -508,16 +674,31 @@ def build_repairs(config_fonts: Iterable[dict]) -> dict[tuple[str, int], RepairR
     return repairs
 
 
-def resolve_glyph_text(fm: FontMaps, pno: int, font: str, gid: int) -> tuple[str | None, str]:
-    """Return (text, status) for a glyph from the CMaps, without repairs."""
+def _traced_agrees(traced: str, text: str) -> bool:
+    """The text the PDF engine decoded for a glyph agrees with a CMap text: equal, or, for a ligature glyph whose CMap
+    text has several characters, the engine reports its first character only."""
+    return bool(traced) and (text == traced or (len(text) > 1 and text[0] == traced))
+
+
+def resolve_glyph_text(fm: FontMaps, pno: int, font: str, gid: int, traced: str = "") -> tuple[str | None, str]:
+    """Return (text, status) for a glyph from the CMaps, without repairs. `traced` is the text the PDF engine decoded
+    for the glyph through the font object that drew it; it only chooses among the page's objects, never adds text."""
     xrefs = fm.by_page.get(pno, {}).get(font, [])
     own = [fm.fonts[x] for x in xrefs]
     if len(own) > 1:
         # two objects of one font on a page (e.g. two subsets): resolved when every object that maps the glyph
         # gives the same usable text
-        found = {o.cmap.get(gid) for o in own} - {None}
-        if len(found) == 1 and not is_pua(next(iter(found))) and REPLACEMENT not in next(iter(found)):
+        texts = [o.cmap.get(gid) for o in own]
+        found = set(texts) - {None}
+        # an object without an entry for the glyph may be the one that drew it: the only text found is then taken
+        # only when the decoded text agrees with it (or none was decoded), never over a different decoded text
+        agreeing = [t for t in found if _traced_agrees(traced, t)]
+        if (len(found) == 1 and not is_pua(next(iter(found))) and REPLACEMENT not in next(iter(found))
+                and (None not in texts or not traced or agreeing)):
             return next(iter(found)), "cmap"
+        # objects that disagree: the one whose own map gives the text decoded for this very glyph drew it
+        if len(agreeing) == 1 and not is_pua(agreeing[0]) and REPLACEMENT not in agreeing[0]:
+            return agreeing[0], "cmap_drawing_object"
         return None, "unresolved:ambiguous_font_object"
     text = own[0].cmap.get(gid) if own else None
     if text is not None and not is_pua(text) and REPLACEMENT not in text:
@@ -547,9 +728,12 @@ def page_glyphs(doc: pymupdf.Document, pno: int, fm: FontMaps, repairs: dict[tup
     seq = 0
     seen: set[tuple] = set()
     visible = page.cropbox
+    horizontal: set[int] = set()
     for span in page.get_texttrace():
         font = page_font_name(fm, pno, font_base(span["font"]))
         size = float(span["size"])
+        dx, dy = span.get("dir", (1.0, 0.0))
+        upright = abs(dx - 1.0) < 1e-3 and abs(dy) < 1e-3
         for ch in span["chars"]:
             uni, gid, origin, bbox = ch
             seq += 1
@@ -563,17 +747,21 @@ def page_glyphs(doc: pymupdf.Document, pno: int, fm: FontMaps, repairs: dict[tup
                 rule = repairs[(font, gid)]
                 text, status = rule.text, "repair:" + rule.role
             else:
-                text, status = resolve_glyph_text(fm, pno, font, gid)
+                text, status = resolve_glyph_text(fm, pno, font, gid, chr(uni) if 0 < uni < 0x110000 else "")
                 if text is None:
                     text = REPLACEMENT
             if text == " ":
                 status = "space"
             glyphs.append(Glyph(pno, seq, font, gid, uni, text, float(bbox[0]), float(bbox[1]), float(bbox[2]),
                                 float(bbox[3]), float(origin[0]), float(origin[1]), size, int(span["bidi_lvl"]), status))
+            if upright:
+                horizontal.add(seq)
     glyphs += _vector_bullets(page, pno, glyphs, seq)
+    _mark_ink(doc, fm, glyphs, horizontal)
     _drop_continuations(glyphs)
     if settings.drop_overlapping_spaces:
         _drop_overlapping_spaces(glyphs)
+        _drop_covered_spaces(glyphs)
     _compose_hamza(glyphs, settings)
     _drop_tails(glyphs, settings)
     return glyphs
@@ -621,17 +809,45 @@ def _vector_bullets(page: pymupdf.Page, pno: int, glyphs: list[Glyph], seq: int)
 
 def _drop_overlapping_spaces(glyphs: list[Glyph]) -> None:
     """Two space glyphs drawn over each other on one baseline are one space (a
-    typesetting artifact of the sample: the second starts inside the first)."""
-    spaces = [g for g in glyphs if g.text == " "]
-    spaces.sort(key=lambda g: (round(g.oy, 1), g.x0))
-    prev: Glyph | None = None
+    typesetting artifact of the sample: the second starts inside the first).
+    Spaces are taken left to right and each is compared with the spaces already
+    kept on its own baseline, so lines whose baselines differ by less than a
+    point (neighbouring table cells) never drop each other's spaces."""
+    spaces = sorted((g for g in glyphs if g.text == " "), key=lambda g: (g.x0, g.seq))
+    kept: list[Glyph] = []
     for g in spaces:
-        if prev is not None and abs(prev.oy - g.oy) <= 1.0 and g.x0 < prev.x1 - 0.05:
+        prev = next((p for p in reversed(kept) if abs(p.oy - g.oy) <= 1.0 and p.x0 - 0.05 <= g.x0 < p.x1 - 0.05), None)
+        if prev is not None:
             g.text = ""
             g.status = "drop:duplicate_space"
             g.note = f"overlaps the space glyph {prev.seq}"
             continue
-        prev = g
+        kept.append(g)
+
+
+def _drop_covered_spaces(glyphs: list[Glyph], tol: float = 0.05) -> None:
+    """A space glyph drawn wholly inside the box of a drawn glyph on its baseline (the glyph set after it
+    was moved back over it) adds no visible gap. When another space glyph that no glyph
+    covers touches it, that space alone makes the printed gap, and the covered one is dropped; a covered
+    space without such a neighbour is kept, so a printed word gap is never lost. Two spaces drawn side by
+    side in the open stay two spaces."""
+    ink = [g for g in glyphs if g.text.strip() and not g.dropped and not g.is_zero_width]
+    spaces = [g for g in glyphs if g.text == " "]
+
+    def cover(s: Glyph) -> Glyph | None:
+        return next((i for i in ink if abs(i.oy - s.oy) <= 1.0 and i.x0 - tol <= s.x0 and s.x1 <= i.x1 + tol), None)
+
+    covered = {s.seq: cover(s) for s in spaces}
+    for s in spaces:
+        over = covered[s.seq]
+        if over is None:
+            continue
+        mate = next((t for t in spaces if t is not s and t.text == " " and covered[t.seq] is None and abs(t.oy - s.oy) <= 1.0
+                     and (abs(t.x1 - s.x0) <= tol or abs(s.x1 - t.x0) <= tol)), None)
+        if mate is not None:
+            s.text = ""
+            s.status = "drop:covered_space"
+            s.note = f"inside glyph {over.seq}; space glyph {mate.seq} makes the gap"
 
 
 def _drop_continuations(glyphs: list[Glyph]) -> None:
@@ -757,6 +973,16 @@ def _is_digit_glyph(g: Glyph) -> bool:
     return t != "" and all(c in DIGITS or ("A" <= c <= "Z") or ("a" <= c <= "z") for c in t)
 
 
+def _closes_quote(tokens: list[Glyph | None], settings: ReaderSettings) -> bool:
+    """The straight quote last in `tokens` (right-to-left order) closes a quotation: it is set against the word it
+    follows (the glyph before it is no space and stands within a word gap of it). A quote opening a line, or set
+    after a space or a word gap, opens one: the gap after an opening quote is side-bearing, not a word space."""
+    if len(tokens) < 2 or tokens[-2] is None or tokens[-2].text == " ":
+        return False
+    before, quote = tokens[-2], tokens[-1]
+    return before.x0 - quote.x1 <= settings.space_gap_ratio * max(before.size, quote.size)
+
+
 def _line_tokens(cluster: list[Glyph], settings: ReaderSettings) -> list[Glyph | None]:
     """Right-to-left glyph order with None where a space must be inserted, then
     digit runs (optionally joined by the configured joiners) restored to reading order."""
@@ -768,7 +994,8 @@ def _line_tokens(cluster: list[Glyph], settings: ReaderSettings) -> list[Glyph |
             gap = prev.x0 - g.x1
             # typographic spacing around punctuation is not a word space: a space is inserted from
             # geometry only between two word glyphs (letters or digits)
-            if gap > settings.space_gap_ratio * max(g.size, prev.size) and _is_word_glyph(g) and (_is_word_glyph(prev) or prev.text in ":،؛.)"):
+            if gap > settings.space_gap_ratio * max(g.size, prev.size) and _is_word_glyph(g) and (
+                    _is_word_glyph(prev) or prev.text in ":،؛.)" or (prev.text == '"' and _closes_quote(tokens, settings))):
                 tokens.append(None)
         if g.text != "":
             tokens.append(g)
@@ -797,11 +1024,38 @@ def _line_tokens(cluster: list[Glyph], settings: ReaderSettings) -> list[Glyph |
     return out
 
 
+def _mark_x(m: Glyph) -> float:
+    """Where a mark stands: the middle of its outline when known (a zero-width mark is drawn away from its origin),
+    else its origin (zero width) or the middle of its box."""
+    if m.ink_x0 is not None and m.ink_x1 is not None:
+        return (m.ink_x0 + m.ink_x1) / 2
+    return m.ox if m.is_zero_width else (m.x0 + m.x1) / 2
+
+
+def _with_marks(base: Glyph, marks: list[Glyph]) -> str:
+    """The base glyph's text with its marks. A glyph of several Arabic letters (a ligature such as «لم» or «ين») is
+    divided into equal parts right to left, one per letter in logical order, and each mark follows the letter whose
+    part holds the mark's x; any other glyph takes its marks after its whole text."""
+    letters = [i for i, c in enumerate(base.text) if c not in COMBINING_MARKS]
+    if len(letters) < 2 or base.is_zero_width or not all("\u0600" <= base.text[i] <= "\u06ff" for i in letters):
+        return base.text + "".join(m.text for m in marks)
+    part = base.width / len(letters)
+    after: dict[int, list[str]] = {}
+    for m in marks:
+        k = min(len(letters) - 1, max(0, int((base.x1 - _mark_x(m)) / part)))
+        after.setdefault(k, []).append(m.text)
+    out = []
+    for k, i in enumerate(letters):
+        end = letters[k + 1] if k + 1 < len(letters) else len(base.text)
+        out.append(base.text[i:end] + "".join(after.get(k, [])))
+    return base.text[:letters[0]] + "".join(out)
+
+
 def _attach_marks(cluster: list[Glyph], marks: list[Glyph]) -> dict[int, list[Glyph]]:
     attached: dict[int, list[Glyph]] = {}
     for m in marks:
         best, best_d = None, None
-        mx = m.ox if m.is_zero_width else (m.x0 + m.x1) / 2
+        mx = _mark_x(m)
         letters = [b for b in cluster if b.text not in ("", " ") and any("\u0600" <= c <= "\u06ff" for c in b.text)]
         for margin in (0.0, 0.5):
             for b in letters or [b for b in cluster if b.text not in ("", " ")]:
@@ -852,16 +1106,14 @@ def form_lines(glyphs: list[Glyph], settings: ReaderSettings | None = None, cell
                 pieces.append(" ")
                 gap_spaces += 1
                 continue
-            pieces.append(t.text)
+            pieces.append(_with_marks(t, attached.get(t.seq, [])))
             logical.append(t)
-            for m in attached.get(t.seq, []):
-                pieces.append(m.text)
-                logical.append(m)
+            logical.extend(attached.get(t.seq, []))
         text = "".join(pieces).replace("\u00a0", " ").strip()  # NBSP -> space and trimming only (section 4)
         text, tatweel_removed = strip_decorative_tatweel(text)
         fonts: dict[str, int] = {}
         for g in cluster:
-            if g.text != " ":
+            if g.text != " " and g.status != "drop:tail":  # a silent tail is not a drawn letter of the line
                 fonts[g.font] = fonts.get(g.font, 0) + 1
         unresolved = sum(1 for g in logical if g.unresolved) + sum(1 for m in cluster_marks.get(k, []) if m.unresolved)
         lines.append(Line(cluster[0].page, logical, normalize_text(text), min(g.x0 for g in cluster), min(g.y0 for g in cluster),
@@ -892,9 +1144,12 @@ def _is_white(color) -> bool:
     return color is not None and all(c >= 0.98 for c in color)
 
 
-def page_rulings(page: pymupdf.Page, min_len: float = 20.0) -> list[Ruling]:
-    """Visible (non-white) straight strokes long enough to be table rulings."""
+def page_rulings(page: pymupdf.Page, min_len: float = 20.0, join_tol: float = 1.5) -> list[Ruling]:
+    """Visible (non-white) straight strokes long enough to be table rulings.  A shorter stroke is a piece of a
+    rule when it is collinear with an accepted rule and touches it, or touches a piece already joined to it: a
+    rule drawn cell by cell keeps its piece beside a row lower than the minimum length (a one-line row)."""
     rulings: list[Ruling] = []
+    short: list[Ruling] = []
     pno = page.number + 1
     for d in page.get_drawings():
         color = d.get("color")
@@ -905,18 +1160,30 @@ def page_rulings(page: pymupdf.Page, min_len: float = 20.0) -> list[Ruling]:
         width = float(d.get("width") or 0.0)
         for item in d["items"]:
             kind = item[0]
+            seg = None
             if kind == "l":
                 p1, p2 = item[1], item[2]
-                if abs(p1.y - p2.y) < 0.6 and abs(p1.x - p2.x) >= min_len:
-                    rulings.append(Ruling(pno, "h", (p1.y + p2.y) / 2, min(p1.x, p2.x), max(p1.x, p2.x), dashed, width, tuple(color)))
-                elif abs(p1.x - p2.x) < 0.6 and abs(p1.y - p2.y) >= min_len:
-                    rulings.append(Ruling(pno, "v", (p1.x + p2.x) / 2, min(p1.y, p2.y), max(p1.y, p2.y), dashed, width, tuple(color)))
+                if abs(p1.y - p2.y) < 0.6 and abs(p1.x - p2.x) > 0:
+                    seg = Ruling(pno, "h", (p1.y + p2.y) / 2, min(p1.x, p2.x), max(p1.x, p2.x), dashed, width, tuple(color))
+                elif abs(p1.x - p2.x) < 0.6 and abs(p1.y - p2.y) > 0:
+                    seg = Ruling(pno, "v", (p1.x + p2.x) / 2, min(p1.y, p2.y), max(p1.y, p2.y), dashed, width, tuple(color))
             elif kind == "re":
                 r = item[1]
-                if r.height < 1.5 and r.width >= min_len:
-                    rulings.append(Ruling(pno, "h", (r.y0 + r.y1) / 2, r.x0, r.x1, dashed, r.height, tuple(color)))
-                elif r.width < 1.5 and r.height >= min_len:
-                    rulings.append(Ruling(pno, "v", (r.x0 + r.x1) / 2, r.y0, r.y1, dashed, r.width, tuple(color)))
+                if r.height < 1.5 and r.width > r.height:
+                    seg = Ruling(pno, "h", (r.y0 + r.y1) / 2, r.x0, r.x1, dashed, r.height, tuple(color))
+                elif r.width < 1.5 and r.height > r.width:
+                    seg = Ruling(pno, "v", (r.x0 + r.x1) / 2, r.y0, r.y1, dashed, r.width, tuple(color))
+            if seg is not None:
+                (rulings if seg.end - seg.start >= min_len else short).append(seg)
+    joined = True
+    while short and joined:  # a chain of short pieces (several one-line rows in a row) joins piece by piece
+        joined = False
+        for s in list(short):
+            if any(a.orientation == s.orientation and abs(a.pos - s.pos) <= join_tol
+                   and s.start <= a.end + 3 * join_tol and s.end >= a.start - 3 * join_tol for a in rulings):
+                rulings.append(s)
+                short.remove(s)
+                joined = True
     return rulings
 
 
@@ -1017,8 +1284,8 @@ def segment_table(page_no: int, rulings: list[Ruling], glyphs: list[Glyph], sett
         rows.append(Row(page_no, len(rows), top.pos, bottom.pos, top.dashed, cells, not inner))
     outside: list[Glyph] = []
     for g in glyphs:
-        if g.dropped or g.text == "":
-            continue
+        if (g.dropped or g.text == "") and g.status != "drop:tail":
+            continue  # a silent tail glyph goes with its cell: form_lines measures the gap after a seen/sheen/sad/dad on it
         gx = g.ox if g.is_zero_width else (g.x0 + g.x1) / 2
         gy = g.oy
         placed = False

@@ -24,7 +24,18 @@ RE_LETTER = re.compile(r"^حرف\s*\(\s*(?P<letter>[ء-يـ]{1,2})\s*\)\s*:?\s*$
 RE_HEADER = {"المبدأ", "الرقم", "ص"}
 # a ruling reference: (prefix/number/year); the prefix is one letter, or two letters joined by «/» («د/س»), and the
 # number may follow the prefix after «/», a space, or directly («(أ/س2272/1437)»)
-RE_REF = re.compile(r"\(\s*(?P<prefix>[ء-ي]ـ?(?:\s*/\s*[ء-ي]ـ?)?)\s*(?:/\s*|\s+)?(?P<num>[0-9]+(?:-[0-9]+)?)\s*/\s*(?P<year>[0-9]{3,4})\s*\)")
+# The number is a digit group, a range («2771-2893») or several groups joined by «،» («(أ/3147، 2554/1441)»),
+# optionally led by letter groups and followed by further «/» groups (a ruling number of another series:
+# «(هـ/هـ37/ت/4/1422)», «(أ/ط101/158/1439)», «(ب/ط/ت/2/1440)», «(ب/س223/2/1433)»); the year may carry the Hijri «هـ»
+# («(ب/183/1441هـ)»). A ruling cited without a facet letter prints a plain number («(444/1439)»).
+_REF_LETTER = r"[ء-ي]ـ?"
+_REF_DIGITS = r"[0-9]+(?:\s*[-،]\s*[0-9]+)*"
+_REF_NUMBER = rf"(?:{_REF_LETTER}\s*/\s*)*{_REF_DIGITS}(?:\s*/\s*(?:{_REF_LETTER}|[0-9]+))*"
+RE_REF = re.compile(rf"\(\s*(?:(?P<prefix>{_REF_LETTER}(?:\s*/\s*{_REF_LETTER})?)\s*(?:/\s*|\s+)?(?P<num>{_REF_NUMBER})|(?P<plain>[0-9]+))"
+                    rf"\s*/\s*(?P<year>[0-9]{{3,4}})\s*(?:هـ)?\s*\)")
+# a reference wrapped over two lines of its cell: the opening part ends one line, the closing part begins the next
+RE_REF_OPEN = re.compile(r"\([^()]*$")
+RE_REF_CLOSE = re.compile(r"^[^()]*\)")
 RE_SEE_ALSO = re.compile(r"^راجع\s*:")
 RE_NUMBER_LIST = re.compile(r"^[0-9]+(?:\s*،\s*[0-9]+)*\s*،?\s*$")
 BULLET = "•"
@@ -46,6 +57,11 @@ class SourceLine:
     cls: str = "unclassified"
     note: str = ""
     tatweel_removed: int = 0
+    # geometry of a table-cell line, for the wrap test (None outside a cell): the room left between the line's end
+    # (its left end: the text runs right to left) and the cell's left rule, and the width the line's opening glyph
+    # and one space would take at the end of the line before it
+    room: float | None = None
+    lead: float | None = None
 
     @property
     def loc(self) -> str:
@@ -89,6 +105,8 @@ class EntryBlock:
     title_ar: str | None = None
     title_basis: str = "none"
     wording_paragraphs: list[str] = field(default_factory=list)
+    paragraph_references: list[list[int]] = field(default_factory=list)  # per paragraph: indices into references it closes with
+    paragraph_locs: list[list[str]] = field(default_factory=list)  # per paragraph: locations of its wording lines
     wrap_joins: list[str] = field(default_factory=list)
     reference_separations: list[str] = field(default_factory=list)  # wording lines whose trailing reference was separated
     references: list[RulingRef] = field(default_factory=list)
@@ -167,6 +185,61 @@ def _strip_marker(text: str) -> str:
 
 def _ends_with_colon(text: str) -> bool:
     return text.rstrip().endswith(":")
+
+
+def opener_end(texts: list[str], i: int) -> int | None:
+    """Index of the last line of the sub-topic opener that starts at line i: the first line ending with «:», or a
+    line ending with «.» that is followed directly by a title (an opener printed as a closed sentence,
+    «سابعاً/ مدة العقد.», above its own bullet title «• أثر ...:»). A title is a marker line whose run closes with
+    «:» within a few lines; a marker line whose run closes as a sentence is a dash item of the wording, so the
+    ordinal sentence above it is not ended there. None when the opener never closes."""
+    for j in range(i, len(texts)):
+        t = texts[j].rstrip()
+        if t.endswith(":"):
+            return j
+        if t.endswith(".") and j + 1 < len(texts) and _title_run_follows(texts, j + 1):
+            return j
+    return None
+
+
+def _title_run_follows(texts: list[str], k: int) -> bool:
+    """Line k opens a title: a marker line whose run (it and its wrapped lines, at most TITLE_MAX_LINES) ends with
+    «:» before any line closes as a sentence."""
+    if not RE_TITLE_MARKER.match(texts[k]):
+        return False
+    for q in range(k, min(len(texts), k + TITLE_MAX_LINES)):
+        t = texts[q].rstrip()
+        if t.endswith(":"):
+            return True
+        if t.endswith(".") or (q > k and RE_TITLE_MARKER.match(texts[q])):
+            return False
+    return False
+
+
+def outline_wraps(prev_text: str, prev_bold: float, text: str, bold: float) -> bool:
+    """A line of a full-width topic cell continues the outline item printed just above it in the same cell when
+    that item has not closed (no sentence end), the line opens no unit of its own, and it is set in the same weight
+    (a topic title is set in the title font)."""
+    return _is_wrap(prev_text, text) and abs(prev_bold - bold) < 0.5
+
+
+def title_source(blocks: list, block) -> int | None:
+    """For a row printed without a title or sub-topic opener (and not below a dashed rule), the index of the block
+    whose heading it takes: the nearest block above it in the same block chain (same letter, topic and sub-topic)
+    that carries a heading. Headings are printed in reading order, so that is the dash sub-heading when one stands
+    between the row and its bullet title, else the bullet title, else the sub-topic line; a row that took a heading
+    passes it on. One rule for every kind of row (a dash item, a «راجع» row, a plain sentence). None when no block
+    of the chain above it has a heading (its heading is then the first sentence of its wording, as before)."""
+    if block.title_ar is not None or block.opener_lines or not block.wording_lines or not blocks:
+        return None
+    section = (block.hierarchy.letter, block.hierarchy.topic, block.hierarchy.subtopic_title)
+    for k in range(len(blocks) - 1, -1, -1):
+        b = blocks[k]
+        if (b.hierarchy.letter, b.hierarchy.topic, b.hierarchy.subtopic_title) != section:
+            break
+        if b.title_ar is not None:
+            return k
+    return None
 
 
 def classify_page(table: ps.Table | None, lines: list[ps.Line], declared: str | None = None, has_images: bool = False,
@@ -277,10 +350,14 @@ def parse_index_file(doc: pymupdf.Document, file_name: str, fm: ps.FontMaps, rep
     def issue(kind: str, loc: str, text: str, note: str = "", options: list[str] | None = None) -> None:
         issues.append({"issue_type": kind, "location": loc, "observed": text, "note": note, "options": options or []})
 
-    def source_line(pno: int, row: int | None, col: int | None, k: int, l: ps.Line, cls: str = "unclassified") -> SourceLine:
+    def source_line(pno: int, row: int | None, col: int | None, k: int, l: ps.Line, cls: str = "unclassified",
+                    cell: ps.Cell | None = None) -> SourceLine:
         nonlocal tatweel_total
         tatweel_total += l.tatweel_removed
-        return SourceLine(pno, row, col, k, l.text, l.bold_ratio, l.gap_spaces, l.unresolved, cls, "", l.tatweel_removed)
+        sl = SourceLine(pno, row, col, k, l.text, l.bold_ratio, l.gap_spaces, l.unresolved, cls, "", l.tatweel_removed)
+        if cell is not None:
+            sl.room, sl.lead = _line_room(l, cell.x0), _lead_width(l, settings.space_gap_ratio)
+        return sl
 
     for pno in range(1, len(doc) + 1):
         page = doc[pno - 1]
@@ -396,6 +473,7 @@ def parse_index_file(doc: pymupdf.Document, file_name: str, fm: ps.FontMaps, rep
                 continue
             if r.full_width:
                 first_entry_on_page = False  # a titleless block after a letter or topic row is not a continuation
+                prev_outline = None  # the outline line printed just above, in this cell
                 for k, l in enumerate(r.cells[0].lines):
                     sl = source_line(pno, r.index, 0, k, l)
                     m = RE_LETTER.match(l.text)
@@ -404,11 +482,18 @@ def parse_index_file(doc: pymupdf.Document, file_name: str, fm: ps.FontMaps, rep
                         hier = Hierarchy(letter=m.group("letter"), letter_label=l.text)
                         current_topic = None
                         letters.append(LetterRecord(m.group("letter"), l.text, pno, r.index, sl.loc))
+                        prev_outline = None
                     elif RE_ORDINAL_LINE.match(l.text) and current_topic is not None:
                         sl.cls = "outline"
                         current_topic.outline.append(l.text)
                         current_topic.outline_locs.append(sl.loc)
+                        prev_outline = l
+                    elif prev_outline is not None and outline_wraps(current_topic.outline[-1], prev_outline.bold_ratio, l.text, l.bold_ratio):
+                        sl.cls = "outline"  # a wrapped outline item: one item, the wrap joined by one space (section 4)
+                        current_topic.outline[-1] = current_topic.outline[-1] + " " + l.text
+                        prev_outline = l
                     else:
+                        prev_outline = None
                         sl.cls = "topic"
                         if hier.letter is None:
                             issue("boundary", sl.loc, l.text, "topic row before any letter row")
@@ -420,14 +505,12 @@ def parse_index_file(doc: pymupdf.Document, file_name: str, fm: ps.FontMaps, rep
                     all_lines.append(sl)
                 continue
             c0, c1, c2 = r.cells[0], (r.cells[1] if len(r.cells) > 1 else None), (r.cells[2] if len(r.cells) > 2 else None)
-            lines0 = [source_line(pno, r.index, 0, k, l) for k, l in enumerate(c0.lines)]
+            lines0 = [source_line(pno, r.index, 0, k, l, cell=c0) for k, l in enumerate(c0.lines)]
             block = EntryBlock(pno, r.index, "entry", Hierarchy(**vars(hier)))
             i = 0
             if i < len(lines0) and RE_ORDINAL_LINE.match(lines0[i].text):
-                j = i
-                while j < len(lines0) and not _ends_with_colon(lines0[j].text):
-                    j += 1
-                if j < len(lines0):
+                j = opener_end([l.text for l in lines0], i)
+                if j is not None:
                     for q in range(i, j + 1):
                         lines0[q].cls = "subtopic_opener"
                         block.opener_lines.append(lines0[q])
@@ -464,22 +547,30 @@ def parse_index_file(doc: pymupdf.Document, file_name: str, fm: ps.FontMaps, rep
             if block.title_ar is None and block.hierarchy.subtopic_title and (block.opener_lines or bullet_wording):
                 block.title_ar = block.hierarchy.subtopic_title
                 block.title_basis = "subtopic_line"
-            for sl in lines0[i:]:
-                if RE_REF.fullmatch(sl.text.strip()) or (RE_REF.search(sl.text) and not RE_REF.sub("", sl.text).strip()):
+            split = split_references([sl.text for sl in lines0[i:]])
+            heads: dict[str, tuple[str, bool]] = {}
+            line_refs: list[tuple[SourceLine, int]] = []  # (line, number of references it opens), in printed order
+            for sl, (head, refs, parts) in zip(lines0[i:], split):
+                if parts and not head.strip():
                     sl.cls = "ruling_reference"
                     block.reference_lines.append(sl)
                 else:
                     sl.cls = "index_wording"
                     block.wording_lines.append(sl)
-            for sl in block.wording_lines + block.reference_lines:
-                for m in RE_REF.finditer(sl.text):
-                    block.references.append(RulingRef(m.group(0).strip(), re.sub(r"\s+", "", m.group("prefix")), m.group("num"), m.group("year"), sl.loc))
+                heads[sl.loc] = (head, bool(refs))
+                line_refs.append((sl, len(refs)))
+                # in printed order; a reference wrapped over two lines belongs to the line that opens it
+                for ref in refs:
+                    m = RE_REF.fullmatch(ref)
+                    block.references.append(RulingRef(ref, re.sub(r"\s+", "", m.group("prefix") or ""), m.group("num") or m.group("plain"),
+                                                      m.group("year"), sl.loc))
             # wording paragraphs: separate trailing references (logged), join layout wraps
             paragraphs: list[str] = []
+            line_paragraph: dict[int, int] = {}  # wording line k -> index of the paragraph it belongs to
             prev_had_reference = False
+            prev_sl: SourceLine | None = None
             for sl in block.wording_lines:
-                had_ref = bool(RE_REF.search(sl.text))
-                t = RE_REF.sub("", sl.text).rstrip()
+                t, had_ref = heads[sl.loc]
                 if had_ref:
                     block.reference_separations.append(sl.loc)
                 if re.search(r"[ء-ي][-–]$", t):
@@ -487,14 +578,28 @@ def parse_index_file(doc: pymupdf.Document, file_name: str, fm: ps.FontMaps, rep
                     issues[-1]["notice"] = True
                 if not t:
                     prev_had_reference = had_ref
+                    line_paragraph[sl.k] = len(paragraphs) - 1
                     continue
-                if paragraphs and not prev_had_reference and _is_wrap(paragraphs[-1], t):
+                if paragraphs and not prev_had_reference and _is_wrap(paragraphs[-1], t, _break_forced(prev_sl, sl)):
                     block.wrap_joins.append(f"{sl.loc} joined to previous line")
                     paragraphs[-1] = paragraphs[-1] + " " + t
                 else:
                     paragraphs.append(t)
+                line_paragraph[sl.k] = len(paragraphs) - 1
                 prev_had_reference = had_ref
+                prev_sl = sl
             block.wording_paragraphs = paragraphs
+            # the references each paragraph closes with: a reference printed at a line end closes that line's paragraph,
+            # a reference-only line closes the paragraph above it (same order as block.references)
+            block.paragraph_references = [[] for _ in paragraphs]
+            block.paragraph_locs = [[sl.loc for sl in block.wording_lines if line_paragraph.get(sl.k) == p] for p in range(len(paragraphs))]
+            ri = 0
+            for sl, n_refs in line_refs:
+                para = line_paragraph.get(sl.k, max((v for k2, v in line_paragraph.items() if k2 < sl.k), default=-1))
+                for _ in range(n_refs):
+                    if 0 <= para < len(paragraphs):
+                        block.paragraph_references[para].append(ri)
+                    ri += 1
             if paragraphs and RE_SEE_ALSO.match(paragraphs[0]):
                 block.kind = "see_also"
                 block.see_also_text = " ".join(paragraphs)
@@ -525,6 +630,12 @@ def parse_index_file(doc: pymupdf.Document, file_name: str, fm: ps.FontMaps, rep
                 block.continues_block = blocks.index(last_block_prev_page)
                 block.title_ar, block.title_basis = last_block_prev_page.title_ar, last_block_prev_page.title_basis
                 block.hierarchy = Hierarchy(**vars(last_block_prev_page.hierarchy))
+            elif (src := title_source(blocks, block)) is not None:
+                # a row without its own title under a heading printed above it in the same block chain: it takes the
+                # nearest one, as a row below a dashed rule does
+                block.kind = "sibling" if block.kind == "entry" else block.kind
+                block.continues_block = src
+                block.title_ar, block.title_basis = blocks[src].title_ar, blocks[src].title_basis
             elif block.title_ar is None:
                 issue("boundary", block.loc, " / ".join(l.text for l in lines0[:2]), "entry block without a title or sub-topic opener")
                 issues[-1]["notice"] = True  # project rule 3: its heading is the first sentence of its wording; a report note
@@ -611,6 +722,35 @@ def _cross_check_summary(parse: IndexParse) -> None:
     parse.summary_coverage = coverage
 
 
+def split_references(texts: list[str]) -> list[tuple[str, list[str], list[str]]]:
+    """The ruling references of consecutive lines of one cell, separated from their wording (section 4).
+
+    For each line: (its text without its references, right-trimmed; the references it prints, in printed order;
+    the printed parts of references on it). A reference wrapped over two lines («(ز/3147،» / «2554/1441)») is one
+    reference joined by one space (section 4 wrap joining), listed with the line that opens it; each line keeps its
+    own fragment among its parts. A wrap is joined only when the two fragments make one reference of RE_REF."""
+    out: list[tuple[str, list[str], list[str]]] = []
+    skip = 0  # length of the closing fragment the previous line took from this one
+    for k, text in enumerate(texts):
+        parts = [text[:skip].strip()] if skip else []
+        t = text[skip:]
+        skip = 0
+        refs = [m.group(0).strip() for m in RE_REF.finditer(t)]
+        head = RE_REF.sub("", t)
+        if parts:
+            head = head.lstrip()
+        o = RE_REF_OPEN.search(head)
+        c = RE_REF_CLOSE.match(texts[k + 1]) if o and k + 1 < len(texts) else None
+        if o and c and RE_REF.fullmatch(f"{o.group(0).strip()} {c.group(0).strip()}"):
+            refs.append(f"{o.group(0).strip()} {c.group(0).strip()}")
+            head = head[:o.start()]
+            skip = c.end()
+            out.append((head.rstrip(), refs, parts + refs[:-1] + [o.group(0).strip()]))
+            continue
+        out.append((head.rstrip(), refs, parts + refs))
+    return out
+
+
 def _split_numbers(text: str) -> list[str]:
     return [p.strip() for p in re.split(r"[،,]", text) if p.strip()]
 
@@ -626,12 +766,41 @@ def _starts_unit(text: str) -> bool:
     return False
 
 
-def _is_wrap(prev: str, nxt: str) -> bool:
+def _opens_with_dash(text: str) -> bool:
+    t = text.lstrip()
+    return t.startswith("– ") or t.startswith("- ")
+
+
+def _line_room(l: ps.Line, cell_x0: float) -> float:
+    """Room left at the end of a cell line: the text runs right to left, so the line ends at its left edge."""
+    return l.x0 - cell_x0
+
+
+def _lead_width(l: ps.Line, space: float) -> float:
+    """Width the line's opening glyph (its first visible glyph in reading order) takes, plus one space."""
+    first = next((g for g in l.glyphs if g.text.strip() and not g.dropped and not g.is_zero_width and not g.is_mark), None)
+    return (first.width if first is not None else 0.0) + space * l.size
+
+
+def _break_forced(prev: SourceLine | None, nxt: SourceLine) -> bool:
+    """The line break before `nxt` was forced by the measure: `prev` is the printed line just above it in the same
+    cell and has no room left for `nxt`'s opening glyph and the space before it."""
+    if prev is None or prev.room is None or nxt.lead is None:
+        return False
+    if (prev.page, prev.row, prev.col, prev.k + 1) != (nxt.page, nxt.row, nxt.col, nxt.k):
+        return False
+    return prev.room < nxt.lead
+
+
+def _is_wrap(prev: str, nxt: str, forced: bool = False) -> bool:
+    """§4 WRAP JOINING.  A line opened by a dash («- », «– ») starts a unit, except after a line that ends without
+    closing punctuation and fills the measure (`forced`): the dash is then the in-sentence separator (or a step of a
+    «راجع» path) that the line break pushed to the start of the next line."""
     p = prev.rstrip()
     if not p:
         return False
     if p[-1] in SENTENCE_END:
         return False
-    if _starts_unit(nxt):
+    if _starts_unit(nxt) and not (forced and _opens_with_dash(nxt)):
         return False
     return True
