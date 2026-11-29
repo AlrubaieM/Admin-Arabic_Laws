@@ -63,6 +63,8 @@ class SourceLine:
     # and one space would take at the end of the line before it
     room: float | None = None
     lead: float | None = None
+    # the line's box on its page (x0, y0, x1, y1), for the second reader's words of this line (cross-check)
+    box: tuple[float, float, float, float] | None = None
 
     @property
     def loc(self) -> str:
@@ -355,7 +357,8 @@ def parse_index_file(doc: pymupdf.Document, file_name: str, fm: ps.FontMaps, rep
                     cell: ps.Cell | None = None) -> SourceLine:
         nonlocal tatweel_total
         tatweel_total += l.tatweel_removed
-        sl = SourceLine(pno, row, col, k, l.text, l.bold_ratio, l.gap_spaces, l.unresolved, cls, "", l.tatweel_removed)
+        sl = SourceLine(pno, row, col, k, l.text, l.bold_ratio, l.gap_spaces, l.unresolved, cls, "", l.tatweel_removed,
+                        box=(l.x0, l.y0, l.x1, l.y1))
         if cell is not None:
             sl.room, sl.lead = _line_room(l, cell.x0), _lead_width(l, settings.space_gap_ratio)
         return sl

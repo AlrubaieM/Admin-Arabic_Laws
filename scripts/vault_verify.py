@@ -1685,6 +1685,7 @@ def second_reader_confirms(published: str, page_text: str) -> bool:
 
 
 RUN_TOGETHER_MIN_LETTERS = 4
+READER_SPLIT_MAX_TOKENS = 5
 
 
 def facet_numbers(number: str, facet) -> list[str]:
@@ -1693,6 +1694,97 @@ def facet_numbers(number: str, facet) -> list[str]:
     with its own separators (a range «2771-2893», groups joined by «،», a ruling number of another series «س223/2»,
     «هـ37/ت/4»), so each group is looked up alone; the letters between them are not numbers."""
     return [number] + ([facet.page_label] if facet.page_label else []) + [d for r in facet.references for d in re.findall(r"[0-9]+", r.number)]
+
+
+RE_BBOX_PAGE = re.compile(r"<page\b[^>]*>(.*?)</page>", re.S)
+RE_BBOX_LINE = re.compile(r"<line\b[^>]*>(.*?)</line>", re.S)
+RE_BBOX_WORD = re.compile(r'<word xMin="([-0-9.]+)" yMin="([-0-9.]+)" xMax="([-0-9.]+)" yMax="([-0-9.]+)">(.*?)</word>', re.S)
+RE_RTL_LETTER = re.compile(r"[֐-ࣿיִ-﷿ﹰ-﻿]")
+
+Box = tuple[float, float, float, float]
+
+
+def pdftotext_bbox_pages(html_text: str) -> list[list[list[tuple[Box, str]]]]:
+    """The second reader's words with their boxes (Poppler pdftotext -bbox-layout): per page, per line, the words
+    left to right as drawn, each normalized like the page text (NFKC, bidi marks and U+FFFD removed, digits)."""
+    import html
+
+    pages = []
+    for page in RE_BBOX_PAGE.findall(html_text):
+        lines = []
+        for line in RE_BBOX_LINE.findall(page):
+            words = [((float(a), float(b), float(c), float(d)), _norm_second_reader(html.unescape(t))) for a, b, c, d, t in RE_BBOX_WORD.findall(line)]
+            if words := [w for w in words if w[1].strip()]:
+                lines.append(words)
+        pages.append(lines)
+    return pages
+
+
+def pdftotext_bbox(tool: str, path) -> list[list[list[tuple[Box, str]]]]:
+    """The word boxes of every page of `path`; a reader without -bbox-layout (xpdf, an old Poppler) or a failed run
+    raises RuntimeError, so the cross-check fails rather than reporting that the pages hold no words."""
+    out = subprocess.run([tool, "-bbox-layout", str(path), "-"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if out.returncode != 0 or "<page" not in out.stdout:
+        raise RuntimeError(f"pdftotext -bbox-layout failed (exit {out.returncode}): {out.stderr.strip()[:200]}")
+    return pdftotext_bbox_pages(out.stdout)
+
+
+def reader_runs(reader_lines: list[list[tuple[Box, str]]], boxes: list[Box], tol: float = 1.0) -> list[list[str]]:
+    """The second reader's words of each of `boxes` (the published lines of a facet, in the same page coordinates):
+    per box, the words whose centre lies inside it, left to right. Words of another cell on the same row stay out,
+    and the reader's own line breaks (it may cut one printed line into pieces) play no part."""
+    words = [w for line in reader_lines for w in line]
+    runs = []
+    for x0, y0, x1, y1 in boxes:
+        inside = [(b, text) for b, text in words
+                  if x0 - tol <= (b[0] + b[2]) / 2 <= x1 + tol and y0 - tol <= (b[1] + b[3]) / 2 <= y1 + tol]
+        if inside:
+            runs.append([text for _b, text in sorted(inside, key=lambda w: w[0][0])])
+    return runs
+
+
+def _letters(text: str) -> str:
+    return vm.skeleton(re.sub(r"[0-9]+", " ", text))
+
+
+def reader_words_absent(runs: list[list[str]], vault_text: str, wording: str | None = None) -> list[str]:
+    """The reverse direction of the cross-check: words of the second reader's rendering of a facet's lines that the
+    vault's wording does not have. The reader's known defects are not differences: a word in either drawing order
+    (Poppler writes glyphs left to right), its letters in another order (ligature reversal), a word split into
+    adjacent tokens at a glyph it cannot decode, and adjacent words run together. A token is accounted for when it,
+    or it joined with up to READER_SPLIT_MAX_TOKENS - 1 neighbours, equals a vault word or two or three adjacent vault words by letters,
+    or, made only of tokens of at least RUN_TOGETHER_MIN_LETTERS letters, is a run inside `wording` (the facet's
+    wording, without its reference line; `vault_text` when not given): a shorter token is never accounted for from
+    inside a longer word, alone or joined with a neighbour. Digits are compared elsewhere (facet_numbers). The absent
+    words are listed in reading order (right to left); the reader keeps the text of a ligature glyph in logical order
+    («لا», «في») while it writes other glyphs left to right, so the order of a word's letters cannot be told from the
+    token: a word whose two orders differ is listed reversed with the token as drawn, «الخلاف (as drawn فالخلا)»."""
+    vault_words = [w for w in (_letters(t) for t in vault_text.split()) if w]
+    joined = "".join(w for w in (_letters(t) for t in (vault_text if wording is None else wording).split()) if w)
+    groups = vault_words + ["".join(p) for p in itertools.pairwise(vault_words)] + ["".join(t) for t in zip(vault_words, vault_words[1:], vault_words[2:])]
+    exact = set(groups)
+    by_letters = {"".join(sorted(g)) for g in groups}
+
+    def known(pieces: list[str]) -> bool:
+        c = "".join(pieces)
+        return (c in exact or c[::-1] in exact or "".join(sorted(c)) in by_letters
+                or (all(len(x) >= RUN_TOGETHER_MIN_LETTERS for x in pieces) and (c in joined or c[::-1] in joined)))
+
+    absent: list[str] = []
+    for run in runs:
+        # a token without letters (a combining mark drawn apart, punctuation, digits) is dropped, so the parts of a
+        # word split around it are neighbours
+        toks = [t for t in (_letters(t) for t in run) if t]
+        missing = []
+        for i, t in enumerate(toks):
+            # every window of up to READER_SPLIT_MAX_TOKENS adjacent tokens holding this one (a word drawn with a mark on
+            # each letter, «مُصْدِرُ», arrives as one token per letter)
+            cands = [toks[lo:hi] for n in range(1, READER_SPLIT_MAX_TOKENS + 1)
+                     for lo in range(max(0, i - n + 1), min(i, len(toks) - n) + 1) for hi in (lo + n,)]
+            if not any(known(c) for c in cands):
+                missing.append(f"{t[::-1]} (as drawn {t})" if RE_RTL_LETTER.search(t) and t[::-1] != t else t)
+        absent += missing[::-1] if any(RE_RTL_LETTER.search(t) for t in toks) else missing
+    return absent
 
 
 def cmd_crosscheck(project, volume_ids: list[str]) -> int:
@@ -1712,6 +1804,7 @@ def cmd_crosscheck(project, volume_ids: list[str]) -> int:
         entries = [e for e in cfg.get("source_files", []) if e.get("kind") == "index"]
         failed = False
         page_text: dict[str, dict[int, str]] = {}
+        page_words: dict[str, list[list[list[tuple[Box, str]]]]] = {}
         for entry in entries:
             path = project.source_path(vid, entry)
             if not path.exists():
@@ -1734,6 +1827,11 @@ def cmd_crosscheck(project, volume_ids: list[str]) -> int:
             for pno in range(1, n + 1):
                 out = subprocess.run([tool, "-layout", "-f", str(pno), "-l", str(pno), str(path), "-"], capture_output=True, text=True, encoding="utf-8", errors="replace")
                 page_text[path.name][pno] = _norm_second_reader(out.stdout)
+            try:
+                page_words[path.name] = pdftotext_bbox(tool, path)
+            except RuntimeError as exc:
+                lines += [f"- {path.name}: the second reader gives no word boxes ({exc})"]
+                failed = True
         if failed:
             lines.insert(2, "RESULT: FAIL")
             _write_report(project, vid, f"crosscheck-r{run}", "\n".join(lines))
@@ -1741,12 +1839,16 @@ def cmd_crosscheck(project, volume_ids: list[str]) -> int:
             rc = 1
             continue
         vb, _files = pipeline.build_volume_files(project, vid)
+        parses = {parse.file: parse for _entry, parse in vb.parses}
         counts: collections.Counter = collections.Counter()
         details = []
+        reverse_words = 0  # the second reader's words compared in the reverse direction
+        lines_unread: list[str] = []  # published wording lines inside which the second reader has no word
         for key in sorted(vb.principles, key=vm.key_sort):
             p = vb.principles[key]
             cls_of_facets = []
             words_missing_vault: list[str] = []
+            words_missing_reader: list[str] = []
             for f in p.facets:
                 page = page_text.get(f.file, {}).get(f.page, "")
                 page_skeleton = vm.skeleton(page)
@@ -1757,31 +1859,45 @@ def cmd_crosscheck(project, volume_ids: list[str]) -> int:
                 words = [w for w in (vm.skeleton(w) for para in f.wording_paragraphs for w in para.split()) if w]
                 missing_exact = [w for w in words if w not in page_skeleton]
                 missing_sorted = [w for w in missing_exact if reader_sorted["".join(sorted(w))] == 0]
+                # the reverse direction: the second reader's words inside this facet's wording lines (by their boxes on
+                # the page) that the vault's wording lacks, with the reader's known defects filtered
+                block = parses[f.file].blocks[f.block_index]
+                file_pages = page_words.get(f.file, [])
+                # the facet's own wording lines (a shared row may print one sentence per principle), and what the vault
+                # publishes for them: the wording and the reference line (a wording line may close with its references)
+                own = set(f.text_locations)
+                text_lines = [sl for sl in block.wording_lines if sl.loc in own]
+                published = " ".join(f.wording_paragraphs + [f.reference_line])
+                absent: list[str] = []
+                for pno in sorted({sl.page for sl in text_lines}):
+                    page_lines = [sl for sl in text_lines if sl.page == pno and sl.box is not None]
+                    reader_lines = file_pages[pno - 1] if 0 < pno <= len(file_pages) else []
+                    for sl in page_lines:
+                        if not reader_runs(reader_lines, [cast("Box", sl.box)]):
+                            lines_unread.append(f"{vm.principle_id(vid, key)} {sl.loc}")
+                    runs = reader_runs(reader_lines, [cast("Box", sl.box) for sl in page_lines])
+                    reverse_words += sum(1 for r in runs for w in r if _letters(w))  # the tokens actually compared
+                    absent += reader_words_absent(runs, published, " ".join(f.wording_paragraphs))
                 if not numbers_ok:
                     cls_of_facets.append("not found")
-                elif not missing_exact:
-                    cls_of_facets.append("identical")
-                elif not missing_sorted:
-                    cls_of_facets.append("letters present in another order")
+                elif not missing_sorted and not absent:
+                    cls_of_facets.append("identical" if not missing_exact else "letters present in another order")
                 else:
                     cls_of_facets.append("word differences")
                     words_missing_vault += missing_sorted
-                # the reverse direction: words of the second reader's rendering of this facet's lines absent from the vault,
-                # with the reader's known defects filtered (ligature reversals: same letters in another order)
-                vault_sorted = collections.Counter("".join(sorted(w)) for w in words)
-                block = cast("vi.IndexParse", vb.parse).blocks[f.block_index]
-                block_text = " ".join(l.text for l in block.wording_lines)
-                for w in reader_words:
-                    if w and len(w) > 2 and w not in vm.skeleton(block_text) and vault_sorted["".join(sorted(w))] == 0 and w in page_skeleton:
-                        pass  # the reader word belongs to another block of the page; not attributable without alignment
+                    words_missing_reader += absent
             order = ["not found", "word differences", "letters present in another order", "identical"]
             cls = next(c for c in order if c in cls_of_facets)
             counts[cls] += 1
             if cls in ("word differences", "not found"):
-                details.append(f"- {vm.principle_id(vid, key)}: {cls}; words of the vault absent from the second reader: {', '.join(words_missing_vault[:8])}")
+                details.append(f"- {vm.principle_id(vid, key)}: {cls}; words of the vault absent from the second reader: {', '.join(words_missing_vault[:8])}"
+                               f"; words of the second reader absent from the vault: {', '.join(words_missing_reader[:8])}")
         result = "PASS" if counts["not found"] == 0 else "FAIL"
         lines += [f"RESULT: {result}", "", "second reader: pdftotext (Poppler)", f"principles compared: {sum(counts.values())}", ""]
         lines += [f"- {k}: {v}" for k, v in sorted(counts.items())]
+        lines += ["", f"reverse direction: {reverse_words} words of the second reader inside the published wording lines compared with the vault; "
+                  f"published lines with no word of the second reader: {len(lines_unread)}"]
+        lines += [f"- no word of the second reader: {x}" for x in sorted(set(lines_unread))]
         lines += ["", "Differences are read by a person and never change the vault.", ""] + details
         _write_report(project, vid, f"crosscheck-r{run}", "\n".join(lines))
         print("\n".join(lines[:12]))

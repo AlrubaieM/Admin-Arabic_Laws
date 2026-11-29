@@ -3248,5 +3248,95 @@ class ReviewOf2811bTest(unittest.TestCase):
         self.assertEqual(em.load_yaml(vv.split_front(em.collection_registry([one]))[0])["volumes"][0]["decision_count"], 2)
 
 
+class CrosscheckReverseTest(unittest.TestCase):
+    """The reverse direction of the cross-check: the second reader's words inside a facet's wording lines that the
+    vault does not have. Poppler's -bbox-layout output gives each word's box and writes its glyphs left to right,
+    so an Arabic line arrives left to right with each word reversed («دعوى» as «ىوعد»); the words absent from the
+    vault are listed in reading order."""
+
+    HTML = (
+        '<doc>\n  <page width="481.89" height="680.31">\n    <flow>\n      <block xMin="1" yMin="1" xMax="2" yMax="2">\n'
+        '        <line xMin="100" yMin="100" xMax="300" yMax="118">\n'
+        '          <word xMin="100.0" yMin="100.0" xMax="140.0" yMax="118.0">ىوعد</word>\n'
+        '          <word xMin="150.0" yMin="100.0" xMax="200.0" yMax="118.0">ض�يوعتلا</word>\n'
+        '          <word xMin="210.0" yMin="100.0" xMax="230.0" yMax="118.0">&amp;12</word>\n'
+        '        </line>\n      </block>\n    </flow>\n  </page>\n  <page width="481.89" height="680.31">\n  </page>\n</doc>\n')
+
+    @staticmethod
+    def visual(text: str) -> list[str]:
+        """The words of a logical Arabic line as Poppler's -bbox writes them: the words left to right, each reversed."""
+        return [w[::-1] for w in reversed(text.split())]
+
+    def test_the_bbox_output_is_read_page_by_page_line_by_line(self):
+        pages = vv.pdftotext_bbox_pages(self.HTML)
+        self.assertEqual(len(pages), 2)
+        self.assertEqual(pages[1], [])
+        (line,) = pages[0]
+        self.assertEqual([t for _box, t in line], ["ىوعد", "ضيوعتلا", "&12"])  # as drawn, left to right; U+FFFD dropped
+        self.assertEqual(line[0][0], (100.0, 100.0, 140.0, 118.0))
+
+    def test_only_words_inside_the_facets_line_boxes_are_taken(self):
+        line = [((10.0, 100.0, 40.0, 118.0), "أ"), ((50.0, 100.0, 90.0, 118.0), "ب"), ((300.0, 100.0, 340.0, 118.0), "ج"),
+                ((100.0, 100.0, 140.0, 118.0), "د")]
+        other = [((10.0, 300.0, 40.0, 318.0), "هـ")]
+        # the facet's cell line spans x 0..150; the word at x 300 belongs to another cell of the same row
+        self.assertEqual(vv.reader_runs([line, other], [(0.0, 99.5, 150.0, 118.5)]), [["أ", "ب", "د"]])
+        # one printed line the reader cut into pieces is one run, left to right
+        pieces = [[((60.0, 100.0, 90.0, 118.0), "ب")], [((10.0, 100.0, 40.0, 118.0), "أ")], [((100.0, 300.0, 140.0, 318.0), "و")]]
+        self.assertEqual(vv.reader_runs(pieces, [(0.0, 99.5, 150.0, 118.5), (0.0, 299.5, 150.0, 318.5)]), [["أ", "ب"], ["و"]])
+        self.assertEqual(vv.reader_runs([line, other], []), [])
+
+    def test_the_readers_known_defects_are_not_differences(self):
+        vault = "إذا كان النزاع متعلقاً بأتعاب محاماة فإن تقديره للبينات قصوراً في التسبيب."
+        reader = ("إذا كان النزاع متعلقاً بأتعاب "
+                  "حماماة "  # a ligature drawn in another order
+                  "فإن تقديرهللبينات "  # two words run together
+                  "ق صور اً "  # one word split at a glyph the reader cannot decode
+                  "في التسبيب.")
+        self.assertEqual(vv.reader_words_absent([self.visual(reader)], vault), [])
+        self.assertEqual(vv.reader_words_absent([reader.split()], vault), [])  # a reader that keeps reading order
+        # a word split around a mark the reader draws as a token of its own: «ولائيّاً» as «ًا ي ّ ئلاو», «يُسْره،» as «،هر س ْ ُي»
+        self.assertEqual(vv.reader_words_absent([["ًا", "ي", "ّ", "ئلاو", "مكامح"]], "محاكم ولائيّاً"), [])
+        self.assertEqual(vv.reader_words_absent([["،هر", "س", "ْ", "ُي", "وأ"]], "أو يُسْره،"), [])
+        # a word drawn with a mark on every letter arrives as one token per letter: «مُصْدِرُ» as «ر ُ د ِ ص ْ م ُ»
+        self.assertEqual(vv.reader_words_absent([["رارقلا", "ر", "ُ", "د", "ِ", "ص", "ْ", "م", "ُ", "ناك"]], "كان مُصْدِرُ القرار"), [])
+
+    def test_a_word_the_vault_lacks_is_listed(self):
+        vault = "يكون النزاع متعلقاً بأتعاب تحمله الإدارة"
+        reader = "لا يكون الخلاف متعلقاً بأتعاب حمل تحمله الإدارة 1443/12"
+        # listed in reading order, reversed, with the token as drawn where its two orders differ
+        self.assertEqual(vv.reader_words_absent([self.visual(reader)], vault), ["لا (as drawn ال)", "الخلاف (as drawn فالخلا)", "حمل (as drawn لمح)"])
+        # a short word is never accounted for from inside a longer vault word («حمل» in «تحمله»)
+        self.assertEqual(vv.reader_words_absent([["لمح"]], "تحمله"), ["حمل (as drawn لمح)"])
+        self.assertEqual(vv.reader_words_absent([["12", "(", "."]], "نص"), [])
+
+    def test_a_short_word_dropped_next_to_a_long_one_is_listed(self):
+        # joined with its long neighbour, «لا» would form a run of letters found inside the vault's wording; a joined
+        # candidate counts as such a run only when every one of its pieces has four letters
+        for reader, vault in (("رفض الدعوى شكلاً لا وقبولها", "رفض الدعوى شكلاً وقبولها"),
+                              ("مع العلم لم يثبت", "مع العلم يثبت"), ("ليس إلا لا غير", "ليس إلا غير")):
+            listed = vv.reader_words_absent([self.visual(reader)], vault)
+            self.assertEqual(len(listed), 1, (reader, listed))
+            self.assertTrue(listed[0].startswith(("لا", "لم")), listed)
+
+    def test_a_ligature_token_in_logical_order_shows_the_true_word(self):
+        # Poppler keeps the text of a ligature glyph in logical order: «لا» arrives as «لا», not «ال»
+        (listed,) = vv.reader_words_absent([["زوجي", "لا", "ام"]], "ما يجوز")
+        self.assertIn("لا", listed)
+
+    def test_the_run_rule_reads_the_wording_only(self):
+        # «خالف» is a run inside the reference line's text, not inside the wording
+        self.assertEqual(vv.reader_words_absent([["فلاخ"]], "نص مخالفة", "نص"), ["خالف (as drawn فلاخ)"])
+        self.assertEqual(vv.reader_words_absent([["فلاخ"]], "نص مخالفة"), [])
+
+    def test_a_reader_without_word_boxes_fails_the_crosscheck(self):
+        failed = mock.Mock(returncode=99, stdout="", stderr="unknown option -bbox-layout")
+        with mock.patch.object(vv.subprocess, "run", return_value=failed), self.assertRaises(RuntimeError):
+            vv.pdftotext_bbox("pdftotext", "x.pdf")
+        empty = mock.Mock(returncode=0, stdout="", stderr="")
+        with mock.patch.object(vv.subprocess, "run", return_value=empty), self.assertRaises(RuntimeError):
+            vv.pdftotext_bbox("pdftotext", "x.pdf")
+
+
 if __name__ == "__main__":
     unittest.main()

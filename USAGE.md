@@ -96,7 +96,7 @@ uv run --no-project --no-managed-python --no-python-downloads --no-sync --python
 
 The report is `work\reports\Admin-principles-1443-v6-verify.md` and starts with `RESULT: PASS` or `RESULT: FAIL`.
 
-Cross-check a volume with the second reader (Poppler):
+Cross-check a volume with the second reader (Poppler). It compares both directions: the vault's words missing from the second reader's page, and the second reader's words inside each published wording line (matched by their position on the page) missing from the vault. The report lists both and never changes the vault:
 
 ```powershell
 uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe scripts\pipeline.py crosscheck --volume Admin-principles-1443-v6
