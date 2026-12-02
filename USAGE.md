@@ -188,6 +188,9 @@ Saudi-Principles\
   topics.md                        catalog of every topic file
   words.md, words\<letter>.md      word index: every word of the index entries -> its principle_ids
   principles.sqlite                optional SQL copy of the same records (SQLite, FTS5 table listings_fts)
+  principles.jsonl                 JSON copy of the same records: one line per principle file
+  principles.schema.json           JSON Schema of one line of principles.jsonl
+  manifest.json                    volumes and Markdown digests the copies were built from; size and sha256 of each data file
   <volume_id>\
     index.md                       the volume's principles by letter and topic, with the IDs P / G / GI
     volume-details.md              cover or half-title lines, cataloging block, source file
@@ -197,7 +200,7 @@ Saudi-Principles\
     Principles\pNNN.md             one file per principle number (dNNN.md for a decision)
 ```
 
-No Markdown file is over 30,000 bytes: a larger `index.md`, `rulings-index.md`, `instruments-index.md`, topic or word file is published as parts `<name>-NN.md`, which its base file lists. The Markdown is the authority; `principles.sqlite` is checked against it on every build and verify. Nothing else may sit in `Saudi-Principles/`: build and verify fail on an unknown file or folder.
+No Markdown file is over 30,000 bytes: a larger `index.md`, `rulings-index.md`, `instruments-index.md`, topic or word file is published as parts `<name>-NN.md`, which its base file lists. The Markdown is the authority; `principles.sqlite` is checked against it on every build and verify, and `principles.jsonl`, `principles.schema.json` and `manifest.json` against `principles.sqlite`. Nothing else may sit in `Saudi-Principles/`: build and verify fail on an unknown file or folder.
 
 `rulings-index.md` holds «فهرس الأحكام» (in 1443: «فهرس القضايا والأحكام») and `instruments-index.md` holds «فهرس مستند الحكم». A decision «قرار (N)» listed in the index has its own file `dNNN.md`.
 

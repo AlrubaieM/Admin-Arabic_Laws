@@ -31,6 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import pdf_source as ps
 import vault_emit as em
+import vault_exports as vx
 import vault_index as vi
 import vault_model as vm
 import vault_sqlite as vs
@@ -544,6 +545,8 @@ def collection_word_volumes(project: Project, builds: dict[str, tuple[VolumeBuil
 
 
 LEDGER_COLLECTION = "collection"  # the ledger key of the collection files (vault root and words/)
+# the vault-root data files, in their order of publication: the SQL copy, then the JSON exports (revision 02/12/2026)
+ROOT_DATA_FILES = (vs.SQLITE_NAME, *vx.EXPORT_NAMES)
 
 
 def ledger_path(project: Project) -> Path:
@@ -552,7 +555,7 @@ def ledger_path(project: Project) -> Path:
 
 def published_lists(project: Project, skip=()) -> set[str]:
     """The vault paths named by the publication lists of the builds that published them (work/ledger/manifest.yaml):
-    each configured volume's files under its folder, the collection files, and principles.sqlite. `skip` leaves out
+    each configured volume's files under its folder, the collection files, principles.sqlite and the JSON exports. `skip` leaves out
     ledger keys (a volume id, LEDGER_COLLECTION) whose list the caller derives afresh (revision 28/11/2026-b (6))."""
     path = ledger_path(project)
     ledger = read_yaml(path) if path.exists() else None
@@ -560,8 +563,8 @@ def published_lists(project: Project, skip=()) -> set[str]:
     for key, files in (ledger or {}).items():
         if key in skip:
             continue
-        if key == vs.SQLITE_NAME:
-            named.add(vs.SQLITE_NAME)
+        if key in ROOT_DATA_FILES:
+            named.add(key)
         elif key == LEDGER_COLLECTION:
             named |= set(files or {})
         else:
@@ -577,7 +580,7 @@ def vault_problems_before_publication(project: Project, builds: dict, collection
     for vid in project.volume_ids():
         restore_interrupted_swap(project.vault / vid)
     named = (published_lists(project) | {f"{vid}/{rel}" for vid, (_vb, files) in builds.items() for rel in files}
-             | set(collection) | {vs.SQLITE_NAME})
+             | set(collection) | set(ROOT_DATA_FILES))
     import vault_verify as vv  # late import: vault_verify imports this module
     return vv.clean_vault_problems(project.vault, named, project.volume_ids())
 
@@ -629,19 +632,51 @@ def replace_published(staged: Path, published: Path) -> None:
 
 
 def publish_sqlite(staged: Path, published: Path) -> None:
-    """Put the staged principles.sqlite in place by one rename (revision 28/11/2026-b (5)); the previous copy stays
-    whole until then."""
+    """Put a staged vault-root data file (principles.sqlite, a JSON export) in place by one rename (revision
+    28/11/2026-b (5)); the previous copy stays whole until then."""
     vs.replace_file(staged, published)
+
+
+def publish_root_data(project: Project, staging: Path) -> None:
+    """Put the staged vault-root data files (ROOT_DATA_FILES) in place, in order, each by one rename. The published
+    copies are first saved to work/recovery/root-data (reading a file succeeds even while a reader holds it open); if
+    a replacement is refused, the files already replaced are put back from there, so the SQL copy, the JSON exports
+    and the Markdown stay one publication, and the build stops with nothing replaced."""
+    backup = project.work / "recovery" / "root-data"
+    shutil.rmtree(backup, ignore_errors=True)
+    backup.mkdir(parents=True, exist_ok=True)
+    for name in ROOT_DATA_FILES:
+        if (project.vault / name).is_file():
+            shutil.copy2(project.vault / name, backup / name)
+    done: list[str] = []
+    for name in ROOT_DATA_FILES:
+        try:
+            publish_sqlite(staging / name, project.vault / name)
+        except OSError as exc:
+            unrestored = []
+            for prev in reversed(done):
+                try:
+                    if (backup / prev).is_file():
+                        shutil.copy2(backup / prev, project.vault / prev)
+                    else:
+                        (project.vault / prev).unlink()
+                except OSError:
+                    unrestored.append(prev)
+            state = (f"{', '.join(unrestored)} could not be put back (copies in {backup})" if unrestored else "nothing replaced")
+            raise SystemExit(f"{name} could not be replaced (is it open in another program?); {state}: {exc}") from exc
+        done.append(name)
 
 
 def stage_sqlite(project: Project, builds: dict[str, tuple[VolumeBuild, dict[str, str]]], staging: Path) -> tuple[Path, list[str]]:
     """Write principles.sqlite into the staging area from the records of the built volumes, with the rows of the
     configured volumes not built in this run carried over from the published copy (rows an earlier build wrote from
-    its records); returns the staged path and the volume ids the copy holds."""
+    its records), and the JSON exports (revision 02/12/2026) from the same rows beside it; returns the staged path and
+    the volume ids the copy holds."""
     staged = staging / vs.SQLITE_NAME
     rows = vs.database_rows([vb for vb, _files in builds.values()], project.vault / vs.SQLITE_NAME,
                             [vid for vid in project.volume_ids() if vid not in builds], files={vid: files for vid, (_vb, files) in builds.items()})
     vs.write_database(staged, rows)
+    vx.write_exports(staging, rows, staged)
     return staged, json.loads(rows["meta"][0][1])
 
 
@@ -672,10 +707,11 @@ def cmd_build(project: Project, volume_ids: list[str]) -> int:
     sqlite_staged, sqlite_volumes = stage_sqlite(project, builds, staging)
     vv.check_sqlite(sqlite_staged, {vid: files for vid, (_vb, files) in builds.items()}, rep)
     vv.check_sqlite_records(sqlite_staged, list(builds.values()), rep)
+    vv.check_exports(staging, sqlite_staged, rep)
     vv.check_guide_files(collection, {n: collection[n] for n in em.GUIDE_TEMPLATES}, {vid: list(files) for vid, (_vb, files) in builds.items()},
-                         rep, staging, extra_paths=[vs.SQLITE_NAME])
+                         rep, staging, extra_paths=list(ROOT_DATA_FILES))
     if not rep.ok:
-        raise SystemExit("staged guide files or principles.sqlite fail their checks; nothing replaced: " + "; ".join(rep.failures()[:3]))
+        raise SystemExit("staged guide files, principles.sqlite or the JSON exports fail their checks; nothing replaced: " + "; ".join(rep.failures()[:3]))
     # the collection navigation files (topics.md and its parts, the registry, README.md): size cap and links, against
     # the staged volumes and the published ones not built in this run
     rep = vv.Report()
@@ -689,22 +725,19 @@ def cmd_build(project: Project, volume_ids: list[str]) -> int:
         print(f"{vid}: {len(vb.principles) - len(vb.held)} principle files, {sum(len(p.facets) for p in vb.principles.values())} facets, "
               f"{len(vb.held)} held, {len(files)} files, review items open: {len(open_items)}, anomalies: {len(vb.anomalies)}")
     absent = [vid for vid in project.volume_ids() if vid not in sqlite_volumes]
-    print(f"{vs.SQLITE_NAME}: {len(sqlite_volumes)} volumes" + (f"; not held (run build --all): {', '.join(absent)}" if absent else ""))
+    print(f"{vs.SQLITE_NAME} and {vx.JSONL_NAME}: {len(sqlite_volumes)} volumes" + (f"; not held (run build --all): {', '.join(absent)}" if absent else ""))
     return 0
 
 
 def publish_build(project: Project, builds: dict[str, tuple[VolumeBuild, dict[str, str]]], collection: dict[str, str], sqlite_staged: Path) -> None:
-    """Publish a checked build. principles.sqlite goes first: it is the file a reader is likely to hold open (an SQL
-    tool), and on Windows a file held open cannot be replaced, so a refused replacement stops the build before any
-    Markdown is replaced; then the volume folders by their swaps, the collection files, the stale-file pass and the
-    publication ledger."""
+    """Publish a checked build. principles.sqlite and the JSON exports go first (manifest.json last of them): they are
+    the files a reader is likely to hold open (an SQL tool, an editor), and on Windows a file held open cannot be
+    replaced, so a refused replacement stops the build before any Markdown is replaced; then the volume folders by
+    their swaps, the collection files, the stale-file pass and the publication ledger."""
     import vault_verify as vv  # late import: vault_verify imports this module
 
     project.vault.mkdir(parents=True, exist_ok=True)
-    try:
-        publish_sqlite(sqlite_staged, project.vault / vs.SQLITE_NAME)
-    except OSError as exc:
-        raise SystemExit(f"{vs.SQLITE_NAME} could not be replaced (is it open in another program?); nothing replaced: {exc}") from exc
+    publish_root_data(project, sqlite_staged.parent)
     for vid, (vb, files) in builds.items():
         published = project.vault / vid
         restore_interrupted_swap(published)
@@ -734,7 +767,8 @@ def publish_build(project: Project, builds: dict[str, tuple[VolumeBuild, dict[st
     for vid, (_vb, files) in builds.items():
         manifests[vid] = manifest(files)
     manifests[LEDGER_COLLECTION] = manifest(collection)
-    manifests[vs.SQLITE_NAME] = sha256_file(project.vault / vs.SQLITE_NAME)
+    for name in ROOT_DATA_FILES:
+        manifests[name] = sha256_file(project.vault / name)
     write_yaml(mpath, manifests)
     # nothing but this publication is under the vault (revision 28/11/2026-b (6))
     problems = vv.clean_vault_problems(project.vault, published_lists(project), project.volume_ids())

@@ -33,6 +33,7 @@ import pymupdf
 
 import pdf_source as ps
 import vault_emit as em
+import vault_exports as vx
 import vault_index as vi
 import vault_model as vm
 import vault_sqlite as vs
@@ -494,7 +495,7 @@ def check_fixture(project, vb, rep: Report) -> None:
 
 CLEAN_VAULT_CHECK = "clean vault (only the named file kinds, each file named by a generated list)"
 RE_VAULT_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")  # ASCII, no leading dot (§16)
-ROOT_OTHER_FILES = ("llms.txt", vs.SQLITE_NAME)  # the vault-root files that are not Markdown
+ROOT_OTHER_FILES = ("llms.txt", vs.SQLITE_NAME, *vx.EXPORT_NAMES)  # the vault-root files that are not Markdown
 SWAP_SUFFIXES = (".incoming", ".replaced")
 VOLUME_SUBFOLDERS = ("Principles", em.TOPICS_DIR)
 
@@ -509,7 +510,7 @@ def is_known_vault_folder(rel: str, volume_folders) -> bool:
 
 def is_known_vault_file(rel: str) -> bool:
     """A file kind the specification names, by its path relative to the vault root: Markdown at the root, in words/,
-    in a volume folder or in its Principles/ and topics/; llms.txt and principles.sqlite at the root only. Every
+    in a volume folder or in its Principles/ and topics/; llms.txt, principles.sqlite and the JSON exports at the root only. Every
     name is ASCII without a leading dot, so OS junk (desktop.ini, Thumbs.db, .DS_Store) and SQLite side files
     (-journal, -wal, -shm) are no known kind."""
     parts = rel.split("/")
@@ -1032,6 +1033,59 @@ def check_sqlite_records(path: Path, builds: list[tuple], rep: Report) -> None:
                 problems.append(f"{vid} {table}: {len(got)} rows for {len(want)}" + (f", e.g. {extra[0]!r}"[:200] if extra else ""))
     rep.add(f"{vs.SQLITE_NAME} rows equal a fresh derivation from the records", not problems,
             "; ".join(problems[:3]) or f"{len(builds)} volumes")
+
+
+def check_exports(folder: Path, sqlite_path: Path, rep: Report) -> None:
+    """Revision 02/12/2026: principles.jsonl, principles.schema.json and manifest.json in `folder` (the vault root or
+    the staging area) equal a fresh derivation from the principles.sqlite at `sqlite_path` (itself checked against the
+    Markdown and the records); the schema is a valid JSON Schema (draft 2020-12) and every line of principles.jsonl is
+    one JSON object that it accepts, one per principles row; manifest.json gives the real bytes and sha256 of each data
+    file."""
+    from jsonschema import Draft202012Validator, SchemaError  # the checker only: the exports are written without it
+    from referencing.exceptions import Unresolvable  # comes with jsonschema: a schema $ref that resolves to nothing
+
+    folder, sqlite_path = Path(folder), Path(sqlite_path)
+    missing = [n for n in vx.EXPORT_NAMES if not (folder / n).is_file()]
+    if missing or not sqlite_path.is_file():
+        rep.add("JSON exports present", False, ", ".join(missing + ([] if sqlite_path.is_file() else [vs.SQLITE_NAME])))
+        return
+    rows = vx.read_rows(sqlite_path)
+    if rows is None:
+        rep.add(f"JSON exports equal a fresh derivation from {vs.SQLITE_NAME}", False, f"{vs.SQLITE_NAME} cannot be read")
+        return
+    want = vx.export_files(rows, sqlite_path.read_bytes())
+    got = {n: (folder / n).read_bytes() for n in vx.EXPORT_NAMES}
+    unequal = [n for n in vx.EXPORT_NAMES if got[n] != want[n]]
+    principles = len(rows.get("principles", []))
+    rep.add(f"JSON exports equal a fresh derivation from {vs.SQLITE_NAME}", not unequal, ", ".join(unequal) or f"{principles} records")
+    problems: list[str] = []
+    try:
+        schema = json.loads(got[vx.SCHEMA_NAME].decode("utf-8"))
+        Draft202012Validator.check_schema(schema)
+        validator = Draft202012Validator(schema)
+        lines = got[vx.JSONL_NAME].decode("utf-8").split("\n")
+        if lines[-1] != "":
+            problems.append("principles.jsonl does not end with a newline")
+        ids = []
+        for n, line in enumerate(lines[:-1], start=1):
+            rec = json.loads(line)
+            errors = sorted(validator.iter_errors(rec), key=lambda e: list(e.path))
+            if errors:
+                problems.append(f"line {n}: {errors[0].message}"[:200])
+            ids.append(rec.get("principle_id") if isinstance(rec, dict) else None)
+        if ids != sorted(r[0] for r in rows.get("principles", [])):
+            problems.append(f"{len(ids)} lines for {principles} principles rows, or not in principle_id order")
+        manifest = json.loads(got[vx.MANIFEST_NAME].decode("utf-8"))
+        if not isinstance(manifest, dict) or not isinstance(manifest.get("files"), list):
+            raise TypeError("manifest.json is not an object with a files list")
+        for entry in manifest["files"]:
+            data = got.get(entry["path"]) if entry["path"] != vs.SQLITE_NAME else sqlite_path.read_bytes()
+            if data is None or entry.get("sha256") != hashlib.sha256(data).hexdigest() or entry.get("bytes") != len(data):
+                problems.append(f"manifest.json: {entry['path']} size or sha256 differs")
+    except (ValueError, KeyError, TypeError, SchemaError, Unresolvable) as exc:  # json.JSONDecodeError is a ValueError
+        problems.append(f"{type(exc).__name__}: {exc}"[:200])
+    rep.add("principles.jsonl lines are valid records of principles.schema.json and manifest.json matches the files", not problems,
+            "; ".join(problems[:3]) or f"{principles} lines")
 
 
 def _index_table_rows(body: str) -> list[str]:
@@ -1588,13 +1642,14 @@ def cmd_verify(project, volume_ids: list[str], build_volume_files) -> int:
         guide_pub = {name: (project.vault / name).read_text(encoding="utf-8") for name in em.GUIDE_TEMPLATES if (project.vault / name).exists()}
         sqlite_path = project.vault / vs.SQLITE_NAME
         check_guide_files({**coll_pub, **guide_pub}, {n: coll[n] for n in em.GUIDE_TEMPLATES}, {vid: list(target)}, rep, project.vault,
-                          extra_paths=[vs.SQLITE_NAME] if sqlite_path.exists() else [])
+                          extra_paths=[n for n in pipeline.ROOT_DATA_FILES if (project.vault / n).exists()])
         check_sqlite(sqlite_path, {vid: target}, rep)
         check_sqlite_records(sqlite_path, [(vb, target)], rep)  # the published copy against a fresh derivation
+        check_exports(project.vault, sqlite_path, rep)  # the JSON exports against the checked SQL copy (revision 02/12/2026)
         # the clean vault (revision 28/11/2026-b (6)): this volume named by its fresh derivation, the collection by its
         # fresh files, the other volumes by the publication ledger of the build that published them
         named = (pipeline.published_lists(project, skip=(vid, pipeline.LEDGER_COLLECTION))
-                 | {f"{vid}/{rel}" for rel in files} | set(coll) | {vs.SQLITE_NAME})
+                 | {f"{vid}/{rel}" for rel in files} | set(coll) | set(pipeline.ROOT_DATA_FILES))
         check_clean_vault(project.vault, named, project.volume_ids(), rep)
         project.work.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=project.work) as tmp:  # determinism of the SQL copy: two builds, equal bytes
@@ -1602,6 +1657,9 @@ def cmd_verify(project, volume_ids: list[str], build_volume_files) -> int:
             for copy, build, built in zip(copies, (vb, vb2), (files, files2)):
                 vs.write_database(copy, vs.database_rows([build], files={vid: built}))
             rep.add(f"two consecutive builds give identical {vs.SQLITE_NAME} bytes", copies[0].read_bytes() == copies[1].read_bytes())
+            exports = [vx.export_files(vx.record_rows(vs.database_rows([build], files={vid: built})), b"")
+                       for build, built in ((vb, files), (vb2, files2))]
+            rep.add(f"two consecutive builds give identical {vx.JSONL_NAME} bytes", exports[0] == exports[1])
         if coll_pub:
             sub = Report()
             check_vault_files(coll_pub, sub, project.vault, "")

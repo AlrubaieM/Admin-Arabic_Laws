@@ -1,0 +1,71 @@
+{
+  "vault": "Saudi-Principles",
+  "export_version": 1,
+  "sqlite_schema_version": 2,
+  "notes": "The Markdown files of the vault (Saudi-Principles/) are the authority; principles.jsonl and principles.sqlite are copies of the same records for programs and AI tools. principles.jsonl holds one JSON object per line, one per principle or decision file, in principle_id order, described by principles.schema.json. Text values are the printed text with the Markdown backslash escapes removed. Quote and cite from the Markdown file named by path, or copy citation_ar / citation_en exactly. volumes[].markdown_sha256 is the digest of the volume's published Markdown the exports were built from (as volumes.markdown_sha256 of principles.sqlite): sha256 over the volume's .md files in sorted order of their paths relative to the volume folder, feeding for each its UTF-8 path and then the 32-byte sha256 of its UTF-8 text; a different digest means a stale copy. files[] gives the bytes and sha256 of each data file, so a damaged file can be told.",
+  "volumes": [
+    {
+      "volume_id": "Admin-principles-1439-1441",
+      "folder": "Admin-principles-1439-1441",
+      "collection_name_ar": "مجموعة المبادئ التي قررتها المحكمة الإدارية العليا",
+      "collection_name_en": "Principles Decided by the Supreme Administrative Court",
+      "year_hijri": "1439-1440-1441",
+      "volume_number": null,
+      "file_count": 160,
+      "decision_count": 1,
+      "markdown_sha256": "ea3be010d18a34d0debbb4192b1d238675dbf1a93b1699063e8223b962399b24"
+    },
+    {
+      "volume_id": "Admin-principles-1442",
+      "folder": "Admin-principles-1442",
+      "collection_name_ar": "مجموعة المبادئ التي قررتها المحكمة الإدارية العليا",
+      "collection_name_en": "Principles Decided by the Supreme Administrative Court",
+      "year_hijri": "1442",
+      "volume_number": null,
+      "file_count": 240,
+      "decision_count": 1,
+      "markdown_sha256": "7de766a6934397aaafe173bf77f7e34da84e38fc9bf32a946ef9a73a01d0a062"
+    },
+    {
+      "volume_id": "Admin-principles-1443-v6",
+      "folder": "Admin-principles-1443-v6",
+      "collection_name_ar": "مجموعة المبادئ التي قررتها المحكمة الإدارية العليا",
+      "collection_name_en": "Principles Decided by the Supreme Administrative Court",
+      "year_hijri": "1443",
+      "volume_number": "6",
+      "file_count": 444,
+      "decision_count": 0,
+      "markdown_sha256": "c76bba95f647e1483c50f346bd6c14fc86324436a5fcba3549b66720918bd5ed"
+    },
+    {
+      "volume_id": "Admin-principles-1444-v6",
+      "folder": "Admin-principles-1444-v6",
+      "collection_name_ar": "مجموعة المبادئ التي قررتها المحكمة الإدارية العليا",
+      "collection_name_en": "Principles Decided by the Supreme Administrative Court",
+      "year_hijri": "1444",
+      "volume_number": "6",
+      "file_count": 395,
+      "decision_count": 0,
+      "markdown_sha256": "9be65a09001a1fd2c8617b6024ad0cad4196b0399ef546b8c4672a840f9dd720"
+    }
+  ],
+  "files": [
+    {
+      "path": "principles.jsonl",
+      "bytes": 5670024,
+      "sha256": "605408747f85a17b7a05082a0ac475cef18125d6e22a18898e8059b6d92970b8",
+      "records": 1239,
+      "schema": "principles.schema.json"
+    },
+    {
+      "path": "principles.schema.json",
+      "bytes": 7529,
+      "sha256": "908c2f7159fd03156ff2f5fb72d3171a8b9bcf36c1e8de206bef01fb38fe4869"
+    },
+    {
+      "path": "principles.sqlite",
+      "bytes": 6823936,
+      "sha256": "77f0ad2947e1d21974e89f822f111b854accceb9d8db06b395bbef7d732f0279"
+    }
+  ]
+}

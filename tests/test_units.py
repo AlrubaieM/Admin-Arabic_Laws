@@ -321,6 +321,9 @@ class VerifierNegativePathTest(unittest.TestCase):
         self.assertTrue(rep.ok, rep.failures())
         self.assertIn(f"{self.vid}/index.md", pipeline.published_lists(self.project))
         self.assertIn("principles.sqlite", pipeline.published_lists(self.project))
+        for name in ("principles.jsonl", "principles.schema.json", "manifest.json"):  # revision 02/12/2026
+            self.assertIn(name, pipeline.published_lists(self.project))
+            self.assertTrue((self.project.vault / name).is_file())
 
     def test_build_and_verify_fail_on_a_stray_file_and_nothing_is_replaced(self):
         stray = self.project.vault / "desktop.ini"
@@ -2244,7 +2247,7 @@ class ReReviewTest(unittest.TestCase):
     def test_r6_agents_md_says_how_the_large_tables_are_published(self):
         # revision 28/11/2026-b (2) replaces «kept whole»: no vault file exceeds the cap, large tables are split into parts
         agents = em.guide_files(pipeline.load_guide_templates(pipeline.Project(ROOT)), _guide_volumes())["AGENTS.md"]
-        for phrase in ("No file but `principles.sqlite` exceeds 30,000 bytes", "`<volume>/index-NN.md`", "`<volume>/rulings-index-NN.md`",
+        for phrase in ("No file but `principles.sqlite` and `principles.jsonl` exceeds 30,000 bytes", "`<volume>/index-NN.md`", "`<volume>/rulings-index-NN.md`",
                        "`<volume>/instruments-index-NN.md`", "printed page boundaries", "printed order", "`continues_from`",
                        "by «م», not by objection number", "a single row can be long"):
             self.assertIn(phrase, agents)
@@ -3132,7 +3135,8 @@ class ReviewOf2811bTest(unittest.TestCase):
                 mock.patch.object(pipeline, "sha256_file", return_value="0"), mock.patch.object(pipeline, "write_yaml"), \
                 mock.patch.object(vv, "clean_vault_problems", return_value=[]):
             pipeline.publish_build(project, {}, {"README.md": "x\n"}, staged)
-        self.assertEqual(order[:2], ["sqlite", "README.md"])
+        # the SQL copy, then the JSON exports with manifest.json last (revision 02/12/2026), then the Markdown
+        self.assertEqual(order[:5], ["sqlite", "sqlite", "sqlite", "sqlite", "README.md"])
 
     @unittest.skipUnless(sys.platform == "win32", "Windows refuses to replace a file another process holds open")
     def test_a_copy_held_open_by_a_reader_stops_the_build_before_any_markdown(self):
@@ -3336,6 +3340,157 @@ class CrosscheckReverseTest(unittest.TestCase):
         empty = mock.Mock(returncode=0, stdout="", stderr="")
         with mock.patch.object(vv.subprocess, "run", return_value=empty), self.assertRaises(RuntimeError):
             vv.pdftotext_bbox("pdftotext", "x.pdf")
+
+
+class JsonExportsTest(unittest.TestCase):
+    """Revision 02/12/2026: principles.jsonl, principles.schema.json and manifest.json, derived from the rows of the SQL
+    copy, deterministic, valid against their schema, and checked against the copy they are built beside."""
+
+    def setUp(self):
+        import vault_exports as vx
+        import vault_sqlite as vs
+        self.vx, self.vs = vx, vs
+        self.tmp = Path(tempfile.mkdtemp(prefix="json-exports-test-"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _stage(self, vbs, folder="a"):
+        out = self.tmp / folder
+        out.mkdir()
+        rows = self.vs.database_rows(vbs, files={vb.vid: _join_files(vb) for vb in vbs})
+        self.vs.write_database(out / self.vs.SQLITE_NAME, rows)
+        self.vx.write_exports(out, rows, out / self.vs.SQLITE_NAME)
+        return out
+
+    def _check(self, folder):
+        rep = vv.Report()
+        vv.check_exports(folder, folder / self.vs.SQLITE_NAME, rep)
+        return rep
+
+    def test_one_record_per_file_with_the_values_of_its_frontmatter(self):
+        vb = _sqlite_volume()
+        out = self._stage([vb])
+        lines = (out / self.vx.JSONL_NAME).read_text(encoding="utf-8").split("\n")
+        self.assertEqual(lines[-1], "")
+        recs = [json.loads(l) for l in lines[:-1]]
+        vid = vb.vid
+        self.assertEqual([r["principle_id"] for r in recs], sorted(vm.principle_id(vid, k) for k in vb.principles))
+        one = next(r for r in recs if r["principle_id"] == f"{vid}:p001")
+        front = em.principle_front(vb.cfg, vb.principles["1"], vb.held, vb.table_joins.ruling_index.get("1"))
+        self.assertEqual((one["citation_ar"], one["citation_en"], one["title_ar"]),
+                         (front["citation_ar"], front["citation_en"], front["principle_title_ar"]))
+        self.assertEqual((one["kind"], one["path"], one["number"]), ("principle", f"{vid}/Principles/p001.md", 1))
+        self.assertEqual(one["ruling_references"][0]["ref_ar"], "(ب/3011/1442)")
+        self.assertEqual(one["ruling_index"][0]["cells"], vb.table_joins.ruling_index["1"][0]["cells"])
+        self.assertIn({"page": "15", "basis": "exact"}, [pg for i in one["instruments"] for pg in i["pages"]])
+        self.assertEqual(next(r for r in recs if r["principle_id"] == f"{vid}:d001")["kind"], "decision")
+        two = next(r for r in recs if r["principle_id"] == f"{vid}:p002")
+        self.assertEqual(two["listings"][0]["paragraphs"], ["سطر أول.", "سطر ثانٍ."])
+        self.assertEqual(two["listings"][0]["topic_id"], f"{vid}:L-a-01")
+        self.assertTrue(two["listings"][0]["topic_title_ar"])
+        self.assertEqual([l["facet"] for l in next(r for r in recs if r["principle_id"] == f"{vid}:p003")["listings"]], [1, 2])
+        # every key is present in every record (an absent value is null or an empty list)
+        keys = list(self.vx.SCHEMA["properties"])
+        self.assertTrue(all(list(r) == keys for r in recs))
+
+    def test_every_line_is_valid_against_the_schema_and_the_checks_pass(self):
+        from jsonschema import Draft202012Validator
+        out = self._stage([_sqlite_volume(), _sqlite_volume(CFG_ONE_YEAR)])
+        schema = json.loads((out / self.vx.SCHEMA_NAME).read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(schema)
+        for line in (out / self.vx.JSONL_NAME).read_text(encoding="utf-8").splitlines():
+            Draft202012Validator(schema).validate(json.loads(line))
+        rep = self._check(out)
+        self.assertTrue(rep.ok, rep.failures())
+        manifest = json.loads((out / self.vx.MANIFEST_NAME).read_text(encoding="utf-8"))
+        self.assertEqual(sorted(f["path"] for f in manifest["files"]), sorted([self.vx.JSONL_NAME, self.vx.SCHEMA_NAME, self.vs.SQLITE_NAME]))
+        self.assertEqual(len(manifest["volumes"]), 2)
+        self.assertTrue(all(v["markdown_sha256"] for v in manifest["volumes"]))
+
+    def test_equal_records_give_equal_bytes_whatever_their_order(self):
+        a = self._stage([_sqlite_volume(), _sqlite_volume(CFG_ONE_YEAR)], "a")
+        b = self._stage([_sqlite_volume(CFG_ONE_YEAR), _sqlite_volume()], "b")
+        for name in self.vx.EXPORT_NAMES:
+            self.assertEqual((a / name).read_bytes(), (b / name).read_bytes(), name)
+
+    def test_a_changed_missing_or_stale_export_fails(self):
+        out = self._stage([_sqlite_volume()])
+        jsonl = out / self.vx.JSONL_NAME
+        good = jsonl.read_bytes()
+        jsonl.write_bytes(good.replace("سطر أول.".encode(), "سطر آخر.".encode(), 1))
+        self.assertIn("JSON exports equal a fresh derivation from principles.sqlite", [f.split(":")[0] for f in self._check(out).failures()])
+        jsonl.write_bytes(good)
+        manifest = out / self.vx.MANIFEST_NAME
+        doc = json.loads(manifest.read_text(encoding="utf-8"))
+        doc["files"][0]["sha256"] = "0" * 64
+        manifest.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        self.assertFalse(self._check(out).ok)
+        manifest.unlink()
+        self.assertEqual([f.split(":")[0] for f in self._check(out).failures()], ["JSON exports present"])
+        # exports of another copy: a stale set beside a rebuilt principles.sqlite fails
+        other = self._stage([_sqlite_volume(CFG_ONE_YEAR)], "other")
+        for name in self.vx.EXPORT_NAMES:
+            (out / name).write_bytes((other / name).read_bytes())
+        self.assertFalse(self._check(out).ok)
+
+    def test_a_record_the_schema_rejects_is_reported(self):
+        out = self._stage([_sqlite_volume()])
+        schema = out / self.vx.SCHEMA_NAME
+        doc = json.loads(schema.read_text(encoding="utf-8"))
+        doc["properties"]["number"] = {"type": "string"}
+        schema.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        fails = self._check(out).failures()
+        self.assertTrue(any(f.startswith("principles.jsonl lines are valid records") and "is not of type" in f for f in fails), fails)
+
+    def test_the_schema_accepts_split_ids_and_page_labels_that_are_not_numbers(self):
+        from jsonschema import Draft202012Validator
+        out = self._stage([_sqlite_volume()])
+        rec = json.loads((out / self.vx.JSONL_NAME).read_text(encoding="utf-8").splitlines()[0])
+        rec["principle_id"] += "-dup2"
+        rec["page_ids"] = ["G30-31", "G0012"]
+        Draft202012Validator(self.vx.SCHEMA).validate(rec)
+        rec["principle_id"] = "no-colon"
+        self.assertFalse(Draft202012Validator(self.vx.SCHEMA).is_valid(rec))
+
+    def test_a_damaged_manifest_is_reported_not_raised(self):
+        out = self._stage([_sqlite_volume()])
+        for damaged in ("[]\n", '"x"\n', '{"files": 1}\n', "{"):
+            (out / self.vx.MANIFEST_NAME).write_text(damaged, encoding="utf-8")
+            rep = self._check(out)  # no exception
+            self.assertIn("principles.jsonl lines are valid records of principles.schema.json and manifest.json matches the files",
+                          [f.split(":")[0] for f in rep.failures()], damaged)
+
+    def test_a_refused_export_puts_the_replaced_files_back(self):
+        project = pipeline.Project(self.tmp / "project")
+        project.vault.mkdir(parents=True)
+        staging = self.tmp / "staging"
+        staging.mkdir()
+        for name in pipeline.ROOT_DATA_FILES:
+            (project.vault / name).write_bytes(b"old " + name.encode())
+            (staging / name).write_bytes(b"new " + name.encode())
+        real = pipeline.publish_sqlite
+
+        def refuse_schema(staged, published):
+            if published.name == self.vx.SCHEMA_NAME:
+                raise PermissionError(13, "Access is denied")
+            real(staged, published)
+
+        with mock.patch.object(pipeline, "publish_sqlite", side_effect=refuse_schema), self.assertRaises(SystemExit) as ctx:
+            pipeline.publish_root_data(project, staging)
+        self.assertIn("nothing replaced", str(ctx.exception))
+        for name in pipeline.ROOT_DATA_FILES:
+            self.assertEqual((project.vault / name).read_bytes(), b"old " + name.encode(), name)
+
+    def test_the_exports_are_known_vault_files_named_by_the_guide(self):
+        for name in ("principles.jsonl", "principles.schema.json", "manifest.json"):
+            self.assertTrue(vv.is_known_vault_file(name))
+            self.assertFalse(vv.is_known_vault_file(f"Admin-principles-1442/{name}"))
+        self.assertFalse(vv.is_known_vault_file("other.json"))
+        self.assertEqual(pipeline.ROOT_DATA_FILES, ("principles.sqlite", "principles.jsonl", "principles.schema.json", "manifest.json"))
+        guides = em.guide_files(pipeline.load_guide_templates(pipeline.Project(ROOT)), _guide_volumes())
+        for name in ("`principles.jsonl`", "`principles.schema.json`", "`manifest.json`", "## JSON copy"):
+            self.assertIn(name, guides["AGENTS.md"])
 
 
 if __name__ == "__main__":

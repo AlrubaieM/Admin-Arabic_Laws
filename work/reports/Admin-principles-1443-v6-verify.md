@@ -41,15 +41,18 @@ RESULT: PASS
 - [x] mutated temporary copy is rejected: index wording: rejected (normalized source text equals normalized output text (0 mismatches)); body wording: not applicable; YAML: rejected (YAML parses with duplicate-key rejection); link: rejected (0 broken relative links or anchors); ruling reference: rejected (normalized source text equals normalized output text (0 mismatches)); number: rejected (ID grammar, filenames and numbers); page label: rejected (frontmatter equals the records); citation: rejected (frontmatter equals the records); topic row: rejected (0 broken relative links or anchors); table cell: rejected (parts concatenated equal the unsplit rendering); table link: rejected (0 broken relative links or anchors)
 - [x] guide and pointer files equal their template rendering: 4 files
 - [x] guide files are NFC, LF, one trailing newline and at most the navigation cap
-- [x] AGENTS.md and README.md name every published file kind: 20 kinds
+- [x] AGENTS.md and README.md name every published file kind: 23 kinds
 - [x] 0 broken links in the guide files
 - [x] principles.sqlite settings (page size 4096, rollback journal, integrity, schema 2): (4096, 'delete', 'ok'), meta (2, '["Admin-principles-1439-1441","Admin-principles-1442","Admin-principles-1443-v6","Admin-principles-1444-v6"]')
 - [x] principles.sqlite rows equal the published Markdown values: 1 volumes, 1110 listings
 - [x] principles.sqlite pages, letters, topics and instrument links equal the published index rows: 1 volumes
 - [x] principles.sqlite full-text search returns every listing for each of its own title words: 1110 listings, 1282 words queried
 - [x] principles.sqlite rows equal a fresh derivation from the records: 1 volumes
-- [x] clean vault (only the named file kinds, each file named by a generated list): 1587 named paths
+- [x] JSON exports equal a fresh derivation from principles.sqlite: 1239 records
+- [x] principles.jsonl lines are valid records of principles.schema.json and manifest.json matches the files: 1239 lines
+- [x] clean vault (only the named file kinds, each file named by a generated list): 1590 named paths
 - [x] two consecutive builds give identical principles.sqlite bytes
+- [x] two consecutive builds give identical principles.jsonl bytes
 - [x] collection README, registry, topic catalog and word index are valid
 - [x] held principles: 0
 - [x] review items: 0 open, 0 total

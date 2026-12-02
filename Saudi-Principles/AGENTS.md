@@ -15,7 +15,7 @@ The vault holds the principles of the Supreme Administrative Court of Saudi Arab
 - Every `.md` file except this one and the pointer files has a YAML frontmatter between two `---` lines, followed by the Arabic body inside `<div dir="rtl">` … `</div>`. Text is UTF-8 in NFC with Western digits (0-9).
 - Folder and file names are ASCII. Below, `<volume>` stands for one volume folder from the list above, and the folder name is the volume's `volume_id`.
 - You need no search tool: list folders, read files (whole, or their head or tail) and glob on names, by the routes below.
-- The vault holds only the files under Files (Markdown, `llms.txt`, `principles.sqlite`), each named by a generated list; build and verification fail on anything else, like a leftover `.incoming` or `.replaced` folder or `desktop.ini`. Never quote or cite such a file: it is not part of the vault; the pipeline keeps those lists outside the vault, so a name that matches no path under Files is not part of it.
+- The vault holds only the files under Files (Markdown, `llms.txt`, `principles.sqlite`, `principles.jsonl`, `principles.schema.json`, `manifest.json`), each named by a generated list; build and verification fail on anything else, like a leftover `.incoming` or `.replaced` folder or `desktop.ini`. Never quote or cite such a file: it is not part of the vault; the pipeline keeps those lists outside the vault, so a name that matches no path under Files is not part of it.
 
 ## Files
 
@@ -35,9 +35,12 @@ The vault holds the principles of the Supreme Administrative Court of Saudi Arab
 | `<volume>/instruments-index.md` | The index of the instruments the rulings rely on (laws, regulations, rules) as printed, with the same generated last column. |
 | `<volume>/index-NN.md`, `<volume>/rulings-index-NN.md`, `<volume>/instruments-index-NN.md` | The parts of a split `<volume>/index.md`, `<volume>/rulings-index.md` or `<volume>/instruments-index.md`, numbered from `01` in printed order. |
 | `principles.sqlite` | An optional SQL copy (below): a binary SQLite file. Never read it with a file reader. |
+| `principles.jsonl` | A JSON copy (below): one line per principle or decision file. |
+| `principles.schema.json` | The JSON Schema (draft 2020-12) of one line of `principles.jsonl`. |
+| `manifest.json` | The build of the copies: volumes, Markdown digests, and the size and sha256 of each data file. |
 | `<volume>/volume-details.md` | The volume's cover lines, cataloging block and source files, then «ملاحظات على نص المصدر» when the volume has recorded source anomalies. |
 
-- No file but `principles.sqlite` exceeds 30,000 bytes. A `<volume>/index.md`, `<volume>/rulings-index.md` or `<volume>/instruments-index.md` that would exceed it is published as parts `<volume>/index-NN.md`, `<volume>/rulings-index-NN.md` and `<volume>/instruments-index-NN.md`, cut only between whole rows at printed page boundaries. The file itself then keeps its frontmatter and headings and lists its parts with their page ranges (frontmatter `parts`, with `first_page` and `last_page` as GI ids). Read every part, in order, for the whole table: the parts joined are the complete file, with the rows verbatim and in printed order (rulings rows by «م», not by objection number), and a single row can be long.
+- No file but `principles.sqlite` and `principles.jsonl` exceeds 30,000 bytes. A `<volume>/index.md`, `<volume>/rulings-index.md` or `<volume>/instruments-index.md` that would exceed it is published as parts `<volume>/index-NN.md`, `<volume>/rulings-index-NN.md` and `<volume>/instruments-index-NN.md`, cut only between whole rows at printed page boundaries. The file itself then keeps its frontmatter and headings and lists its parts with their page ranges (frontmatter `parts`, with `first_page` and `last_page` as GI ids). Read every part, in order, for the whole table: the parts joined are the complete file, with the rows verbatim and in printed order (rulings rows by «م», not by objection number), and a single row can be long.
 - A part's frontmatter names the file it belongs to (`part_of`) and its GI pages (`index_page_id`). A printed page too large for one part is cut between whole rows: each of its parts carries `page`, and `continues_from` and `continues_in` name the part before and the part after (omitted when none). No heading is repeated; a part that starts inside a table repeats only the table's header row (`table_header_repeated: true`), which is not a printed row. The «ملاحظات على نص المصدر» section of a split `<volume>/index.md` is its last part.
 - A topic file's link to the volume index goes to the part that holds the topic.
 
@@ -88,6 +91,12 @@ FROM linked
 JOIN instruments AS i ON i.volume_id = linked.volume_id AND i.row_seq = linked.row_seq
 ORDER BY linked.row_seq, linked.page;
 ```
+
+## JSON copy
+
+- `principles.jsonl` copies the records of `principles.sqlite` for programs and for AI tools that take one file of records (an upload, a retrieval index). It is several megabytes: with a file reader, use the Markdown routes above. The Markdown files are the authority: quote from the file named by `path`, and cite by `citation_ar` or `citation_en` copied exactly.
+- One line is one file, in `principle_id` order, with the keys `principles.schema.json` describes, every key present (`null` or `[]` when empty). `listings` holds the file's `#` and `##` sections in order (the «صيغة أخرى» sections aside): `facet` is the n of Citing, and `paragraphs` the text. Text values drop the Markdown backslash escapes, as in the SQL copy.
+- `manifest.json` (`volumes[].markdown_sha256`, `files[].sha256`; its `notes` give the method) tells a stale or damaged copy.
 
 ## Reading a principle file
 
