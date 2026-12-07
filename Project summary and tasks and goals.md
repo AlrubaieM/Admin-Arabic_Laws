@@ -60,8 +60,8 @@ The specification is `principles-vault-spec.md`, with revisions of 02/11, 03/11,
 | 5 | Inputs: misnamed law folder, law PDFs | Moot: the folder is gone and was never in git; law PDFs are not part of this project (task 6) |
 | 6 | Laws pipeline (`Saudi-Laws/`) | Decided 07/12/2026: not built here; law texts belong to the separate laws-vault project, whose own pipeline the archived prompt v14 describes |
 | 7 | AI-use layer | Done, never plugged in: `AGENTS.md`, `ANALYSIS.md`, `DATA.md`, `llms.txt`, SQL copy with search tables, JSON copies, section export, `llms-full.txt`, keyword and text word indexes, evaluation set |
-| 8 | GitHub preview check | Open: look at a principle file, an index part and a topic file on GitHub after the next push |
-| 9 | Commit and push | Open: the work of 07/12/2026 is on branch `feat/ai-ready-1207`, not committed yet |
+| 8 | GitHub preview check | Open: the work is pushed; look at a principle file, an index part and a topic file on GitHub |
+| 9 | Commit and push | Done 07/12/2026: commit `82c4046` on branch `feat/ai-ready-1207`, fast-forward merged into `main` and pushed |
 
 One command builds and checks the whole vault from the input PDFs: `scripts/pipeline.py all --all` (USAGE.md section 4). The fast gate is `scripts/pipeline.py verify --quick --all`; every check is `scripts/check.py --vault`.
 
