@@ -2,9 +2,9 @@
 letter_slug: "ain"
 part_of: "ain.md"
 part: 2
-first_word: "عن"
+first_word: "عمال"
 last_word: "عيوب"
-word_count: 27
+word_count: 44
 ---
 
 <div dir="rtl">
@@ -14,9 +14,139 @@ word_count: 27
 - [ain.md](ain.md)
 - [فهرس كلمات النصوص](../text-words.md)
 
+## عمال
+
+الصيغ المطبوعة: عمال
+
+صيغ أخرى للكلمة: «والعمال» (w.md)
+
+- Admin-principles-1439-1441: p076 p135
+- Admin-principles-1442: p050
+- Admin-principles-1443-v6: p033
+
+## عماله
+
+الصيغ المطبوعة: عماله
+
+- Admin-principles-1439-1441: p096
+
+## عمالها
+
+الصيغ المطبوعة: عمالها
+
+- Admin-principles-1439-1441: p076
+
+## عمراني
+
+الصيغ المطبوعة: عمراني
+
+- Admin-principles-1439-1441: p043 p156
+
+## عمق
+
+الصيغ المطبوعة: عمق
+
+- Admin-principles-1443-v6: p106
+
+## عمل
+
+الصيغ المطبوعة: عمل
+
+صيغ أخرى للكلمة: «العمل» (a.md)، «بالعمل» (b.md)، «بعمل» (b.md)، «لعمل» (l.md)، «للعمل» (l.md)، «والعمل» (w.md)، «وعمل» (w.md)
+
+- Admin-principles-1439-1441: p100
+- Admin-principles-1442: p004 p053 p058 p069 p072 p078 p094 p123 p135 p143 p164 p189 p215 p225
+- Admin-principles-1443-v6: p011 p041 p059 p062 p128 p176 p179 p252 p263 p265 p267 p291 p307 p322 p323 p324 p338 p340 p342 p345 p354 p355 p361 p367 p374 p425 p426
+- Admin-principles-1444-v6: p009 p031 p077 p106 p175 p214 p228
+
+## عملت
+
+الصيغ المطبوعة: عملت
+
+- Admin-principles-1442: p035
+
+## عمله
+
+الصيغ المطبوعة: عمله
+
+- Admin-principles-1439-1441: p015 p051 p104 p124 p141 p151
+- Admin-principles-1442: p035 p236
+- Admin-principles-1443-v6: p066 p077 p307
+- Admin-principles-1444-v6: p072 p078 p170 p183 p298 p324
+
+## عملها
+
+الصيغ المطبوعة: عملها
+
+صيغ أخرى للكلمة: «وعملها» (w.md)
+
+- Admin-principles-1439-1441: p134
+- Admin-principles-1444-v6: p274
+
+## عملهم
+
+الصيغ المطبوعة: عملهم
+
+- Admin-principles-1442: p047 p145 p231
+
+## عمليات
+
+الصيغ المطبوعة: عمليات
+
+صيغ أخرى للكلمة: «العمليات» (a.md)
+
+- Admin-principles-1443-v6: p350
+- Admin-principles-1444-v6: p004
+
+## عملية
+
+الصيغ المطبوعة: عملية
+
+- Admin-principles-1442: p161
+- Admin-principles-1443-v6: p256
+
+## عمليتي
+
+الصيغ المطبوعة: عمليتي
+
+- Admin-principles-1443-v6: p247 p277 p295 p367
+
+## عمن
+
+الصيغ المطبوعة: عمن، عمَّن
+
+- Admin-principles-1443-v6: p035 p325 p327 p370 p433
+- Admin-principles-1444-v6: p149
+
+## عموم
+
+الصيغ المطبوعة: عموم
+
+صيغ أخرى للكلمة: «لعموم» (l.md)
+
+- Admin-principles-1439-1441: p151
+- Admin-principles-1442: p005
+- Admin-principles-1443-v6: p004 p204 p217 p219
+- Admin-principles-1444-v6: p030
+
+## عموما
+
+الصيغ المطبوعة: عموماً
+
+- Admin-principles-1439-1441: p055 p057 p089
+- Admin-principles-1444-v6: p026
+
+## عمومية
+
+الصيغ المطبوعة: عمومية
+
+- Admin-principles-1439-1441: p043
+
 ## عن
 
 الصيغ المطبوعة: عن
+
+صيغ أخرى للكلمة: «وعن» (w.md)
 
 - Admin-principles-1439-1441: p004 p009 p012 p014 p016 p017 p018 p020 p026 p027 p028 p033 p035 p036 p037 p041 p042 p043 p045 p046 p048 p049 p053 p056 p062 p064 p066 p074 p079 p080 p084 p091 p094 p097 p105 p106 p107 p111 p115 p116 p118 p120 p122 p124 p127 p131 p134 p137 p138 p139 p141 p144 p151 p152 p154 p156 d001
 - Admin-principles-1442: p003 p005 p006 p007 p009 p014 p016 p017 p019 p020 p021 p022 p023 p024 p029 p030 p031 p032 p034 p035 p036 p037 p047 p050 p052 p056 p057 p066 p068 p073 p075 p078 p080 p081 p082 p083 p084 p090 p091 p093 p095 p096 p098 p099 p100 p104 p106 p108 p109 p111 p113 p114 p116 p117 p118 p125 p130 p131 p134 p136 p138 p139 p141 p142 p143 p144 p146 p150 p151 p152 p156 p157 p158 p159 p163 p164 p165 p166 p167 p168 p169 p171 p172 p173 p174 p176 p179 p184 p188 p189 p190 p194 p197 p198 p204 p205 p208 p209 p210 p215 p216 p220 p229 p231 p232 p237 p238 p240
@@ -27,6 +157,8 @@ word_count: 27
 
 الصيغ المطبوعة: عناصر
 
+صيغ أخرى للكلمة: «العناصر» (a.md)، «لعناصر» (l.md)، «للعناصر» (l.md)، «وعناصر» (w.md)
+
 - Admin-principles-1439-1441: p014 p023 p034 p042 p043 p076 p089 p100 p104 p107 p136 p140 p152 p155 p158
 - Admin-principles-1442: p005 p014 p043 p054 p057 p074 p077 p130 p131 p134 p136 p143 p163 p178 p198 p215 p221
 - Admin-principles-1443-v6: p078 p118 p149 p170 p190 p204 p217 p282 p283 p330 p385 p388 p392
@@ -35,6 +167,8 @@ word_count: 27
 ## عناصره
 
 الصيغ المطبوعة: عناصره
+
+صيغ أخرى للكلمة: «بعناصره» (b.md)
 
 - Admin-principles-1442: p136
 - Admin-principles-1443-v6: p190
@@ -49,6 +183,8 @@ word_count: 27
 ## عند
 
 الصيغ المطبوعة: عند
+
+صيغ أخرى للكلمة: «وعند» (w.md)
 
 - Admin-principles-1439-1441: p009 p016 p023 p026 p027 p035 p036 p039 p042 p043 p045 p048 p049 p052 p054 p058 p060 p075 p084 p101 p116 p120 p128 p146 p147 p152 p154 p158
 - Admin-principles-1442: p007 p012 p016 p021 p023 p030 p032 p034 p035 p043 p055 p057 p060 p073 p084 p087 p106 p107 p128 p136 p143 p164 p167 p168 p169 p175 p176 p183 p185 p198 p204 p210 p217 p220 p231 p233
@@ -123,17 +259,23 @@ word_count: 27
 
 الصيغ المطبوعة: عوامل
 
+صيغ أخرى للكلمة: «بعوامل» (b.md)
+
 - Admin-principles-1442: p003
 
 ## عودة
 
 الصيغ المطبوعة: عودة
 
+صيغ أخرى للكلمة: «العودة» (a.md)، «لعودة» (l.md)
+
 - Admin-principles-1443-v6: p181
 
 ## عودته
 
 الصيغ المطبوعة: عودته
+
+صيغ أخرى للكلمة: «وعودته» (w.md)
 
 - Admin-principles-1443-v6: p297
 
@@ -146,6 +288,8 @@ word_count: 27
 ## عيب
 
 الصيغ المطبوعة: عيب
+
+صيغ أخرى للكلمة: «العيب» (a.md)، «بالعيب» (b.md)، «بعيب» (b.md)، «لعيب» (l.md)
 
 - Admin-principles-1439-1441: p016
 - Admin-principles-1443-v6: p067 p106 p243
@@ -163,11 +307,15 @@ word_count: 27
 
 الصيغ المطبوعة: عيد
 
+صيغ أخرى للكلمة: «العيد» (a.md)
+
 - Admin-principles-1444-v6: p170
 
 ## عين
 
 الصيغ المطبوعة: عين
+
+صيغ أخرى للكلمة: «العين» (a.md)، «بالعين» (b.md)
 
 - Admin-principles-1443-v6: p282
 
@@ -200,6 +348,8 @@ word_count: 27
 ## عيوب
 
 الصيغ المطبوعة: عيوب، عيوبٍ
+
+صيغ أخرى للكلمة: «العيوب» (a.md)، «بالعيوب» (b.md)
 
 - Admin-principles-1439-1441: p079
 - Admin-principles-1443-v6: p027 p106 p344 p408

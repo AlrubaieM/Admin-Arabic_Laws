@@ -3554,6 +3554,15 @@ class AiReadyExportsTest(unittest.TestCase):
         vv.check_word_files(files, [("Admin-principles-1442", entries)], rep, [], kind=em.TEXT_INDEX)
         self.assertEqual([f for f in rep.failures() if "names an existing file" not in f], [])
 
+    def test_the_text_index_lists_the_family_of_each_word(self):
+        # AGENTS.md: look a text word up "exactly as in words/ ... with its proclitic forms"
+        entries = [("طلب التعويض", "p001"), ("الحكم بالتعويض", "p002")]
+        files = em.word_index_files([("Admin-principles-1442", entries)], kind=em.TEXT_INDEX)
+        self.assertIn("صيغ أخرى للكلمة", files["text-words/a.md"])
+        rep = vv.Report()
+        vv.check_word_files(files, [("Admin-principles-1442", entries)], rep, [], kind=em.TEXT_INDEX)
+        self.assertEqual([f for f in rep.failures() if "names an existing file" not in f], [])
+
     def test_every_column_and_json_key_has_a_meaning(self):
         for table, cols in self.vs.COLUMNS.items():
             for c in cols:

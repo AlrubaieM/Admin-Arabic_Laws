@@ -3,7 +3,7 @@
 RESULT: PASS
 
 - [x] two consecutive builds give an identical manifest
-- [x] published files equal a fresh derivation from the sources: 641 files
+- [x] published files equal a fresh derivation from the sources: 660 files
 - [x] YAML parses with duplicate-key rejection: 512 files
 - [x] no \u escapes of Arabic
 - [x] no U+FFFD in any published file
@@ -53,7 +53,7 @@ RESULT: PASS
 - [x] principles.sqlite rows equal a fresh derivation from the records: 1 volumes
 - [x] JSON exports equal a fresh derivation from principles.sqlite: 1239 records
 - [x] principles.jsonl lines are valid records of principles.schema.json and manifest.json matches the files: 1239 lines
-- [x] clean vault (only the named file kinds, each file named by a generated list): 1632 named paths
+- [x] clean vault (only the named file kinds, each file named by a generated list): 1651 named paths
 - [x] two consecutive builds give identical principles.sqlite bytes
 - [x] two consecutive builds give identical principles.jsonl bytes
 - [x] collection README, registry, topic catalog and word index are valid

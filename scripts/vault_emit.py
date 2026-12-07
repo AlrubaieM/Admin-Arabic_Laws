@@ -1338,7 +1338,7 @@ def volume_details(cfg: dict, parse: IndexParse, cataloging_lines: list[str], ex
 
 def collection_registry(volumes: list[dict]) -> str:
     body = ["# مستودع مبادئ المحكمة الإدارية العليا", "", f"- {md_link('فهرس الموضوعات', TOPIC_CATALOG)}",
-            f"- {md_link('فهرس الكلمات', WORD_CATALOG)}", ""]
+            f"- {md_link('فهرس الكلمات', WORD_CATALOG)}", f"- {md_link('فهرس كلمات النصوص', TEXT_WORD_CATALOG)}", ""]
     for v in volumes:
         # the year tells apart volumes of the same ordinal (e.g. «المجلد السادس» of 1443 and of 1444)
         label = volume_heading(v)
@@ -1388,7 +1388,7 @@ def collection_readme(volumes: list[dict]) -> str:
         "مبدأ ورد تحت أكثر من موضوع يحمل مواضعه كلها في ملف واحد."), "",
         "- كل ملف يبدأ ببيانات YAML قصيرة ثم نص عربي من اليمين إلى اليسار.", "",
         ("- `principles.sqlite` نسخة اختيارية من سجلات المستودع لمن يستعمل أداة SQL (SQLite)، والمرجع هو ملفات Markdown؛ "
-         "وهو ملف ثنائي لا نص، فلا يُقرأ بأداة قراءة الملفات، وجداولها موصوفة في `AGENTS.md`."), "",
+         "وهو ملف ثنائي لا نص، فلا يُقرأ بأداة قراءة الملفات، وجداولها موصوفة في `DATA.md`."), "",
         ("- `principles.jsonl` نسخة JSON من السجلات نفسها للبرامج وأدوات الذكاء الاصطناعي: سطر لكل ملف مبدأ أو قرار، "
          "يصفه `principles.schema.json`؛ و`principles-sections.jsonl` سطر لكل قسم من أقسام الملف بصفحته وإحالته، يصفه "
          "`principles-sections.schema.json`؛ و`topics.jsonl` و`instruments.jsonl` و`rulings.jsonl` الفهارس سجلاتٍ؛ "
@@ -1500,7 +1500,7 @@ class WordIndexKind:
 
 
 KEYWORD_INDEX = WordIndexKind(WORDS_DIR, WORD_CATALOG, "فهرس الكلمات", True)
-TEXT_INDEX = WordIndexKind(TEXT_WORDS_DIR, TEXT_WORD_CATALOG, "فهرس كلمات النصوص", False)
+TEXT_INDEX = WordIndexKind(TEXT_WORDS_DIR, TEXT_WORD_CATALOG, "فهرس كلمات النصوص", True)
 WORD_INDEXES = (KEYWORD_INDEX, TEXT_INDEX)
 
 

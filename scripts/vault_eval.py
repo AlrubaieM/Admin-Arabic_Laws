@@ -91,7 +91,8 @@ def build_questions(vault: Path = VAULT) -> list[dict]:
         cited = [r for r in principles if r["instruments"]]
         if cited:
             cell = next(c["value_ar"] for c in cited[0]["instruments"][0]["cells"] if c.get("header_ar") != "م" and len(c["value_ar"]) > 10)
-            ids = [r["principle_id"] for r in principles if any(any(c["value_ar"] == cell for c in i["cells"]) for i in r["instruments"])]
+            # every file the instrument row names, decision files included
+            ids = [r["principle_id"] for r in rs if any(any(c["value_ar"] == cell for c in i["cells"]) for i in r["instruments"])]
             qs.append(_q(f"{vid}:instrument", "instrument", f"ما المبادئ التي استندت إلى: {cell}؟ (مجموعة {year}هـ)",
                          f"Which principles ({year} AH) rely on: {cell}?", ids, recs))
     for kind, folder in (("keyword", "words"), ("text_word", "text-words")):

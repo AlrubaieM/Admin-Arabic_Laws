@@ -23,6 +23,8 @@ word_count: 78
 
 الصيغ المطبوعة: خارج
 
+صيغ أخرى للكلمة: «الخارج» (a.md)، «والخارج» (w.md)
+
 - Admin-principles-1439-1441: p025 p074 p140
 - Admin-principles-1442: p029 p117 p138 p163 p230 p232
 - Admin-principles-1443-v6: p066 p107 p134 p174 p268 p277 p337 p405 p427
@@ -31,6 +33,8 @@ word_count: 78
 ## خارجة
 
 الصيغ المطبوعة: خارجة
+
+صيغ أخرى للكلمة: «الخارجة» (a.md)
 
 - Admin-principles-1439-1441: p009
 - Admin-principles-1443-v6: p326
@@ -44,6 +48,8 @@ word_count: 78
 ## خاص
 
 الصيغ المطبوعة: خاص، خاصٌّ
+
+صيغ أخرى للكلمة: «الخاص» (a.md)
 
 - Admin-principles-1439-1441: p074 p139 p144
 - Admin-principles-1442: p005 p009 p047 p089 p090 p113 p138 p150 p186 p240
@@ -61,6 +67,8 @@ word_count: 78
 ## خاصة
 
 الصيغ المطبوعة: خاصة، خاصةً، خاصةٌ
+
+صيغ أخرى للكلمة: «الخاصة» (a.md)، «وخاصة» (w.md)
 
 - Admin-principles-1439-1441: p028 p034 p036 p098 p148 p151
 - Admin-principles-1442: p016 p066 p068 p084 p192 p203 p220
@@ -84,12 +92,16 @@ word_count: 78
 
 الصيغ المطبوعة: خاضعاً
 
+صيغ أخرى للكلمة: «وخاضعا» (w.md)
+
 - Admin-principles-1443-v6: p114 p363 p401
 - Admin-principles-1444-v6: p122
 
 ## خاضعة
 
 الصيغ المطبوعة: خاضعة
+
+صيغ أخرى للكلمة: «الخاضعة» (a.md)
 
 - Admin-principles-1439-1441: p135
 - Admin-principles-1442: p109
@@ -121,6 +133,8 @@ word_count: 78
 
 الصيغ المطبوعة: خالياً
 
+صيغ أخرى للكلمة: «وخاليا» (w.md)
+
 - Admin-principles-1439-1441: p071 p112 p123 p140
 - Admin-principles-1442: p077
 - Admin-principles-1443-v6: p106 p126 p170 p198 p235 p283 p293 p294 p331 p420
@@ -130,6 +144,8 @@ word_count: 78
 
 الصيغ المطبوعة: خبرة
 
+صيغ أخرى للكلمة: «الخبرة» (a.md)، «بالخبرة» (b.md)، «بخبرة» (b.md)، «للخبرة» (l.md)
+
 - Admin-principles-1442: p164 p189 p205
 - Admin-principles-1443-v6: p240 p339 p386 p429 p435
 - Admin-principles-1444-v6: p108 p149
@@ -137,6 +153,8 @@ word_count: 78
 ## خبير
 
 الصيغ المطبوعة: خبير
+
+صيغ أخرى للكلمة: «الخبير» (a.md)، «بالخبير» (b.md)، «بخبير» (b.md)، «للخبير» (l.md)، «والخبير» (w.md)
 
 - Admin-principles-1442: p023 p136 p150 p189
 - Admin-principles-1443-v6: p098 p168 p240 p273
@@ -158,12 +176,16 @@ word_count: 78
 
 الصيغ المطبوعة: خدمات
 
+صيغ أخرى للكلمة: «الخدمات» (a.md)، «بخدمات» (b.md)، «لخدمات» (l.md)، «والخدمات» (w.md)، «وخدمات» (w.md)
+
 - Admin-principles-1443-v6: p262 p371 p437
 - Admin-principles-1444-v6: p116 p169
 
 ## خدماته
 
 الصيغ المطبوعة: خدماته
+
+صيغ أخرى للكلمة: «لخدماته» (l.md)
 
 - Admin-principles-1443-v6: p035 p124 p437
 - Admin-principles-1444-v6: p056 p084
@@ -185,6 +207,8 @@ word_count: 78
 ## خدمة
 
 الصيغ المطبوعة: خدمة
+
+صيغ أخرى للكلمة: «الخدمة» (a.md)
 
 - Admin-principles-1439-1441: p025 p124 p141
 - Admin-principles-1442: p052 p109 p183 p231 p238
@@ -221,6 +245,8 @@ word_count: 78
 
 الصيغ المطبوعة: خروج
 
+صيغ أخرى للكلمة: «الخروج» (a.md)
+
 - Admin-principles-1439-1441: p004 p111 p116 p120 p152
 - Admin-principles-1442: p007 p050 p057 p075 p168 p220
 - Admin-principles-1443-v6: p009 p033 p176 p214 p308 p311
@@ -242,6 +268,8 @@ word_count: 78
 ## خروجها
 
 الصيغ المطبوعة: خروجها
+
+صيغ أخرى للكلمة: «لخروجها» (l.md)
 
 - Admin-principles-1439-1441: p116 p152
 - Admin-principles-1442: p220 p231
@@ -269,6 +297,8 @@ word_count: 78
 
 الصيغ المطبوعة: خصم
 
+صيغ أخرى للكلمة: «الخصم» (a.md)، «لخصم» (l.md)
+
 - Admin-principles-1439-1441: p064
 
 ## خصما
@@ -281,6 +311,8 @@ word_count: 78
 ## خصمه
 
 الصيغ المطبوعة: خصمه
+
+صيغ أخرى للكلمة: «بخصمه» (b.md)
 
 - Admin-principles-1443-v6: p290
 - Admin-principles-1444-v6: p295
@@ -300,6 +332,8 @@ word_count: 78
 ## خصومة
 
 الصيغ المطبوعة: خصومة
+
+صيغ أخرى للكلمة: «الخصومة» (a.md)، «للخصومة» (l.md)
 
 - Admin-principles-1439-1441: p055
 - Admin-principles-1443-v6: p283 p290 p293 p294 p331
@@ -327,6 +361,8 @@ word_count: 78
 
 الصيغ المطبوعة: خطأ، خطأً
 
+صيغ أخرى للكلمة: «الخطأ» (a.md)، «بالخطأ» (b.md)، «بخطأ» (b.md)، «كالخطأ» (k.md)، «لخطأ» (l.md)، «للخطأ» (l.md)، «والخطأ» (w.md)، «وبالخطأ» (w.md)، «وخطأ» (w.md)
+
 - Admin-principles-1439-1441: p026 p028 p046 p094 p118 p124 p126 p127
 - Admin-principles-1442: p018 p021 p023 p034 p035 p049 p054 p083 p090 p091 p100 p106 p125 p136 p138 p155 p190 p199 p210 p215
 - Admin-principles-1443-v6: p006 p015 p044 p062 p079 p089 p094 p116 p129 p166 p168 p189 p190 p197 p254 p274 p275 p284 p302 p325 p326 p327 p337 p345 p371 p374 p379 p399 p403 p415 p422 p424
@@ -342,11 +378,15 @@ word_count: 78
 
 الصيغ المطبوعة: خطؤه
 
+صيغ أخرى للكلمة: «بخطئه» (b.md)، «خطئه» (kh.md)
+
 - Admin-principles-1443-v6: p189 p223
 
 ## خطئه
 
 الصيغ المطبوعة: خطئه
+
+صيغ أخرى للكلمة: «بخطئه» (b.md)، «خطؤه» (kh.md)
 
 - Admin-principles-1443-v6: p183 p277 p424
 
@@ -361,6 +401,8 @@ word_count: 78
 
 الصيغ المطبوعة: خطاب
 
+صيغ أخرى للكلمة: «الخطاب» (a.md)، «بخطاب» (b.md)، «للخطاب» (l.md)
+
 - Admin-principles-1439-1441: p035 p124
 - Admin-principles-1443-v6: p072
 - Admin-principles-1444-v6: p009
@@ -368,6 +410,8 @@ word_count: 78
 ## خطابات
 
 الصيغ المطبوعة: خطابات
+
+صيغ أخرى للكلمة: «الخطابات» (a.md)، «والخطابات» (w.md)
 
 - Admin-principles-1443-v6: p167
 
@@ -386,6 +430,8 @@ word_count: 78
 ## خطر
 
 الصيغ المطبوعة: خطر
+
+صيغ أخرى للكلمة: «الخطر» (a.md)، «للخطر» (l.md)
 
 - Admin-principles-1442: p145 p183
 - Admin-principles-1443-v6: p090 p112
@@ -413,6 +459,8 @@ word_count: 78
 
 الصيغ المطبوعة: خلاف
 
+صيغ أخرى للكلمة: «الخلاف» (a.md)، «بخلاف» (b.md)، «للخلاف» (l.md)
+
 - Admin-principles-1442: p046 p095 p132 p146 p198
 - Admin-principles-1443-v6: p379 p442
 - Admin-principles-1444-v6: p364 p385
@@ -434,6 +482,8 @@ word_count: 78
 ## خلافه
 
 الصيغ المطبوعة: خلافه
+
+صيغ أخرى للكلمة: «بخلافه» (b.md)
 
 - Admin-principles-1439-1441: p108
 - Admin-principles-1442: p143
@@ -486,6 +536,8 @@ word_count: 78
 
 الصيغ المطبوعة: خلل
 
+صيغ أخرى للكلمة: «الخلل» (a.md)
+
 - Admin-principles-1444-v6: p174 p178
 
 ## خللا
@@ -498,6 +550,8 @@ word_count: 78
 ## خلو
 
 الصيغ المطبوعة: خلو
+
+صيغ أخرى للكلمة: «لخلو» (l.md)، «وخلو» (w.md)
 
 - Admin-principles-1439-1441: p118 p136
 - Admin-principles-1442: p085 p086 p087 p119 p127 p162 p165 p200
@@ -520,6 +574,8 @@ word_count: 78
 
 الصيغ المطبوعة: خلوه
 
+صيغ أخرى للكلمة: «وخلوه» (w.md)
+
 - Admin-principles-1439-1441: p024 p112 p118 p125 p136 p140 p157
 - Admin-principles-1443-v6: p007 p018 p154 p173 p198 p223 p293 p294 p331
 - Admin-principles-1444-v6: p224
@@ -527,6 +583,8 @@ word_count: 78
 ## خلوها
 
 الصيغ المطبوعة: خلوها
+
+صيغ أخرى للكلمة: «وخلوها» (w.md)
 
 - Admin-principles-1442: p084
 
@@ -541,12 +599,16 @@ word_count: 78
 
 الصيغ المطبوعة: خمسة
 
+صيغ أخرى للكلمة: «وخمسة» (w.md)
+
 - Admin-principles-1443-v6: p238
 - Admin-principles-1444-v6: p012 p137
 
 ## خمسين
 
 الصيغ المطبوعة: خمسين
+
+صيغ أخرى للكلمة: «وخمسين» (w.md)
 
 - Admin-principles-1443-v6: p026 p329
 

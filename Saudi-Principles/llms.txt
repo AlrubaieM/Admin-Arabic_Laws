@@ -15,6 +15,7 @@ Read [AGENTS.md](AGENTS.md) first. It is the one rule file of this vault: how to
 - [index.md](index.md): the volume registry
 - [topics.md](topics.md): the topic catalog across volumes
 - [words.md](words.md): the index keyword catalog
+- [text-words.md](text-words.md): the catalog of every word of the principle text
 
 ## Data copies
 

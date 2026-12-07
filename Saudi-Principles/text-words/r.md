@@ -15,6 +15,8 @@ word_count: 64
 
 الصيغ المطبوعة: رأت
 
+صيغ أخرى للكلمة: «ورأت» (w.md)
+
 - Admin-principles-1442: p014 p044 p134 p157
 - Admin-principles-1443-v6: p097 p359 p443
 - Admin-principles-1444-v6: p055 p143 p167 p295
@@ -35,6 +37,8 @@ word_count: 64
 
 الصيغ المطبوعة: رأي
 
+صيغ أخرى للكلمة: «الرأي» (a.md)
+
 - Admin-principles-1439-1441: p131
 - Admin-principles-1442: p150
 - Admin-principles-1443-v6: p152
@@ -43,6 +47,8 @@ word_count: 64
 ## رأيه
 
 الصيغ المطبوعة: رأيه
+
+صيغ أخرى للكلمة: «برأيه» (b.md)
 
 - Admin-principles-1442: p136
 
@@ -56,12 +62,16 @@ word_count: 64
 
 الصيغ المطبوعة: رئاسية
 
+صيغ أخرى للكلمة: «الرئاسية» (a.md)
+
 - Admin-principles-1439-1441: p055 p057 p089
 - Admin-principles-1444-v6: p026 p029 p173
 
 ## رئيس
 
 الصيغ المطبوعة: رئيس
+
+صيغ أخرى للكلمة: «الرئيس» (a.md)
 
 - Admin-principles-1439-1441: p128
 - Admin-principles-1443-v6: p208 p256
@@ -76,6 +86,8 @@ word_count: 64
 ## راتب
 
 الصيغ المطبوعة: راتب
+
+صيغ أخرى للكلمة: «الراتب» (a.md)، «بالراتب» (b.md)
 
 - Admin-principles-1442: p151
 - Admin-principles-1443-v6: p030 p113 p197
@@ -134,6 +146,8 @@ word_count: 64
 
 الصيغ المطبوعة: رتبة
 
+صيغ أخرى للكلمة: «الرتبة» (a.md)، «لرتبة» (l.md)
+
 - Admin-principles-1444-v6: p323
 
 ## رجال
@@ -176,6 +190,8 @@ word_count: 64
 
 الصيغ المطبوعة: رد
 
+صيغ أخرى للكلمة: «الرد» (a.md)، «الفرد» (a.md)، «بالرد» (b.md)، «برد» (b.md)، «بفرد» (b.md)، «فرد» (f.md)، «للفرد» (l.md)، «والرد» (w.md)، «ورد» (w.md)
+
 - Admin-principles-1442: p051
 - Admin-principles-1443-v6: p392 p443
 - Admin-principles-1444-v6: p019
@@ -183,6 +199,8 @@ word_count: 64
 ## ردا
 
 الصيغ المطبوعة: رداً
+
+صيغ أخرى للكلمة: «فردا» (f.md)، «وردا» (w.md)
 
 - Admin-principles-1443-v6: p410
 
@@ -195,6 +213,8 @@ word_count: 64
 ## ردها
 
 الصيغ المطبوعة: ردها
+
+صيغ أخرى للكلمة: «بردها» (b.md)، «وردها» (w.md)
 
 - Admin-principles-1442: p185
 - Admin-principles-1443-v6: p304 p405 p443
@@ -221,6 +241,8 @@ word_count: 64
 
 الصيغ المطبوعة: رسمي
 
+صيغ أخرى للكلمة: «الرسمي» (a.md)
+
 - Admin-principles-1444-v6: p300
 
 ## رسميا
@@ -234,6 +256,8 @@ word_count: 64
 
 الصيغ المطبوعة: رسمية
 
+صيغ أخرى للكلمة: «الرسمية» (a.md)
+
 - Admin-principles-1439-1441: p041 p044
 - Admin-principles-1442: p193
 - Admin-principles-1443-v6: p424
@@ -243,6 +267,8 @@ word_count: 64
 
 الصيغ المطبوعة: رسوم
 
+صيغ أخرى للكلمة: «الرسوم» (a.md)، «برسوم» (b.md)، «للرسوم» (l.md)
+
 - Admin-principles-1439-1441: p007
 - Admin-principles-1443-v6: p299
 - Admin-principles-1444-v6: p275 p277
@@ -251,11 +277,15 @@ word_count: 64
 
 الصيغ المطبوعة: رصيد
 
+صيغ أخرى للكلمة: «الرصيد» (a.md)
+
 - Admin-principles-1444-v6: p119
 
 ## رضا
 
 الصيغ المطبوعة: رضا
+
+صيغ أخرى للكلمة: «الرضا» (a.md)، «برضا» (b.md)، «لرضا» (l.md)
 
 - Admin-principles-1442: p019 p125 p134
 - Admin-principles-1444-v6: p009
@@ -269,6 +299,8 @@ word_count: 64
 ## رغبة
 
 الصيغ المطبوعة: رغبة
+
+صيغ أخرى للكلمة: «الرغبة» (a.md)، «ورغبة» (w.md)
 
 - Admin-principles-1442: p097
 - Admin-principles-1443-v6: p138
@@ -285,6 +317,8 @@ word_count: 64
 ## رغبته
 
 الصيغ المطبوعة: رغبته
+
+صيغ أخرى للكلمة: «برغبته» (b.md)، «ورغبته» (w.md)
 
 - Admin-principles-1442: p097
 - Admin-principles-1443-v6: p035 p160
@@ -307,6 +341,8 @@ word_count: 64
 
 الصيغ المطبوعة: رغم
 
+صيغ أخرى للكلمة: «الرغم» (a.md)، «بالرغم» (b.md)
+
 - Admin-principles-1439-1441: p124 d001
 - Admin-principles-1442: p043 p081 p087 p120 p188 p194
 - Admin-principles-1443-v6: p025 p145 p255 p304 p405
@@ -316,6 +352,8 @@ word_count: 64
 
 الصيغ المطبوعة: رفض
 
+صيغ أخرى للكلمة: «بالرفض» (b.md)، «برفض» (b.md)، «ورفض» (w.md)
+
 - Admin-principles-1439-1441: p053
 - Admin-principles-1442: p014 p019 p084 p134 p204
 - Admin-principles-1443-v6: p097 p230 p310 p429
@@ -324,6 +362,8 @@ word_count: 64
 ## رفضه
 
 الصيغ المطبوعة: رفضه
+
+صيغ أخرى للكلمة: «برفضه» (b.md)
 
 - Admin-principles-1439-1441: p126
 - Admin-principles-1442: p084
@@ -343,6 +383,8 @@ word_count: 64
 
 الصيغ المطبوعة: رفع، رُفع
 
+صيغ أخرى للكلمة: «الرفع» (a.md)، «برفع» (b.md)، «لرفع» (l.md)
+
 - Admin-principles-1439-1441: p058 p060 p100 p101 p116 p152 p156 p158 d001
 - Admin-principles-1442: p002 p016 p018 p043 p058 p096 p105 p106 p130 p131 p137 p143 p170 p174 p177 p179 p215 p221 p235
 - Admin-principles-1443-v6: p010 p098 p100 p105 p107 p115 p116 p158 p273 p298 p326 p372
@@ -360,6 +402,8 @@ word_count: 64
 
 الصيغ المطبوعة: رفعها
 
+صيغ أخرى للكلمة: «برفعها» (b.md)، «لرفعها» (l.md)
+
 - Admin-principles-1439-1441: p109
 - Admin-principles-1442: p096
 - Admin-principles-1443-v6: p325 p327 p370
@@ -369,6 +413,8 @@ word_count: 64
 
 الصيغ المطبوعة: رقابة
 
+صيغ أخرى للكلمة: «الرقابة» (a.md)، «لرقابة» (l.md)
+
 - Admin-principles-1439-1441: p120
 - Admin-principles-1442: p014 p132 p134 p149 p185 p198
 - Admin-principles-1443-v6: p047 p073 p189 p269 p418
@@ -377,6 +423,8 @@ word_count: 64
 ## رقابته
 
 الصيغ المطبوعة: رقابته
+
+صيغ أخرى للكلمة: «ورقابته» (w.md)
 
 - Admin-principles-1439-1441: p016
 
@@ -396,6 +444,8 @@ word_count: 64
 ## رقم
 
 الصيغ المطبوعة: رقم
+
+صيغ أخرى للكلمة: «الرقم» (a.md)، «برقم» (b.md)
 
 - Admin-principles-1443-v6: p110 p204
 - Admin-principles-1444-v6: p134
@@ -438,11 +488,15 @@ word_count: 64
 
 الصيغ المطبوعة: روابط
 
+صيغ أخرى للكلمة: «الروابط» (a.md)
+
 - Admin-principles-1443-v6: p297
 
 ## رواتب
 
 الصيغ المطبوعة: رواتب
+
+صيغ أخرى للكلمة: «الرواتب» (a.md)، «برواتب» (b.md)، «لرواتب» (l.md)
 
 - Admin-principles-1442: p121
 - Admin-principles-1443-v6: p110 p172 p246 p368

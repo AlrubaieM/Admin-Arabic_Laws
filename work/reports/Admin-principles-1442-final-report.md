@@ -1,7 +1,7 @@
 # Final report — Admin-principles-1442
 
 - principle and decision files published: 240; quoted texts locked: 240
-- latest build report: Admin-principles-1442-build-r30.md
+- latest build report: Admin-principles-1442-build-r31.md
 - verify: PASS; cross-check (second reader): PASS
 - OCR record: current (confirmed 1428, disagreeing 3100, kept automatically 3100, unacknowledged 0)
 - review items open: 0 of 2; anomalies recorded: 2

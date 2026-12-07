@@ -21,6 +21,8 @@ word_count: 75
 
 الصيغ المطبوعة: شأن
 
+صيغ أخرى للكلمة: «الشأن» (a.md)، «بشأن» (b.md)
+
 - Admin-principles-1439-1441: p043 p133 p139 d001
 - Admin-principles-1442: p086 p105 p137 p170 p174 p177 p220
 - Admin-principles-1443-v6: p043 p167 p345 p422
@@ -37,6 +39,8 @@ word_count: 75
 
 الصيغ المطبوعة: شأنه
 
+صيغ أخرى للكلمة: «بشأنه» (b.md)
+
 - Admin-principles-1439-1441: p002 p063 p067 p074 p131 p146
 - Admin-principles-1442: p137 p169 p177
 - Admin-principles-1443-v6: p182 p200 p241 p243 p245 p443
@@ -46,6 +50,8 @@ word_count: 75
 
 الصيغ المطبوعة: شأنها
 
+صيغ أخرى للكلمة: «بشأنها» (b.md)
+
 - Admin-principles-1439-1441: d001
 - Admin-principles-1442: p105 p170
 - Admin-principles-1443-v6: p036 p191 p216 p221 p234 p239 p256 p257 p259 p280 p285 p287 p288 p292 p295 p300 p303 p304 p314 p316 p317 p335 p347 p369 p380 p393 p419 p427 p428 p439 p440
@@ -54,6 +60,8 @@ word_count: 75
 ## شؤون
 
 الصيغ المطبوعة: شؤون
+
+صيغ أخرى للكلمة: «الشؤون» (a.md)، «بالشؤون» (b.md)، «بشؤون» (b.md)، «لشؤون» (l.md)
 
 - Admin-principles-1439-1441: p034
 - Admin-principles-1442: p050 p220
@@ -79,6 +87,8 @@ word_count: 75
 
 الصيغ المطبوعة: شابه
 
+صيغ أخرى للكلمة: «وشابه» (w.md)
+
 - Admin-principles-1442: p136
 - Admin-principles-1443-v6: p067 p098
 - Admin-principles-1444-v6: p169 p287
@@ -93,6 +103,8 @@ word_count: 75
 ## شارع
 
 الصيغ المطبوعة: شارع
+
+صيغ أخرى للكلمة: «الشارع» (a.md)
 
 - Admin-principles-1442: p037
 - Admin-principles-1443-v6: p379
@@ -128,6 +140,8 @@ word_count: 75
 ## شاغلي
 
 الصيغ المطبوعة: شاغلي
+
+صيغ أخرى للكلمة: «لشاغلي» (l.md)
 
 - Admin-principles-1442: p133
 
@@ -171,12 +185,16 @@ word_count: 75
 
 الصيغ المطبوعة: شبهة
 
+صيغ أخرى للكلمة: «الشبهة» (a.md)
+
 - Admin-principles-1442: p159
 - Admin-principles-1444-v6: p143 p167
 
 ## شخص
 
 الصيغ المطبوعة: شخص
+
+صيغ أخرى للكلمة: «الشخص» (a.md)، «لشخص» (l.md)، «للشخص» (l.md)، «وللشخص» (w.md)
 
 - Admin-principles-1443-v6: p255 p325 p327 p370
 - Admin-principles-1444-v6: p149 p228 p309
@@ -204,6 +222,8 @@ word_count: 75
 
 الصيغ المطبوعة: شخصية
 
+صيغ أخرى للكلمة: «الشخصية» (a.md)، «بالشخصية» (b.md)، «بشخصية» (b.md)، «لشخصية» (l.md)
+
 - Admin-principles-1439-1441: p139
 - Admin-principles-1442: p016 p166 p169 p220
 - Admin-principles-1443-v6: p054 p079 p189
@@ -228,6 +248,8 @@ word_count: 75
 
 الصيغ المطبوعة: شديد
 
+صيغ أخرى للكلمة: «الشديد» (a.md)
+
 - Admin-principles-1443-v6: p098
 
 ## شديدا
@@ -239,6 +261,8 @@ word_count: 75
 ## شراء
 
 الصيغ المطبوعة: شراء
+
+صيغ أخرى للكلمة: «لشراء» (l.md)
 
 - Admin-principles-1443-v6: p379
 
@@ -252,6 +276,8 @@ word_count: 75
 
 الصيغ المطبوعة: شرائطه
 
+صيغ أخرى للكلمة: «وشرائطه» (w.md)
+
 - Admin-principles-1443-v6: p191
 
 ## شرائها
@@ -263,6 +289,8 @@ word_count: 75
 ## شرط
 
 الصيغ المطبوعة: شرط
+
+صيغ أخرى للكلمة: «الشرط» (a.md)، «بشرط» (b.md)، «لشرط» (l.md)، «وبشرط» (w.md)، «وشرط» (w.md)
 
 - Admin-principles-1439-1441: p004 p006 p011 p016 p045 p054 p055 p057 p065 p068 p079 p087 p100 p101 p147
 - Admin-principles-1442: p018 p026 p044 p058 p059 p060 p074 p088 p102 p121 p131 p138 p152 p161 p188 p198 p222 p234
@@ -295,12 +323,16 @@ word_count: 75
 
 الصيغ المطبوعة: شرعي
 
+صيغ أخرى للكلمة: «الشرعي» (a.md)
+
 - Admin-principles-1439-1441: p129
 - Admin-principles-1444-v6: p356
 
 ## شرعية
 
 الصيغ المطبوعة: شرعية
+
+صيغ أخرى للكلمة: «الشرعية» (a.md)
 
 - Admin-principles-1439-1441: p053
 - Admin-principles-1442: p103
@@ -310,12 +342,16 @@ word_count: 75
 
 الصيغ المطبوعة: شركات
 
+صيغ أخرى للكلمة: «الشركات» (a.md)، «بالشركات» (b.md)، «لشركات» (l.md)
+
 - Admin-principles-1439-1441: p028
 - Admin-principles-1442: p022 p190
 
 ## شركة
 
 الصيغ المطبوعة: شركة، شركةٍ
+
+صيغ أخرى للكلمة: «الشركة» (a.md)، «بالشركة» (b.md)، «لشركة» (l.md)، «للشركة» (l.md)
 
 - Admin-principles-1439-1441: p049 p131 p139
 - Admin-principles-1442: p032 p152 p190
@@ -325,6 +361,8 @@ word_count: 75
 ## شروط
 
 الصيغ المطبوعة: شروط
+
+صيغ أخرى للكلمة: «الشروط» (a.md)، «بالشروط» (b.md)، «بشروط» (b.md)، «لشروط» (l.md)، «للشروط» (l.md)، «وشروط» (w.md)
 
 - Admin-principles-1439-1441: p016 p037 p039 p055 p057 p062 p063 p067 p089 p096 p100 p104 p107 p123 p141
 - Admin-principles-1442: p044 p055 p076 p101 p106 p108 p143 p175
@@ -343,6 +381,8 @@ word_count: 75
 
 الصيغ المطبوعة: شروطه
 
+صيغ أخرى للكلمة: «بشروطه» (b.md)، «وشروطه» (w.md)
+
 - Admin-principles-1439-1441: p016 d001
 - Admin-principles-1442: p014 p018 p168
 - Admin-principles-1443-v6: p089 p201 p213
@@ -351,6 +391,8 @@ word_count: 75
 ## شروطها
 
 الصيغ المطبوعة: شروطها
+
+صيغ أخرى للكلمة: «بشروطها» (b.md)
 
 - Admin-principles-1442: p143
 - Admin-principles-1443-v6: p252
@@ -365,6 +407,8 @@ word_count: 75
 ## شطب
 
 الصيغ المطبوعة: شطب
+
+صيغ أخرى للكلمة: «الشطب» (a.md)، «بشطب» (b.md)
 
 - Admin-principles-1439-1441: p035 p068
 - Admin-principles-1444-v6: p030
@@ -398,12 +442,16 @@ word_count: 75
 
 الصيغ المطبوعة: شك
 
+صيغ أخرى للكلمة: «الشك» (a.md)
+
 - Admin-principles-1443-v6: p191
 - Admin-principles-1444-v6: p384
 
 ## شكل
 
 الصيغ المطبوعة: شكل
+
+صيغ أخرى للكلمة: «الشكل» (a.md)، «بشكل» (b.md)، «لشكل» (l.md)، «والشكل» (w.md)
 
 - Admin-principles-1442: p102
 - Admin-principles-1443-v6: p232
@@ -428,11 +476,15 @@ word_count: 75
 
 الصيغ المطبوعة: شكلها
 
+صيغ أخرى للكلمة: «بشكلها» (b.md)
+
 - Admin-principles-1442: p113
 
 ## شكلي
 
 الصيغ المطبوعة: شكلي
+
+صيغ أخرى للكلمة: «الشكلي» (a.md)
 
 - Admin-principles-1443-v6: p311
 
@@ -447,12 +499,16 @@ word_count: 75
 
 الصيغ المطبوعة: شكلية
 
+صيغ أخرى للكلمة: «الشكلية» (a.md)
+
 - Admin-principles-1442: p186 p221
 - Admin-principles-1443-v6: p218 p227 p379 p443
 
 ## شكوى
 
 الصيغ المطبوعة: شكوى
+
+صيغ أخرى للكلمة: «الشكوى» (a.md)، «بشكوى» (b.md)
 
 - Admin-principles-1443-v6: p100
 
@@ -466,6 +522,8 @@ word_count: 75
 
 الصيغ المطبوعة: شمول
 
+صيغ أخرى للكلمة: «لشمول» (l.md)
+
 - Admin-principles-1442: p115 p216
 - Admin-principles-1443-v6: p071 p303
 - Admin-principles-1444-v6: p054
@@ -474,11 +532,15 @@ word_count: 75
 
 الصيغ المطبوعة: شهادات
 
+صيغ أخرى للكلمة: «الشهادات» (a.md)
+
 - Admin-principles-1443-v6: p273
 
 ## شهادة
 
 الصيغ المطبوعة: شهادة
+
+صيغ أخرى للكلمة: «الشهادة» (a.md)، «وشهادة» (w.md)
 
 - Admin-principles-1443-v6: p273 p319 p353
 
@@ -526,11 +588,15 @@ word_count: 75
 
 الصيغ المطبوعة: شواغر
 
+صيغ أخرى للكلمة: «الشواغر» (a.md)
+
 - Admin-principles-1439-1441: p012
 
 ## شيء
 
 الصيغ المطبوعة: شيء
+
+صيغ أخرى للكلمة: «بشيء» (b.md)
 
 - Admin-principles-1439-1441: p151
 - Admin-principles-1442: p066 p068 p156 p240

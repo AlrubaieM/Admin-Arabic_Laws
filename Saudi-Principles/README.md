@@ -37,7 +37,7 @@ volumes:
 
 - كل ملف يبدأ ببيانات YAML قصيرة ثم نص عربي من اليمين إلى اليسار.
 
-- `principles.sqlite` نسخة اختيارية من سجلات المستودع لمن يستعمل أداة SQL (SQLite)، والمرجع هو ملفات Markdown؛ وهو ملف ثنائي لا نص، فلا يُقرأ بأداة قراءة الملفات، وجداولها موصوفة في `AGENTS.md`.
+- `principles.sqlite` نسخة اختيارية من سجلات المستودع لمن يستعمل أداة SQL (SQLite)، والمرجع هو ملفات Markdown؛ وهو ملف ثنائي لا نص، فلا يُقرأ بأداة قراءة الملفات، وجداولها موصوفة في `DATA.md`.
 
 - `principles.jsonl` نسخة JSON من السجلات نفسها للبرامج وأدوات الذكاء الاصطناعي: سطر لكل ملف مبدأ أو قرار، يصفه `principles.schema.json`؛ و`principles-sections.jsonl` سطر لكل قسم من أقسام الملف بصفحته وإحالته، يصفه `principles-sections.schema.json`؛ و`topics.jsonl` و`instruments.jsonl` و`rulings.jsonl` الفهارس سجلاتٍ؛ و`llms-full.txt` النص كله في ملف واحد لمنصات رفع الملفات؛ و`manifest.json` يذكر المجلدات التي بُنيت منها النسخ وحجم كل ملف بيانات وبصمته؛ والمرجع هو ملفات Markdown.
 
