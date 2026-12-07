@@ -104,6 +104,59 @@ def current_run(project: Project, vid: str) -> int:
     return int(read_yaml(path).get("run_counter", 0)) if path.exists() else 0
 
 
+WORDING_DIR = ("config", "wording")  # the committed wording locks, one per volume (revision 07/12/2026 (1))
+RE_PRINCIPLE_REL = re.compile(r"Principles/([pd]\d{3,}(?:-dup\d+)?)\.md")
+
+
+def wording_lock_path(project: Project, vid: str) -> Path:
+    return project.root.joinpath(*WORDING_DIR, f"{vid}.yaml")
+
+
+def quoted_text_digests(vid: str, files: dict[str, str]) -> dict[str, str]:
+    """principle_id -> sha256 of the file's quoted text: every non-empty body line (headings, wording paragraphs and
+    reference lines) with the Markdown escapes removed, without the frontmatter and the RTL wrapper. A change to any
+    printed text an AI may quote changes the digest; a change to generated frontmatter does not."""
+    import vault_verify as vv  # late import: vault_verify imports this module
+
+    out: dict[str, str] = {}
+    for rel, text in files.items():
+        m = RE_PRINCIPLE_REL.fullmatch(rel)
+        if not m:
+            continue
+        body = vv.split_front(text)[1]
+        lines = [em.md_unescape(l) for l in body.split("\n") if l.strip() and not l.startswith(("<div", "</div"))]
+        out[f"{vid}:{m.group(1)}"] = hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
+    return dict(sorted(out.items()))
+
+
+def digests_sha256(digests: dict[str, str]) -> str:
+    """One digest of a volume's quoted-text digests (recorded with the OCR confirmation)."""
+    return hashlib.sha256(json.dumps(digests, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def wording_lock_problems(project: Project, vid: str, digests: dict[str, str]) -> list[str] | None:
+    """Differences between a fresh derivation and the committed wording lock; None when the volume has no lock."""
+    path = wording_lock_path(project, vid)
+    if not path.exists():
+        return None
+    locked: dict[str, str] = read_yaml(path).get("principles") or {}
+
+    def listed(label: str, ids: list[str]) -> list[str]:
+        return [f"{label} {len(ids)}: {', '.join(ids[:8])}{' …' if len(ids) > 8 else ''}"] if ids else []
+
+    return (listed("quoted text changed", [k for k in digests if k in locked and locked[k] != digests[k]])
+            + listed("added", [k for k in digests if k not in locked])
+            + listed("removed", [k for k in locked if k not in digests]))
+
+
+def write_wording_lock(project: Project, vid: str, digests: dict[str, str]) -> None:
+    write_yaml(wording_lock_path(project, vid), {
+        "volume_id": vid,
+        "note": ("sha256 of each published principle's quoted text (body lines without the frontmatter). build refuses to "
+                 "publish a different text until it is reviewed and accepted with build --accept-wording (revision 07/12/2026 (1))."),
+        "principles": digests})
+
+
 def item_id(vid: str, location: str, issue_type: str) -> str:
     return hashlib.sha256(f"{vid}|{location}|{issue_type}".encode()).hexdigest()[:12]
 
@@ -139,6 +192,7 @@ class VolumeBuild:
         self.year_span_value: dict | None = None
         self.notes: list[str] = []  # findings printed as found (project rule 3): build-report notes, not review items
         self.table_joins = em.TableJoins()  # revision 28/11/2026 (4) and (5): rulings / instruments index joins
+        self.index_hits: list[dict] = []  # revision 07/12/2026 (5)
 
     def source_path(self, entry: dict) -> Path:
         return self.project.source_path(self.vid, entry)
@@ -236,6 +290,10 @@ class VolumeBuild:
         # join is a build-report note (project rule 3), never a review item
         self.table_joins = em.table_index_joins(self.parse, self.principles, self.held)
         self.notes += self.table_joins.notes
+        # generic index cross-checks (revision 07/12/2026 (5)): printed disagreements kept as printed, each a note here
+        # and, in verify, a failure until a source anomaly is configured for the principle
+        self.index_hits = em.index_cross_checks(self.principles, self.table_joins, self.held)
+        self.notes += [f"index cross-check {h['rule']}: {vm.principle_id(self.vid, h['principle'])}: {h['detail']}" for h in self.index_hits]
 
     def _glyph_items(self, doc, parse: vi.IndexParse) -> None:
         crops_dir = self.project.work / "review" / "crops" / self.vid
@@ -524,7 +582,8 @@ def collection_files(project: Project, builds: dict[str, tuple[VolumeBuild, dict
         topics.append((summary["folder"], em.topic_catalog_entries(files)))
     summaries.sort(key=lambda s: s["volume_id"])
     return {"README.md": em.collection_readme(summaries), "index.md": em.collection_registry(summaries),
-            **em.topic_catalog_files(topics), **em.word_index_files(collection_word_volumes(project, builds)), **em.guide_files(load_guide_templates(project), summaries)}
+            **em.topic_catalog_files(topics), **em.word_index_files(collection_word_volumes(project, builds)),
+            **em.word_index_files(collection_text_volumes(project, builds), kind=em.TEXT_INDEX), **em.guide_files(load_guide_templates(project), summaries)}
 
 
 def published_index_files(folder: Path) -> dict[str, str]:
@@ -541,6 +600,21 @@ def collection_word_volumes(project: Project, builds: dict[str, tuple[VolumeBuil
         cfg = builds[vid][0].cfg if vid in builds else project.load_config(vid)
         files = builds[vid][1] if vid in builds else published_index_files(project.vault / vid)
         out.append((cfg["volume_id"], em.word_index_entries(files)))
+    return out
+
+
+def collection_text_volumes(project: Project, builds: dict[str, tuple[VolumeBuild, dict[str, str]]]) -> list[tuple[str, list[tuple[str, str]]]]:
+    """The text index entries of every configured volume (revision 07/12/2026 (9)): the body text of each principle
+    file, from its files when built in this run, else from its published files."""
+    out = []
+    for vid in project.volume_ids():
+        cfg = builds[vid][0].cfg if vid in builds else project.load_config(vid)
+        if vid in builds:
+            files = builds[vid][1]
+        else:
+            folder = project.vault / vid / "Principles"
+            files = {f"Principles/{p.name}": p.read_text(encoding="utf-8") for p in sorted(folder.glob("*.md"))} if folder.is_dir() else {}
+        out.append((cfg["volume_id"], em.principle_text_entries(files)))
     return out
 
 
@@ -680,10 +754,30 @@ def stage_sqlite(project: Project, builds: dict[str, tuple[VolumeBuild, dict[str
     return staged, json.loads(rows["meta"][0][1])
 
 
-def cmd_build(project: Project, volume_ids: list[str]) -> int:
+def wording_gate(project: Project, builds: dict[str, tuple[VolumeBuild, dict[str, str]]], accept_wording: bool) -> dict[str, dict[str, str]]:
+    """The regression lock on published quoted text (revision 07/12/2026 (1)): a volume that was published before
+    must have a wording lock, and a build that would change, add or remove a principle's quoted text stops before
+    anything is replaced, unless the change was reviewed and is accepted with --accept-wording."""
+    digests = {vid: quoted_text_digests(vid, files) for vid, (_vb, files) in builds.items()}
+    if accept_wording:
+        return digests
+    for vid, d in digests.items():
+        problems = wording_lock_problems(project, vid, d)
+        rel = wording_lock_path(project, vid).relative_to(project.root).as_posix()
+        if problems is None and (project.work / "ledger" / f"{vid}.yaml").exists():
+            raise SystemExit(f"{vid}: no wording lock ({rel}) for a published volume; review the published text, then run "
+                             "build --accept-wording once to record it; nothing replaced")
+        if problems:
+            raise SystemExit(f"{vid}: the build would change published quoted text ({'; '.join(problems)}); review it "
+                             f"(the changes report lists the diffs after an accepted build), then rerun with --accept-wording; nothing replaced")
+    return digests
+
+
+def cmd_build(project: Project, volume_ids: list[str], accept_wording: bool = False) -> int:
     import vault_verify as vv
 
     builds: dict[str, tuple[VolumeBuild, dict[str, str]]] = {vid: build_volume_files(project, vid) for vid in volume_ids}
+    digests = wording_gate(project, builds, accept_wording)
     collection = collection_files(project, builds)
     problems = vault_problems_before_publication(project, builds, collection)
     if problems:
@@ -717,9 +811,13 @@ def cmd_build(project: Project, volume_ids: list[str]) -> int:
     rep = vv.Report()
     vv.check_collection_navigation(collection, rep, [staging, project.vault])
     vv.check_word_files(collection, collection_word_volumes(project, builds), rep, [staging, project.vault])
+    vv.check_word_files(collection, collection_text_volumes(project, builds), rep, [staging, project.vault], kind=em.TEXT_INDEX)
     if not rep.ok:
         raise SystemExit("staged collection navigation files fail their checks; nothing replaced: " + "; ".join(rep.failures()[:3]))
     publish_build(project, builds, collection, sqlite_staged)
+    for vid, d in digests.items():
+        if accept_wording or wording_lock_problems(project, vid, d) is None:
+            write_wording_lock(project, vid, d)
     for vid, (vb, files) in builds.items():
         open_items = [i for i in vb.review if i.get("status") == "open"]
         print(f"{vid}: {len(vb.principles) - len(vb.held)} principle files, {sum(len(p.facets) for p in vb.principles.values())} facets, "
@@ -759,9 +857,10 @@ def publish_build(project: Project, builds: dict[str, tuple[VolumeBuild, dict[st
     for stale in project.vault.glob("topics-*.md"):  # catalog parts of an earlier build that this build does not publish
         if stale.name not in collection:
             stale.unlink()
-    for stale in project.vault.glob(f"{em.WORDS_DIR}/*.md"):  # word files of an earlier build that this build does not publish
-        if f"{em.WORDS_DIR}/{stale.name}" not in collection and stale.is_file():
-            stale.unlink()
+    for folder in (em.WORDS_DIR, em.TEXT_WORDS_DIR):  # word files of an earlier build that this build does not publish
+        for stale in project.vault.glob(f"{folder}/*.md"):
+            if f"{folder}/{stale.name}" not in collection and stale.is_file():
+                stale.unlink()
     mpath = ledger_path(project)
     manifests = read_yaml(mpath) if mpath.exists() else {}
     for vid, (_vb, files) in builds.items():
@@ -887,6 +986,32 @@ def build_report(vb: VolumeBuild, files: dict[str, str], run: int) -> str:
     return "\n".join(lines)
 
 
+def cmd_lock(project: Project, volume_ids: list[str], accept_wording: bool = False) -> int:
+    """Record the wording lock of published volumes from their published files, without building or changing the
+    vault (revision 07/12/2026 (1)). An existing lock is kept unless --accept-wording; run verify first, so the locked
+    text is the text a fresh derivation gives."""
+    import vault_verify as vv
+
+    for vid in volume_ids:
+        published = project.vault / vid
+        if not published.exists():
+            print(f"{vid}: not published; build records its lock")
+            continue
+        digests = quoted_text_digests(vid, vv.published_files(published))
+        problems = wording_lock_problems(project, vid, digests)
+        if problems is None or accept_wording:
+            write_wording_lock(project, vid, digests)
+            print(f"{vid}: wording lock recorded ({len(digests)} principles)")
+        else:
+            print(f"{vid}: lock kept ({'; '.join(problems) or 'equal to the published text'})")
+        fixture = project.root / "tests" / "fixtures" / f"{vid}.expected.yaml"
+        if not fixture.exists() or accept_wording:  # the structural regression values (section 14, FIXTURES; task 3)
+            vb, _files = build_volume_files(project, vid)
+            write_yaml(fixture, vv.fixture_values(vb))
+            print(f"{vid}: fixture written ({fixture.relative_to(project.root).as_posix()})")
+    return 0
+
+
 def cmd_calibrate(project: Project, volume_id: str) -> int:
     cfg = project.load_config(volume_id)
     vb = VolumeBuild(project, cfg)
@@ -926,10 +1051,14 @@ def cmd_calibrate(project: Project, volume_id: str) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["build", "verify", "crosscheck", "calibrate", "ocr-confirm"])
+    ap.add_argument("command", choices=["build", "verify", "crosscheck", "calibrate", "ocr-confirm", "lock", "all", "final-report"])
     ap.add_argument("--volume", help="volume_id")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--project", default=str(Path(__file__).resolve().parent.parent))
+    ap.add_argument("--accept-wording", action="store_true",
+                    help="build: publish reviewed changes to quoted text and rewrite the wording locks (config/wording/)")
+    ap.add_argument("--quick", action="store_true", help="verify: check the published vault against the publication ledger, manifest.json and the wording locks in seconds (no re-derivation)")
+    ap.add_argument("--skip-ocr", action="store_true", help="all: do not run ocr-confirm even when the OCR record is not current")
     args = ap.parse_args(argv)
     project = Project(Path(args.project).resolve())
     if args.command == "calibrate":
@@ -939,10 +1068,20 @@ def main(argv: list[str] | None = None) -> int:
     volume_ids = project.volume_ids() if args.all or not args.volume else [args.volume]
     if not volume_ids:
         ap.error("no volume configured")
+    if args.command in ("all", "final-report"):
+        import vault_produce as vp
+
+        if args.command == "all":
+            return vp.cmd_all(project, volume_ids, accept_wording=args.accept_wording, skip_ocr=args.skip_ocr)
+        return vp.cmd_final_report(project, volume_ids)
+    if args.command == "lock":
+        return cmd_lock(project, volume_ids, accept_wording=args.accept_wording)
     if args.command == "build":
-        return cmd_build(project, volume_ids)
+        return cmd_build(project, volume_ids, accept_wording=args.accept_wording)
     import vault_verify as vv
 
+    if args.command == "verify" and args.quick:
+        return vv.cmd_verify_quick(project, volume_ids)
     if args.command == "verify":
         return vv.cmd_verify(project, volume_ids, build_volume_files)
     if args.command == "crosscheck":

@@ -4,6 +4,7 @@ disagreeing: 3100
 decided: 2
 auto_kept: 3100
 unacknowledged: 0
+quoted_text_sha256: "d8595c945c4cd1bdd29497dc2ac816a295651211ab2ee4e33633118c964d1f1d"
 items:
 - item_id: "2aceb391b397"
   issue_type: "wording"

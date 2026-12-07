@@ -3,3 +3,9 @@ __pycache__/
 work/staging/
 work/recovery/
 work/review/crops/
+# re-derivable work files (revision 07/12/2026 (24)): every build rewrites the records, and each run's build and
+# cross-check reports are summed up in work/reports/<volume_id>-final-report.md and final-report.md
+work/records/
+work/reports/*-build-r*.md
+work/reports/*-crosscheck-r*.md
+work/eval/

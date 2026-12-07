@@ -478,7 +478,7 @@ def fixture_values(vb) -> dict:
 def check_fixture(project, vb, rep: Report) -> None:
     path = project.root / "tests" / "fixtures" / f"{vb.vid}.expected.yaml"
     if not path.exists():
-        rep.add("fixture comparison", True, "no fixture file")
+        rep.add("fixture expectations", False, f"no fixture file {path.name} (pipeline.py lock writes it; task 3)")
         return
     exp = em.load_yaml(path.read_text(encoding="utf-8"))
     got = em.load_yaml(em.dump_yaml(fixture_values(vb)))
@@ -504,7 +504,7 @@ def is_known_vault_folder(rel: str, volume_folders) -> bool:
     """A folder kind the specification names: a configured volume folder, its Principles/ and topics/, and words/."""
     parts = rel.split("/")
     if len(parts) == 1:
-        return rel == em.WORDS_DIR or rel in volume_folders
+        return rel in (em.WORDS_DIR, em.TEXT_WORDS_DIR) or rel in volume_folders
     return len(parts) == 2 and parts[0] in volume_folders and parts[1] in VOLUME_SUBFOLDERS
 
 
@@ -571,7 +571,12 @@ def is_navigation(rel: str) -> bool:
 
 def is_word_file(rel: str) -> bool:
     """A file of the word index: words.md or a file of words/ (revision 28/11/2026-b (1))."""
-    return rel == em.WORD_CATALOG or (rel.startswith(em.WORDS_DIR + "/") and rel.count("/") == 1)
+    return any(rel == k.catalog or (rel.startswith(k.folder + "/") and rel.count("/") == 1) for k in em.WORD_INDEXES)
+
+
+def word_file_kind(rel: str):
+    """The word index (em.KEYWORD_INDEX or em.TEXT_INDEX) a word file belongs to, None for another file."""
+    return next((k for k in em.WORD_INDEXES if rel == k.catalog or (rel.startswith(k.folder + "/") and rel.count("/") == 1)), None)
 
 
 def check_navigation_size(files: dict[str, str], rep: Report, cap: int = em.NAV_MAX_BYTES) -> None:
@@ -733,34 +738,38 @@ def check_collection_navigation(coll: dict[str, str], rep: Report, roots: list[P
     rep.add("0 broken links in the collection navigation files", not broken, "; ".join(broken[:3]))
 
 
-RE_WORD_ID_LINK = re.compile(r"^- \[(?P<id>[^\]]+)\]\(\.\./(?P<folder>[^/)]+)/Principles/(?P<stem>[^/)]+)\.md\)$", re.MULTILINE)
+# a compact id line of a word file (revision 07/12/2026 (11)): «- <volume_id>: p140 p150 d001»
+RE_WORD_ID_LINE = re.compile(r"^- (?P<folder>[A-Za-z0-9][A-Za-z0-9_.-]*): (?P<stems>[a-z][0-9]{3,}(?:-dup[0-9]+)?(?: [a-z][0-9]{3,}(?:-dup[0-9]+)?)*)$",
+                             re.MULTILINE)
 
 
 def check_word_files(coll: dict[str, str], volumes: list[tuple[str, list[tuple[str, str]]]], rep: Report, roots: list[Path],
-                     cap: int = em.NAV_MAX_BYTES) -> None:
+                     cap: int = em.NAV_MAX_BYTES, kind: em.WordIndexKind = em.KEYWORD_INDEX) -> None:
     """Revision 28/11/2026-b (1): the word index files (words.md and words/) equal their recomputation from the
     volumes' index entries (no file missing, none extra), every principle_id they name is its link's file and that
     file exists under one of `roots`, and every word index file is at most `cap` bytes."""
-    expected = em.word_index_files(volumes)
-    actual = {rel: t for rel, t in coll.items() if is_word_file(rel)}
+    label = "word index" if kind is em.KEYWORD_INDEX else "text word index"
+    expected = em.word_index_files(volumes, kind=kind)
+    actual = {rel: t for rel, t in coll.items() if word_file_kind(rel) is kind}
     unequal = [rel for rel in sorted(set(expected) | set(actual)) if expected.get(rel) != actual.get(rel)]
-    rep.add("word index files equal their recomputation", not unequal, "; ".join(unequal[:5]) or f"{len(actual)} files")
+    rep.add(f"{label} files equal their recomputation", not unequal, "; ".join(unequal[:5]) or f"{len(actual)} files")
     missing, ids = [], 0
     for rel, text in sorted(actual.items()):
-        for m in RE_WORD_ID_LINK.finditer(text):
-            ids += 1
-            folder, stem = m.group("folder"), m.group("stem")
-            pid = m.group("id")
-            if pid != f"{folder}:{stem}" or not vm.RE_PRINCIPLE_ID.match(pid) or not any((root / folder / "Principles" / f"{stem}.md").is_file() for root in roots):
-                missing.append(f"{rel}: {m.group('id')}")
-    rep.add("every principle_id of the word index names an existing file", not missing, "; ".join(missing[:3]) or f"{ids} ids")
+        for m in RE_WORD_ID_LINE.finditer(text):
+            folder = m.group("folder")
+            for stem in m.group("stems").split(" "):
+                ids += 1
+                pid = f"{folder}:{stem}"
+                if not vm.RE_PRINCIPLE_ID.match(pid) or not any((root / folder / "Principles" / f"{stem}.md").is_file() for root in roots):
+                    missing.append(f"{rel}: {pid}")
+    rep.add(f"every principle_id of the {label} names an existing file", not missing, "; ".join(missing[:3]) or f"{ids} ids")
     expected_pairs, listed_pairs = _entry_word_pairs(volumes), _listed_word_pairs(actual)
     lost, extra = sorted(expected_pairs - listed_pairs), sorted(listed_pairs - expected_pairs)
-    rep.add("every word of the index entries is listed with its ids, and nothing else", not lost and not extra,
+    rep.add(f"every word of the {label} entries is listed with its ids, and nothing else", not lost and not extra,
             "; ".join([f"not listed: {w} {i}" for w, i in lost[:2]] + [f"listed without an entry: {w} {i}" for w, i in extra[:2]])
             or f"{len(listed_pairs)} word and id pairs")
     over = [f"{rel}: {len(t.encode('utf-8'))} bytes" for rel, t in sorted(actual.items()) if len(t.encode("utf-8")) > cap]
-    rep.add(f"every word index file is at most {cap} bytes", not over, "; ".join(over[:3]))
+    rep.add(f"every {label} file is at most {cap} bytes", not over, "; ".join(over[:3]))
 
 
 def _is_word_char(c: str) -> bool:
@@ -799,9 +808,9 @@ def _listed_word_pairs(files: dict[str, str]) -> set[tuple[str, str]]:
             if line.startswith("## "):
                 word = line[3:]
             else:
-                m = RE_WORD_ID_LINK.match(line)
+                m = RE_WORD_ID_LINE.match(line)
                 if m and word is not None:
-                    out.add((word, m.group("id")))
+                    out |= {(word, f"{m.group('folder')}:{stem}") for stem in m.group("stems").split(" ")}
     return out
 
 
@@ -1007,15 +1016,49 @@ def check_sqlite(path: Path, volumes: dict[str, dict[str, str]], rep: Report) ->
                 form = vs.lookup_text(word)
                 if form not in cache:
                     queries += 1
-                    cache[form] = {r[0] for r in con.execute("SELECT rowid FROM listings_fts WHERE listings_fts MATCH ?", (f'title_ar : "{form}"',))}
+                    cache[form] = {r[0] for r in con.execute("SELECT rowid FROM listings_fts WHERE listings_fts MATCH ?", (f'title_lookup : "{form}"',))}
                 if lid not in cache[form]:
                     missed.append(f"listing {lid}: {form}")
         rep.add(f"{name} full-text search returns every listing for each of its own title words", not missed,
                 "; ".join(missed[:3]) or f"{len(listing_ids)} listings, {queries} words queried")
+        rep.add(f"{name} search tables equal a fresh derivation from the listings (revision 07/12/2026 (10))", *_search_index_problems(con))
     except (sqlite3.Error, ValueError, KeyError) as exc:
         rep.add(f"{name} rows equal the published Markdown values", False, str(exc))
     finally:
         con.close()
+
+
+def _fts_vocab(con, table: str) -> collections.Counter:
+    """(term, column, rowid) instances of an FTS5 table, read through a temporary fts5vocab table."""
+    con.execute(f"CREATE VIRTUAL TABLE temp.v_{table} USING fts5vocab(main, {table}, instance)")
+    try:
+        return collections.Counter(con.execute(f"SELECT term, col, doc FROM temp.v_{table}"))
+    finally:
+        con.execute(f"DROP TABLE temp.v_{table}")
+
+
+def _search_index_problems(con) -> tuple[bool, str]:
+    """Both search tables hold exactly the tokens of a fresh index of the listings' text (SQL-09): an in-memory rebuild
+    from listings is compared instance by instance with the stored index; and every guide and column row is present."""
+    mem = sqlite3.connect(":memory:")
+    try:
+        mem.execute("CREATE VIRTUAL TABLE listings_fts USING fts5(title_lookup, subtopic_lookup, body_lookup, content='', "
+                    f"tokenize='{vs.FTS_TOKENIZE}')")
+        mem.execute(f"CREATE VIRTUAL TABLE listings_fts_forms USING fts5(title, subtopic, body, content='', tokenize='{vs.FTS_TOKENIZE}')")
+        rows = con.execute("SELECT listing_id, title_ar, subtopic, body FROM listings ORDER BY listing_id").fetchall()
+        mem.executemany("INSERT INTO listings_fts (rowid, title_lookup, subtopic_lookup, body_lookup) VALUES (?, ?, ?, ?)",
+                        [(i, vs.lookup_text(t), vs.lookup_text(s) if s else None, vs.lookup_text(b)) for i, t, s, b in rows])
+        mem.executemany("INSERT INTO listings_fts_forms (rowid, title, subtopic, body) VALUES (?, ?, ?, ?)",
+                        [(i, vs.search_forms(t), vs.search_forms(s or ""), vs.search_forms(b)) for i, t, s, b in rows])
+        problems = [table for table in vs.SEARCH_TABLES if _fts_vocab(con, table) != _fts_vocab(mem, table)]
+    finally:
+        mem.close()
+    guide = [r[0] for r in con.execute("SELECT topic FROM guide ORDER BY seq")]
+    if guide != [k for k, _v in vs.GUIDE]:
+        problems.append("guide table")
+    if con.execute("SELECT COUNT(*) FROM columns").fetchone()[0] != sum(len(c) for c in vs.COLUMNS.values()) + sum(len(c) for c in vs.GUIDE_COLUMNS.values()):
+        problems.append("columns table")
+    return not problems, ", ".join(problems) or f"{len(rows)} listings in {len(vs.SEARCH_TABLES)} search tables"
 
 
 def check_sqlite_records(path: Path, builds: list[tuple], rep: Report) -> None:
@@ -1075,6 +1118,14 @@ def check_exports(folder: Path, sqlite_path: Path, rep: Report) -> None:
             ids.append(rec.get("principle_id") if isinstance(rec, dict) else None)
         if ids != sorted(r[0] for r in rows.get("principles", [])):
             problems.append(f"{len(ids)} lines for {principles} principles rows, or not in principle_id order")
+        sections_schema = json.loads(got[vx.SECTIONS_SCHEMA_NAME].decode("utf-8"))
+        Draft202012Validator.check_schema(sections_schema)
+        sv = Draft202012Validator(sections_schema)
+        for n, line in enumerate(got[vx.SECTIONS_NAME].decode("utf-8").split("\n")[:-1], start=1):
+            errors = sorted(sv.iter_errors(json.loads(line)), key=lambda e: list(e.path))
+            if errors:
+                problems.append(f"{vx.SECTIONS_NAME} line {n}: {errors[0].message}"[:200])
+                break
         manifest = json.loads(got[vx.MANIFEST_NAME].decode("utf-8"))
         if not isinstance(manifest, dict) or not isinstance(manifest.get("files"), list):
             raise TypeError("manifest.json is not an object with a files list")
@@ -1477,6 +1528,10 @@ def check_source_anomalies(vb, files: dict[str, str], rep: Report) -> None:
         if (flag is True) != bool(p.anomalies) or flag not in (None, True):
             problems.append(f"{rel}: source_anomalies")
     rep.add("source anomalies are published as recorded", not problems, "; ".join(problems[:3]) or f"{len(anomalies)} recorded")
+    configured = {vm.record_key(a.get("principle")) for a in anomalies}
+    unrecorded = [f"{vm.principle_id(vb.vid, h['principle'])} {h['rule']}" for h in getattr(vb, "index_hits", None) or [] if h["principle"] not in configured]
+    rep.add("every index cross-check hit has a configured source anomaly (revision 07/12/2026 (5))", not unrecorded,
+            "; ".join(unrecorded[:5]) or f"{len(getattr(vb, 'index_hits', None) or [])} hits, all recorded")
 
 
 def content_checks(vb, files: dict[str, str], vault_root: Path | None, prefix: str) -> Report:
@@ -1598,6 +1653,58 @@ def _manifest(files: dict[str, str]) -> str:
     return h.hexdigest()
 
 
+def cmd_verify_quick(project, volume_ids: list[str]) -> int:
+    """verify --quick (revision 07/12/2026 (3)): in seconds and without the PDFs, that the vault is exactly what the
+    pipeline published. Every file equals the publication ledger (work/ledger/manifest.yaml), so nothing was edited
+    by hand (project rule 5); manifest.json describes the root data files; every published quoted text equals its
+    wording lock; and the vault holds nothing else (revision 28/11/2026-b (6)). It does not re-derive the vault from
+    the sources: the full verify does."""
+    import pipeline
+
+    rep = Report()
+    lpath = pipeline.ledger_path(project)
+    ledger = pipeline.read_yaml(lpath) if lpath.exists() else {}
+    missing: list[str] = []
+    changed: list[str] = []
+    for key, files in (ledger or {}).items():
+        if key in pipeline.ROOT_DATA_FILES:
+            p = project.vault / key
+            if not p.exists():
+                missing.append(key)
+            elif pipeline.sha256_file(p) != files:
+                changed.append(key)
+            continue
+        base = project.vault if key == pipeline.LEDGER_COLLECTION else project.vault / key
+        prefix = "" if key == pipeline.LEDGER_COLLECTION else f"{key}/"
+        for rel, digest in (files or {}).items():
+            p = base / rel
+            if not p.exists():
+                missing.append(prefix + rel)
+            elif hashlib.sha256(p.read_text(encoding="utf-8").encode("utf-8")).hexdigest() != digest:
+                changed.append(prefix + rel)
+    rep.add("every vault file equals the publication ledger (no hand edits, project rule 5)", bool(ledger) and not missing and not changed,
+            "no publication ledger" if not ledger else
+            ("; ".join([f"changed: {', '.join(changed[:5])}"] * bool(changed) + [f"missing: {', '.join(missing[:5])}"] * bool(missing))
+             or f"{sum(len(v) if isinstance(v, dict) else 1 for v in ledger.values())} files"))
+    mpath = project.vault / vx.MANIFEST_NAME
+    if mpath.exists():
+        listed = json.loads(mpath.read_text(encoding="utf-8")).get("files") or []
+        wrong = [f["path"] for f in listed if not (project.vault / f["path"]).exists()
+                 or (project.vault / f["path"]).stat().st_size != f.get("bytes") or pipeline.sha256_file(project.vault / f["path"]) != f.get("sha256")]
+        rep.add(f"{vx.MANIFEST_NAME} bytes and sha256 match the files", not wrong, ", ".join(wrong) or f"{len(listed)} files")
+    else:
+        rep.add(f"{vx.MANIFEST_NAME} present", False)
+    for vid in volume_ids:
+        root = project.vault / vid
+        digests = pipeline.quoted_text_digests(vid, published_files(root)) if root.exists() else {}
+        problems = pipeline.wording_lock_problems(project, vid, digests)
+        rep.add(f"{vid}: published quoted text equals the wording lock", problems == [],
+                "no wording lock" if problems is None else ("; ".join(problems) or f"{len(digests)} principles"))
+    check_clean_vault(project.vault, pipeline.published_lists(project), project.volume_ids(), rep)
+    print(rep.render("Quick verification"))
+    return 0 if rep.ok else 1
+
+
 def cmd_verify(project, volume_ids: list[str], build_volume_files) -> int:
     import pipeline
 
@@ -1617,7 +1724,7 @@ def cmd_verify(project, volume_ids: list[str], build_volume_files) -> int:
             if not p.exists() or p.read_text(encoding="utf-8") != content:
                 diffs.append(name)
         diffs += [p.name for p in sorted(project.vault.glob("topics-*.md")) if p.name not in coll]  # a stale catalog part
-        diffs += [f"{em.WORDS_DIR}/{p.name}" for p in sorted(project.vault.glob(f"{em.WORDS_DIR}/*")) if f"{em.WORDS_DIR}/{p.name}" not in coll]
+        diffs += [f"{d}/{p.name}" for d in (em.WORDS_DIR, em.TEXT_WORDS_DIR) for p in sorted(project.vault.glob(f"{d}/*")) if f"{d}/{p.name}" not in coll]
         rep.add("published files equal a fresh derivation from the sources", not diffs, "; ".join(diffs[:5]) or f"{len(files) + len(coll)} files")
         target = pub if pub else files
         joined = joined_view(target)  # split index files joined (revision 28/11/2026-b (2))
@@ -1636,6 +1743,10 @@ def cmd_verify(project, volume_ids: list[str], build_volume_files) -> int:
         check_table_indexes(vb, joined, rep)
         check_source_anomalies(vb, joined, rep)
         check_fixture(project, vb, rep)
+        digests = pipeline.quoted_text_digests(vid, target)
+        lock = pipeline.wording_lock_problems(project, vid, digests)
+        rep.add("published quoted text equals the wording lock (revision 07/12/2026 (1))", lock == [],
+                "no wording lock in config/wording/" if lock is None else ("; ".join(lock) or f"{len(digests)} principles"))
         mutation_test(vb, files, project.vault, vid, rep)
         coll_pub = {name: (project.vault / name).read_text(encoding="utf-8") for name in coll
                     if name not in em.GUIDE_TEMPLATES and (project.vault / name).exists()}
@@ -1667,6 +1778,7 @@ def cmd_verify(project, volume_ids: list[str], build_volume_files) -> int:
             check_file_size({**coll_pub, **guide_pub}, sub)
             check_collection_navigation(coll_pub, sub, [project.vault])
             check_word_files(coll_pub, pipeline.collection_word_volumes(project, {}), sub, [project.vault])
+            check_word_files(coll_pub, pipeline.collection_text_volumes(project, {}), sub, [project.vault], kind=em.TEXT_INDEX)
             rep.add("collection README, registry, topic catalog and word index are valid", sub.ok, "; ".join(sub.failures()[:2]))
         open_items = [i for i in vb.review if i.get("status") == "open"]
         rep.add("held principles", True, f"{len(vb.held)} held: {', '.join(sorted(vb.held, key=vm.key_sort))}" if vb.held else "0")
@@ -1680,6 +1792,10 @@ def cmd_verify(project, volume_ids: list[str], build_volume_files) -> int:
             rep.add("OCR confirmation: 0 unacknowledged disagreements", not unacknowledged,
                     f"confirmed {data.get('confirmed')}, disagreeing {data.get('disagreeing')}, kept automatically (second reader confirms) {auto}, "
                     f"unacknowledged {len(unacknowledged)}")
+            recorded = data.get("quoted_text_sha256")
+            rep.add("OCR record is current (made for the published quoted text)", recorded in (None, pipeline.digests_sha256(digests)),
+                    "the record predates quoted-text digests (rerun ocr-confirm to tie it)" if recorded is None
+                    else "stale: the quoted text changed after the OCR run; run ocr-confirm again")
         else:
             rep.add("OCR confirmation", True, "no OCR run recorded (run ocr-confirm where Tesseract is installed)")
         text = rep.render(f"Verification report — {vid}")
@@ -1692,6 +1808,15 @@ def cmd_verify(project, volume_ids: list[str], build_volume_files) -> int:
 # ----------------------------------------------------------------------------
 # crosscheck (second reader: Poppler pdftotext)
 # ----------------------------------------------------------------------------
+
+
+def _reader_identity(tool: str) -> str:
+    """The version text of a pdftotext binary (Poppler names itself; xpdf does not)."""
+    try:
+        out = subprocess.run([tool, "-v"], capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=60)
+    except OSError:
+        return ""
+    return (out.stdout or "") + (out.stderr or "")
 
 
 def _pdftotext_path() -> str | None:
@@ -1854,10 +1979,15 @@ def cmd_crosscheck(project, volume_ids: list[str]) -> int:
         run = pipeline.current_run(project, vid)
         lines = [f"# Cross-check report — {vid} (run {run})", ""]
         tool = _pdftotext_path()
-        if tool is None:
-            lines += ["RESULT: NO SECOND READER", "", "pdftotext was not found (PRINCIPLES_VAULT_PDFTOTEXT, PATH)."]
+        identity = _reader_identity(tool) if tool else ""
+        if tool is None or "Poppler" not in identity:
+            # a check that did not run is a failure, never a pass (revision 07/12/2026 (2))
+            why = ("pdftotext was not found (PRINCIPLES_VAULT_PDFTOTEXT, PATH)." if tool is None
+                   else f"{tool} is not Poppler's pdftotext ({identity.splitlines()[0] if identity else 'no version output'}); xpdf is refused.")
+            lines += ["RESULT: NO SECOND READER", "", why]
             _write_report(project, vid, f"crosscheck-r{run}", "\n".join(lines))
             print("\n".join(lines))
+            rc = 1
             continue
         entries = [e for e in cfg.get("source_files", []) if e.get("kind") == "index"]
         failed = False
@@ -2100,8 +2230,11 @@ def cmd_ocr_confirm(project, volume_ids: list[str], build_volume_files) -> int:
                 items.append(item)
         for doc in docs.values():
             doc.close()
+        import pipeline  # late import: pipeline imports this module
+
         data = {"volume_id": vid, "confirmed": confirmed, "disagreeing": disagreeing, "decided": decided, "auto_kept": auto_kept,
-                "unacknowledged": disagreeing - auto_kept, "items": items}
+                "unacknowledged": disagreeing - auto_kept,
+                "quoted_text_sha256": pipeline.digests_sha256(pipeline.quoted_text_digests(vid, _files)), "items": items}
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(em.dump_yaml(data), encoding="utf-8", newline="\n")
         print(f"{vid}: OCR confirmed {confirmed}, disagreeing {disagreeing} (kept automatically, confirmed by the second reader: {auto_kept}; "

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "Saudi-Principles/principles.schema.json",
+  "$id": "urn:saudi-principles:principles.schema.json:2",
   "title": "One principle or decision file of the Saudi-Principles vault (one line of principles.jsonl)",
   "type": "object",
   "additionalProperties": false,
@@ -28,18 +28,22 @@
     "shared_with",
     "listings",
     "instruments",
-    "anomalies"
+    "anomalies",
+    "alternate_wordings"
   ],
   "properties": {
     "principle_id": {
       "type": "string",
       "pattern": "^[A-Za-z0-9_.-]+:[pd][0-9]{3,}(-dup[0-9]+)?$",
-      "description": "<volume_id>:pNNN for a principle, <volume_id>:dNNN for a decision (-dupN after a decided split)"
+      "description": "<volume_id>:pNNN for a principle, <volume_id>:dNNN for a decision (-dupN after a decided split); permanent"
     },
     "volume_id": {
-      "type": "string"
+      "description": "the volume's id, also its folder name, such as Admin-principles-1443-v6",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
     },
     "kind": {
+      "description": "principle or decision",
       "enum": [
         "principle",
         "decision"
@@ -56,43 +60,55 @@
     },
     "path": {
       "type": "string",
+      "pattern": "^[^/]+/Principles/[pd][0-9]{3,}(-dup[0-9]+)?[.]md$",
       "description": "the Markdown file, relative to the vault root: the authority to quote from"
     },
     "collection_name_ar": {
+      "description": "the collection title exactly as printed, without a year",
       "type": "string"
     },
     "collection_name_en": {
+      "description": "the collection title in English, without a year",
       "type": "string"
     },
     "year_hijri": {
+      "description": "the printed Hijri year or year range of the volume, such as 1443 or 1439-1440-1441",
       "type": "string"
     },
     "volume_number": {
+      "description": "the printed volume number, or NULL when the volume prints none",
       "type": [
         "string",
         "null"
       ]
     },
     "title_ar": {
+      "description": "the file's # heading (principle_title_ar), or a section's heading in listings; quote it",
       "type": "string"
     },
     "title_en": {
+      "description": "a generated English label (Principle N, Decision N), not a translation",
       "type": "string"
     },
     "citation_ar": {
       "type": "string",
+      "pattern": " — [^ ]+:[pd][0-9]{3,}(-dup[0-9]+)?$",
       "description": "the citation to copy exactly; it ends with « — » and the principle_id"
     },
     "citation_en": {
-      "type": "string"
+      "description": "the same citation in English",
+      "type": "string",
+      "pattern": " — [^ ]+:[pd][0-9]{3,}(-dup[0-9]+)?$"
     },
     "index_letters": {
+      "description": "the printed index letters of the file's listings",
       "type": "array",
       "items": {
         "type": "string"
       }
     },
     "page_ids": {
+      "description": "the G ids of the file's printed pages, in section order",
       "type": "array",
       "items": {
         "type": "string",
@@ -101,6 +117,7 @@
       }
     },
     "index_page_ids": {
+      "description": "the GI ids of the index pages that list the file",
       "type": "array",
       "items": {
         "type": "string",
@@ -108,9 +125,11 @@
       }
     },
     "source_anomalies": {
+      "description": "true when the volume records a source anomaly for this number; read anomalies and give the note with the citation",
       "type": "boolean"
     },
     "ruling_references": {
+      "description": "the principle's own ruling references, each {ref_ar, ruling_ref_id}",
       "type": "array",
       "items": {
         "type": "object",
@@ -121,9 +140,11 @@
         ],
         "properties": {
           "ref_ar": {
+            "description": "one of the principle's own ruling references as printed, such as (ب/3011/1442)",
             "type": "string"
           },
           "ruling_ref_id": {
+            "description": "a generated key of the printed reference (<volume>:r-<letter slug>-<number>-<year>), NULL when the printed form is outside that pattern; never printed, never cited",
             "type": [
               "string",
               "null"
@@ -133,6 +154,7 @@
       }
     },
     "ruling_index": {
+      "description": "the rows of the volume's rulings index that belong to the number, each {section_ar, cells, join_basis}",
       "type": "array",
       "items": {
         "type": "object",
@@ -144,12 +166,14 @@
         ],
         "properties": {
           "section_ar": {
+            "description": "the printed section heading of the table, when the table has sections",
             "type": [
               "string",
               "null"
             ]
           },
           "cells": {
+            "description": "JSON list of every printed cell of the row in source order, each {header_ar, value_ar}, verbatim",
             "type": "array",
             "items": {
               "type": "object",
@@ -159,27 +183,35 @@
               ],
               "properties": {
                 "header_ar": {
+                  "description": "the printed column header of the cell",
                   "type": "string"
                 },
                 "value_ar": {
+                  "description": "the printed cell text, verbatim",
                   "type": "string"
                 }
               }
             }
           },
           "join_basis": {
-            "type": "string"
+            "description": "number_and_page (number and page agree) or page (only the page settles it)",
+            "enum": [
+              "number_and_page",
+              "page"
+            ]
           }
         }
       }
     },
     "shared_with": {
+      "description": "the principle_ids printed in the same index rows",
       "type": "array",
       "items": {
         "type": "string"
       }
     },
     "listings": {
+      "description": "the file's # and ## sections in order (the «صيغة أخرى» sections aside)",
       "type": "array",
       "minItems": 1,
       "items": {
@@ -197,71 +229,131 @@
           "page_id",
           "index_page_id",
           "reference_line",
-          "paragraphs"
+          "paragraphs",
+          "listing_key",
+          "listing_kind",
+          "title_basis",
+          "own_references",
+          "section_citation_ar",
+          "section_citation_en",
+          "lookup_text"
         ],
         "properties": {
           "facet": {
+            "description": "n of the file's n-th # or ## section (the «صيغة أخرى» sections aside); the n-th index row linking the file",
             "type": "integer",
             "minimum": 1
           },
           "letter": {
+            "description": "the printed index letter of the listing",
             "type": [
               "string",
               "null"
             ]
           },
           "topic_id": {
+            "description": "<volume_id>:L-<letter slug>-NN, the NN-th printed topic of that letter in the volume; per volume",
             "type": [
               "string",
               "null"
             ]
           },
           "topic_title_ar": {
+            "description": "the printed topic heading of the listing",
             "type": [
               "string",
               "null"
             ]
           },
           "subtopic": {
+            "description": "the printed sub-topic line the listing stands under, without its ordinal label",
             "type": [
               "string",
               "null"
             ]
           },
           "title_ar": {
+            "description": "the file's # heading (principle_title_ar), or a section's heading in listings; quote it",
             "type": "string"
           },
           "page_label": {
+            "description": "the printed page of the listing, as printed",
             "type": [
               "string",
               "null"
             ]
           },
           "page_id": {
+            "description": "G and the printed page (G0697); in principles a JSON list, in listings one id or NULL when no page is printed",
             "type": [
               "string",
               "null"
             ]
           },
           "index_page_id": {
+            "description": "GI and the physical page of the index PDF (GI0016); in principles a JSON list, in listings one id",
             "type": "string"
           },
           "reference_line": {
+            "description": "the section's reference line, verbatim (a shared row prints all its references)",
             "type": [
               "string",
               "null"
             ]
           },
           "paragraphs": {
+            "description": "the section's text, verbatim, one printed paragraph per item; quote it",
             "type": "array",
             "items": {
               "type": "string"
             }
+          },
+          "listing_key": {
+            "description": "principle_id#facet: the stable key of the listing across builds",
+            "type": "string",
+            "pattern": "#[0-9]+$"
+          },
+          "listing_kind": {
+            "description": "statement, or see_also when the section holds only the index's «راجع» pointer (no principle text)",
+            "enum": [
+              "statement",
+              "see_also"
+            ]
+          },
+          "title_basis": {
+            "description": "how the heading was taken: bullet_title (printed title), subtopic_line (the sub-topic line; no title printed) or none",
+            "enum": [
+              "bullet_title",
+              "subtopic_line",
+              "none"
+            ]
+          },
+          "own_references": {
+            "description": "JSON list of the principle's own references that this section's reference line prints",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "section_citation_ar": {
+            "description": "the citation of this section: the section's page and own references, ending with « — » and the principle_id",
+            "type": "string",
+            "pattern": " — [^ ]+:[pd][0-9]{3,}(-dup[0-9]+)?$"
+          },
+          "section_citation_en": {
+            "description": "the same section citation in English",
+            "type": "string",
+            "pattern": " — [^ ]+:[pd][0-9]{3,}(-dup[0-9]+)?$"
+          },
+          "lookup_text": {
+            "description": "search form of the section's heading and text (tashkeel and tatweel removed); never quote it",
+            "type": "string"
           }
         }
       }
     },
     "instruments": {
+      "description": "rows of the volume's instruments index that link this file, with the printed pages that do",
       "type": "array",
       "items": {
         "description": "a row of the volume's instruments index that links this file, with the printed pages that do",
@@ -275,16 +367,19 @@
         ],
         "properties": {
           "row_seq": {
+            "description": "the row's place in the volume's instruments index, from 1, in printed order",
             "type": "integer",
             "minimum": 1
           },
           "section_ar": {
+            "description": "the printed section heading of the table, when the table has sections",
             "type": [
               "string",
               "null"
             ]
           },
           "cells": {
+            "description": "JSON list of every printed cell of the row in source order, each {header_ar, value_ar}, verbatim",
             "type": "array",
             "items": {
               "type": "object",
@@ -294,15 +389,18 @@
               ],
               "properties": {
                 "header_ar": {
+                  "description": "the printed column header of the cell",
                   "type": "string"
                 },
                 "value_ar": {
+                  "description": "the printed cell text, verbatim",
                   "type": "string"
                 }
               }
             }
           },
           "pages": {
+            "description": "the printed pages of the row that link the file, each {page, basis}",
             "type": "array",
             "items": {
               "type": "object",
@@ -313,10 +411,15 @@
               ],
               "properties": {
                 "page": {
+                  "description": "a printed page of the instrument row",
                   "type": "string"
                 },
                 "basis": {
-                  "type": "string"
+                  "description": "exact (the file's pages include the page) or within_span (the page lies inside the file's printed span)",
+                  "enum": [
+                    "exact",
+                    "within_span"
+                  ]
                 }
               }
             }
@@ -325,10 +428,16 @@
       }
     },
     "anomalies": {
+      "description": "the recorded source-anomaly notes for this number, in Arabic",
       "type": "array",
       "items": {
         "type": "string"
       }
+    },
+    "alternate_wordings": {
+      "description": "other wordings of the number found in another supplied source file (none in this build)",
+      "type": "array",
+      "maxItems": 0
     }
   }
 }

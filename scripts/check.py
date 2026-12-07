@@ -3,10 +3,11 @@
     uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv/Scripts/python.exe scripts/check.py [--vault] [--build]
 
 Runs, in order, and stops at the first failure:
-  1. the test suite (unittest, tests.test_units and tests.test_pipeline) on the project .venv;
+  1. the test suite (unittest discover over tests/) on the project .venv;
   2. ruff, with the settings of pyproject.toml, through `uvx` (an isolated tool environment; the .venv is not changed);
   3. ty, the type checker, the same way (kept clean: a diagnostic fails the run);
-  4. with --vault: pipeline verify --all and crosscheck --all;
+  4. with --vault: pipeline verify --quick --all (seconds: no hand edits, wording locks), then verify --all, crosscheck --all
+     and the evaluation set (scripts/vault_eval.py check: the file routes and the SQL copy answer every lookup question);
   5. with --build: pipeline build --all first (before step 4).
 With --lock it only refreshes uv.lock from pyproject.toml and exits: the project is `managed = false` (uv never syncs it
 into .venv), and uv refuses to lock such a project, so the lock is resolved from a copy without that line.
@@ -17,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -24,8 +26,19 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-RUFF = "ruff==0.17.1"
-TY = "ty==0.0.112"
+
+
+def _dev_pin(name: str) -> str:
+    """The pinned tool of pyproject.toml's dev group (one source for the versions; PT-16)."""
+    text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    m = re.search(rf'"({re.escape(name)}==[^"]+)"', text)
+    if not m:
+        raise SystemExit(f"pyproject.toml pins no {name} in [dependency-groups] dev")
+    return m.group(1)
+
+
+RUFF = _dev_pin("ruff")
+TY = _dev_pin("ty")
 
 
 def _venv_python() -> str:
@@ -71,14 +84,16 @@ def main() -> int:
     if opts.lock:
         return refresh_lock()
     os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
-    _run("tests", _uv_run("python", "-B", "-m", "unittest", "tests.test_units", "tests.test_pipeline"))
+    _run("tests", _uv_run("python", "-B", "-m", "unittest", "discover", "-s", "tests"))
     _run("ruff", ["uvx", "--no-managed-python", "--no-python-downloads", RUFF, "check"])
     _run("ty", ["uvx", "--no-managed-python", "--no-python-downloads", TY, "check", "scripts"])
     if opts.build:
         _run("build --all", _uv_run("python", "-B", "scripts/pipeline.py", "build", "--all"))
     if opts.vault or opts.build:
+        _run("verify --quick --all", _uv_run("python", "-B", "scripts/pipeline.py", "verify", "--quick", "--all"))
         _run("verify --all", _uv_run("python", "-B", "scripts/pipeline.py", "verify", "--all"))
         _run("crosscheck --all", _uv_run("python", "-B", "scripts/pipeline.py", "crosscheck", "--all"))
+        _run("evaluation set", _uv_run("python", "-B", "scripts/vault_eval.py", "check"))
     print("== all checks passed" if opts.vault or opts.build else "== tests, ruff and ty passed; the vault was not checked (add --vault)")
     return 0
 

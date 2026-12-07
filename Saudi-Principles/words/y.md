@@ -15,375 +15,232 @@ word_count: 34
 
 الصيغ المطبوعة: يتحصن
 
-- [Admin-principles-1439-1441:p062](../Admin-principles-1439-1441/Principles/p062.md)
-- [Admin-principles-1439-1441:p084](../Admin-principles-1439-1441/Principles/p084.md)
-- [Admin-principles-1444-v6:p387](../Admin-principles-1444-v6/Principles/p387.md)
+- Admin-principles-1439-1441: p062 p084
+- Admin-principles-1444-v6: p387
 
 ## يترتب
 
 الصيغ المطبوعة: يترتب
 
-- [Admin-principles-1439-1441:p158](../Admin-principles-1439-1441/Principles/p158.md)
-- [Admin-principles-1442:p012](../Admin-principles-1442/Principles/p012.md)
-- [Admin-principles-1442:p033](../Admin-principles-1442/Principles/p033.md)
-- [Admin-principles-1442:p043](../Admin-principles-1442/Principles/p043.md)
-- [Admin-principles-1442:p130](../Admin-principles-1442/Principles/p130.md)
-- [Admin-principles-1442:p131](../Admin-principles-1442/Principles/p131.md)
-- [Admin-principles-1442:p143](../Admin-principles-1442/Principles/p143.md)
-- [Admin-principles-1442:p209](../Admin-principles-1442/Principles/p209.md)
-- [Admin-principles-1442:p215](../Admin-principles-1442/Principles/p215.md)
-- [Admin-principles-1442:p220](../Admin-principles-1442/Principles/p220.md)
-- [Admin-principles-1442:p221](../Admin-principles-1442/Principles/p221.md)
-- [Admin-principles-1443-v6:p107](../Admin-principles-1443-v6/Principles/p107.md)
-- [Admin-principles-1443-v6:p116](../Admin-principles-1443-v6/Principles/p116.md)
-- [Admin-principles-1443-v6:p127](../Admin-principles-1443-v6/Principles/p127.md)
-- [Admin-principles-1443-v6:p201](../Admin-principles-1443-v6/Principles/p201.md)
-- [Admin-principles-1443-v6:p326](../Admin-principles-1443-v6/Principles/p326.md)
-- [Admin-principles-1443-v6:p372](../Admin-principles-1443-v6/Principles/p372.md)
-- [Admin-principles-1443-v6:p433](../Admin-principles-1443-v6/Principles/p433.md)
-- [Admin-principles-1443-v6:p443](../Admin-principles-1443-v6/Principles/p443.md)
-- [Admin-principles-1444-v6:p008](../Admin-principles-1444-v6/Principles/p008.md)
-- [Admin-principles-1444-v6:p059](../Admin-principles-1444-v6/Principles/p059.md)
-- [Admin-principles-1444-v6:p095](../Admin-principles-1444-v6/Principles/p095.md)
-- [Admin-principles-1444-v6:p096](../Admin-principles-1444-v6/Principles/p096.md)
-- [Admin-principles-1444-v6:p100](../Admin-principles-1444-v6/Principles/p100.md)
-- [Admin-principles-1444-v6:p173](../Admin-principles-1444-v6/Principles/p173.md)
-- [Admin-principles-1444-v6:p248](../Admin-principles-1444-v6/Principles/p248.md)
-- [Admin-principles-1444-v6:p250](../Admin-principles-1444-v6/Principles/p250.md)
-- [Admin-principles-1444-v6:p280](../Admin-principles-1444-v6/Principles/p280.md)
-- [Admin-principles-1444-v6:p287](../Admin-principles-1444-v6/Principles/p287.md)
-- [Admin-principles-1444-v6:p303](../Admin-principles-1444-v6/Principles/p303.md)
-- [Admin-principles-1444-v6:p387](../Admin-principles-1444-v6/Principles/p387.md)
+- Admin-principles-1439-1441: p158
+- Admin-principles-1442: p012 p033 p043 p130 p131 p143 p209 p215 p220 p221
+- Admin-principles-1443-v6: p107 p116 p127 p201 p326 p372 p433 p443
+- Admin-principles-1444-v6: p008 p059 p095 p096 p100 p173 p248 p250 p280 p287 p303 p387
 
 ## يتعارض
 
 الصيغ المطبوعة: يتعارض
 
-- [Admin-principles-1439-1441:p037](../Admin-principles-1439-1441/Principles/p037.md)
-- [Admin-principles-1442:p140](../Admin-principles-1442/Principles/p140.md)
+- Admin-principles-1439-1441: p037
+- Admin-principles-1442: p140
 
 ## يتعذر
 
 الصيغ المطبوعة: يتعذر
 
-- [Admin-principles-1439-1441:p003](../Admin-principles-1439-1441/Principles/p003.md)
-- [Admin-principles-1439-1441:p008](../Admin-principles-1439-1441/Principles/p008.md)
-- [Admin-principles-1439-1441:p028](../Admin-principles-1439-1441/Principles/p028.md)
-- [Admin-principles-1439-1441:p040](../Admin-principles-1439-1441/Principles/p040.md)
-- [Admin-principles-1439-1441:p050](../Admin-principles-1439-1441/Principles/p050.md)
-- [Admin-principles-1439-1441:p132](../Admin-principles-1439-1441/Principles/p132.md)
+- Admin-principles-1439-1441: p003 p008 p028 p040 p050 p132
 
 ## يتعلق
 
 الصيغ المطبوعة: يتعلق
 
-- [Admin-principles-1444-v6:p222](../Admin-principles-1444-v6/Principles/p222.md)
+- Admin-principles-1444-v6: p222
 
 ## يجب
 
 الصيغ المطبوعة: يجب
 
-- [Admin-principles-1442:p071](../Admin-principles-1442/Principles/p071.md)
-- [Admin-principles-1442:p075](../Admin-principles-1442/Principles/p075.md)
-- [Admin-principles-1442:p079](../Admin-principles-1442/Principles/p079.md)
-- [Admin-principles-1442:p119](../Admin-principles-1442/Principles/p119.md)
-- [Admin-principles-1442:p136](../Admin-principles-1442/Principles/p136.md)
-- [Admin-principles-1442:p168](../Admin-principles-1442/Principles/p168.md)
-- [Admin-principles-1442:p175](../Admin-principles-1442/Principles/p175.md)
-- [Admin-principles-1442:p176](../Admin-principles-1442/Principles/p176.md)
-- [Admin-principles-1442:p185](../Admin-principles-1442/Principles/p185.md)
-- [Admin-principles-1442:p209](../Admin-principles-1442/Principles/p209.md)
-- [Admin-principles-1442:p217](../Admin-principles-1442/Principles/p217.md)
-- [Admin-principles-1442:p233](../Admin-principles-1442/Principles/p233.md)
-- [Admin-principles-1443-v6:p106](../Admin-principles-1443-v6/Principles/p106.md)
-- [Admin-principles-1443-v6:p107](../Admin-principles-1443-v6/Principles/p107.md)
-- [Admin-principles-1443-v6:p182](../Admin-principles-1443-v6/Principles/p182.md)
-- [Admin-principles-1443-v6:p193](../Admin-principles-1443-v6/Principles/p193.md)
-- [Admin-principles-1443-v6:p241](../Admin-principles-1443-v6/Principles/p241.md)
-- [Admin-principles-1443-v6:p270](../Admin-principles-1443-v6/Principles/p270.md)
-- [Admin-principles-1443-v6:p290](../Admin-principles-1443-v6/Principles/p290.md)
-- [Admin-principles-1443-v6:p378](../Admin-principles-1443-v6/Principles/p378.md)
-- [Admin-principles-1443-v6:p405](../Admin-principles-1443-v6/Principles/p405.md)
-- [Admin-principles-1443-v6:p408](../Admin-principles-1443-v6/Principles/p408.md)
-- [Admin-principles-1443-v6:p434](../Admin-principles-1443-v6/Principles/p434.md)
-- [Admin-principles-1444-v6:p144](../Admin-principles-1444-v6/Principles/p144.md)
-- [Admin-principles-1444-v6:p178](../Admin-principles-1444-v6/Principles/p178.md)
-- [Admin-principles-1444-v6:p196](../Admin-principles-1444-v6/Principles/p196.md)
-- [Admin-principles-1444-v6:p332](../Admin-principles-1444-v6/Principles/p332.md)
-- [Admin-principles-1444-v6:p375](../Admin-principles-1444-v6/Principles/p375.md)
+- Admin-principles-1442: p071 p075 p079 p119 p136 p168 p175 p176 p185 p209 p217 p233
+- Admin-principles-1443-v6: p106 p107 p182 p193 p241 p270 p290 p378 p405 p408 p434
+- Admin-principles-1444-v6: p144 p178 p196 p332 p375
 
 ## يجري
 
 الصيغ المطبوعة: يجري
 
-- [Admin-principles-1442:p233](../Admin-principles-1442/Principles/p233.md)
+- Admin-principles-1442: p233
 
 ## يجوز
 
 الصيغ المطبوعة: يجوز
 
-- [Admin-principles-1439-1441:p004](../Admin-principles-1439-1441/Principles/p004.md)
-- [Admin-principles-1439-1441:p021](../Admin-principles-1439-1441/Principles/p021.md)
-- [Admin-principles-1439-1441:p029](../Admin-principles-1439-1441/Principles/p029.md)
-- [Admin-principles-1439-1441:p041](../Admin-principles-1439-1441/Principles/p041.md)
-- [Admin-principles-1439-1441:p048](../Admin-principles-1439-1441/Principles/p048.md)
-- [Admin-principles-1439-1441:p059](../Admin-principles-1439-1441/Principles/p059.md)
-- [Admin-principles-1439-1441:p070](../Admin-principles-1439-1441/Principles/p070.md)
-- [Admin-principles-1439-1441:p073](../Admin-principles-1439-1441/Principles/p073.md)
-- [Admin-principles-1439-1441:p078](../Admin-principles-1439-1441/Principles/p078.md)
-- [Admin-principles-1439-1441:p145](../Admin-principles-1439-1441/Principles/p145.md)
-- [Admin-principles-1439-1441:p149](../Admin-principles-1439-1441/Principles/p149.md)
-- [Admin-principles-1442:p004](../Admin-principles-1442/Principles/p004.md)
-- [Admin-principles-1442:p015](../Admin-principles-1442/Principles/p015.md)
-- [Admin-principles-1442:p053](../Admin-principles-1442/Principles/p053.md)
-- [Admin-principles-1442:p069](../Admin-principles-1442/Principles/p069.md)
-- [Admin-principles-1442:p072](../Admin-principles-1442/Principles/p072.md)
-- [Admin-principles-1442:p082](../Admin-principles-1442/Principles/p082.md)
-- [Admin-principles-1442:p123](../Admin-principles-1442/Principles/p123.md)
-- [Admin-principles-1442:p135](../Admin-principles-1442/Principles/p135.md)
-- [Admin-principles-1442:p163](../Admin-principles-1442/Principles/p163.md)
-- [Admin-principles-1442:p225](../Admin-principles-1442/Principles/p225.md)
-- [Admin-principles-1443-v6:p087](../Admin-principles-1443-v6/Principles/p087.md)
-- [Admin-principles-1443-v6:p128](../Admin-principles-1443-v6/Principles/p128.md)
-- [Admin-principles-1443-v6:p179](../Admin-principles-1443-v6/Principles/p179.md)
-- [Admin-principles-1443-v6:p263](../Admin-principles-1443-v6/Principles/p263.md)
-- [Admin-principles-1443-v6:p265](../Admin-principles-1443-v6/Principles/p265.md)
-- [Admin-principles-1443-v6:p267](../Admin-principles-1443-v6/Principles/p267.md)
-- [Admin-principles-1443-v6:p291](../Admin-principles-1443-v6/Principles/p291.md)
-- [Admin-principles-1443-v6:p322](../Admin-principles-1443-v6/Principles/p322.md)
-- [Admin-principles-1443-v6:p323](../Admin-principles-1443-v6/Principles/p323.md)
-- [Admin-principles-1443-v6:p324](../Admin-principles-1443-v6/Principles/p324.md)
-- [Admin-principles-1443-v6:p338](../Admin-principles-1443-v6/Principles/p338.md)
-- [Admin-principles-1443-v6:p340](../Admin-principles-1443-v6/Principles/p340.md)
-- [Admin-principles-1443-v6:p342](../Admin-principles-1443-v6/Principles/p342.md)
-- [Admin-principles-1443-v6:p345](../Admin-principles-1443-v6/Principles/p345.md)
-- [Admin-principles-1443-v6:p354](../Admin-principles-1443-v6/Principles/p354.md)
-- [Admin-principles-1443-v6:p355](../Admin-principles-1443-v6/Principles/p355.md)
-- [Admin-principles-1443-v6:p356](../Admin-principles-1443-v6/Principles/p356.md)
-- [Admin-principles-1443-v6:p357](../Admin-principles-1443-v6/Principles/p357.md)
-- [Admin-principles-1443-v6:p361](../Admin-principles-1443-v6/Principles/p361.md)
-- [Admin-principles-1443-v6:p374](../Admin-principles-1443-v6/Principles/p374.md)
-- [Admin-principles-1443-v6:p394](../Admin-principles-1443-v6/Principles/p394.md)
-- [Admin-principles-1443-v6:p404](../Admin-principles-1443-v6/Principles/p404.md)
-- [Admin-principles-1443-v6:p416](../Admin-principles-1443-v6/Principles/p416.md)
-- [Admin-principles-1443-v6:p423](../Admin-principles-1443-v6/Principles/p423.md)
-- [Admin-principles-1443-v6:p425](../Admin-principles-1443-v6/Principles/p425.md)
-- [Admin-principles-1443-v6:p426](../Admin-principles-1443-v6/Principles/p426.md)
-- [Admin-principles-1443-v6:p432](../Admin-principles-1443-v6/Principles/p432.md)
-- [Admin-principles-1444-v6:p183](../Admin-principles-1444-v6/Principles/p183.md)
+- Admin-principles-1439-1441: p004 p021 p029 p041 p048 p059 p070 p073 p078 p145 p149
+- Admin-principles-1442: p004 p015 p053 p069 p072 p082 p123 p135 p163 p225
+- Admin-principles-1443-v6: p087 p128 p179 p263 p265 p267 p291 p322 p323 p324 p338 p340 p342 p345 p354 p355 p356 p357 p361 p374 p394 p404 p416 p423 p425 p426 p432
+- Admin-principles-1444-v6: p183
 
 ## يحد
 
 الصيغ المطبوعة: يحد
 
-- [Admin-principles-1442:p205](../Admin-principles-1442/Principles/p205.md)
+- Admin-principles-1442: p205
 
 ## يحق
 
 الصيغ المطبوعة: يحق
 
-- [Admin-principles-1439-1441:p061](../Admin-principles-1439-1441/Principles/p061.md)
-- [Admin-principles-1439-1441:p140](../Admin-principles-1439-1441/Principles/p140.md)
-- [Admin-principles-1443-v6:p174](../Admin-principles-1443-v6/Principles/p174.md)
+- Admin-principles-1439-1441: p061 p140
+- Admin-principles-1443-v6: p174
 
 ## يختصم
 
 الصيغ المطبوعة: يُختصم
 
-- [Admin-principles-1439-1441:p127](../Admin-principles-1439-1441/Principles/p127.md)
+- Admin-principles-1439-1441: p127
 
 ## يخرج
 
 الصيغ المطبوعة: يخرج
 
-- [Admin-principles-1442:p173](../Admin-principles-1442/Principles/p173.md)
-- [Admin-principles-1444-v6:p095](../Admin-principles-1444-v6/Principles/p095.md)
-- [Admin-principles-1444-v6:p255](../Admin-principles-1444-v6/Principles/p255.md)
-- [Admin-principles-1444-v6:p384](../Admin-principles-1444-v6/Principles/p384.md)
+- Admin-principles-1442: p173
+- Admin-principles-1444-v6: p095 p255 p384
 
 ## يخص
 
 الصيغ المطبوعة: يخص
 
-- [Admin-principles-1439-1441:p064](../Admin-principles-1439-1441/Principles/p064.md)
+- Admin-principles-1439-1441: p064
 
 ## يد
 
 الصيغ المطبوعة: يد
 
-- [Admin-principles-1444-v6:p012](../Admin-principles-1444-v6/Principles/p012.md)
+صيغ أخرى للكلمة: «اليد» (a.md)
+
+- Admin-principles-1444-v6: p012
 
 ## يدخل
 
 الصيغ المطبوعة: يدخل
 
-- [Admin-principles-1442:p164](../Admin-principles-1442/Principles/p164.md)
-- [Admin-principles-1442:p189](../Admin-principles-1442/Principles/p189.md)
-- [Admin-principles-1442:p205](../Admin-principles-1442/Principles/p205.md)
-- [Admin-principles-1443-v6:p056](../Admin-principles-1443-v6/Principles/p056.md)
-- [Admin-principles-1443-v6:p089](../Admin-principles-1443-v6/Principles/p089.md)
-- [Admin-principles-1443-v6:p339](../Admin-principles-1443-v6/Principles/p339.md)
-- [Admin-principles-1443-v6:p386](../Admin-principles-1443-v6/Principles/p386.md)
-- [Admin-principles-1443-v6:p429](../Admin-principles-1443-v6/Principles/p429.md)
-- [Admin-principles-1443-v6:p435](../Admin-principles-1443-v6/Principles/p435.md)
-- [Admin-principles-1444-v6:p008](../Admin-principles-1444-v6/Principles/p008.md)
-- [Admin-principles-1444-v6:p009](../Admin-principles-1444-v6/Principles/p009.md)
-- [Admin-principles-1444-v6:p084](../Admin-principles-1444-v6/Principles/p084.md)
-- [Admin-principles-1444-v6:p108](../Admin-principles-1444-v6/Principles/p108.md)
-- [Admin-principles-1444-v6:p276](../Admin-principles-1444-v6/Principles/p276.md)
+- Admin-principles-1442: p164 p189 p205
+- Admin-principles-1443-v6: p056 p089 p339 p386 p429 p435
+- Admin-principles-1444-v6: p008 p009 p084 p108 p276
 
 ## يدها
 
 الصيغ المطبوعة: يدها
 
-- [Admin-principles-1442:p016](../Admin-principles-1442/Principles/p016.md)
+- Admin-principles-1442: p016
 
 ## يستحقه
 
 الصيغ المطبوعة: يستحقه
 
-- [Admin-principles-1439-1441:p039](../Admin-principles-1439-1441/Principles/p039.md)
-- [Admin-principles-1442:p029](../Admin-principles-1442/Principles/p029.md)
+- Admin-principles-1439-1441: p039
+- Admin-principles-1442: p029
 
 ## يستوف
 
 الصيغ المطبوعة: يستوفِ
 
-- [Admin-principles-1442:p100](../Admin-principles-1442/Principles/p100.md)
+- Admin-principles-1442: p100
 
 ## يسقط
 
 الصيغ المطبوعة: يُسقط
 
-- [Admin-principles-1444-v6:p233](../Admin-principles-1444-v6/Principles/p233.md)
+- Admin-principles-1444-v6: p233
 
 ## يشترط
 
 الصيغ المطبوعة: يشترط
 
-- [Admin-principles-1442:p007](../Admin-principles-1442/Principles/p007.md)
-- [Admin-principles-1442:p046](../Admin-principles-1442/Principles/p046.md)
-- [Admin-principles-1442:p141](../Admin-principles-1442/Principles/p141.md)
-- [Admin-principles-1443-v6:p166](../Admin-principles-1443-v6/Principles/p166.md)
-- [Admin-principles-1443-v6:p178](../Admin-principles-1443-v6/Principles/p178.md)
-- [Admin-principles-1443-v6:p183](../Admin-principles-1443-v6/Principles/p183.md)
-- [Admin-principles-1443-v6:p373](../Admin-principles-1443-v6/Principles/p373.md)
-- [Admin-principles-1443-v6:p422](../Admin-principles-1443-v6/Principles/p422.md)
-- [Admin-principles-1444-v6:p363](../Admin-principles-1444-v6/Principles/p363.md)
+- Admin-principles-1442: p007 p046 p141
+- Admin-principles-1443-v6: p166 p178 p183 p373 p422
+- Admin-principles-1444-v6: p363
 
 ## يشغل
 
 الصيغ المطبوعة: يشغل
 
-- [Admin-principles-1439-1441:p132](../Admin-principles-1439-1441/Principles/p132.md)
+- Admin-principles-1439-1441: p132
 
 ## يصدر
 
 الصيغ المطبوعة: يصدر
 
-- [Admin-principles-1443-v6:p364](../Admin-principles-1443-v6/Principles/p364.md)
+- Admin-principles-1443-v6: p364
 
 ## يطلبه
 
 الصيغ المطبوعة: يطلبه
 
-- [Admin-principles-1444-v6:p350](../Admin-principles-1444-v6/Principles/p350.md)
+- Admin-principles-1444-v6: p350
 
 ## يعتبر
 
 الصيغ المطبوعة: يعتبر
 
-- [Admin-principles-1439-1441:p022](../Admin-principles-1439-1441/Principles/p022.md)
-- [Admin-principles-1439-1441:p096](../Admin-principles-1439-1441/Principles/p096.md)
-- [Admin-principles-1439-1441:p110](../Admin-principles-1439-1441/Principles/p110.md)
-- [Admin-principles-1439-1441:p115](../Admin-principles-1439-1441/Principles/p115.md)
-- [Admin-principles-1442:p014](../Admin-principles-1442/Principles/p014.md)
+- Admin-principles-1439-1441: p022 p096 p110 p115
+- Admin-principles-1442: p014
 
 ## يعد
 
 الصيغ المطبوعة: يعد، يُعد
 
-- [Admin-principles-1439-1441:p012](../Admin-principles-1439-1441/Principles/p012.md)
-- [Admin-principles-1439-1441:p044](../Admin-principles-1439-1441/Principles/p044.md)
-- [Admin-principles-1439-1441:p077](../Admin-principles-1439-1441/Principles/p077.md)
-- [Admin-principles-1439-1441:p080](../Admin-principles-1439-1441/Principles/p080.md)
-- [Admin-principles-1439-1441:p087](../Admin-principles-1439-1441/Principles/p087.md)
-- [Admin-principles-1439-1441:p105](../Admin-principles-1439-1441/Principles/p105.md)
-- [Admin-principles-1439-1441:p106](../Admin-principles-1439-1441/Principles/p106.md)
-- [Admin-principles-1439-1441:p114](../Admin-principles-1439-1441/Principles/p114.md)
-- [Admin-principles-1442:p190](../Admin-principles-1442/Principles/p190.md)
-- [Admin-principles-1443-v6:p254](../Admin-principles-1443-v6/Principles/p254.md)
-- [Admin-principles-1444-v6:p261](../Admin-principles-1444-v6/Principles/p261.md)
+- Admin-principles-1439-1441: p012 p044 p077 p080 p087 p105 p106 p114
+- Admin-principles-1442: p190
+- Admin-principles-1443-v6: p254
+- Admin-principles-1444-v6: p261
 
 ## يعوض
 
 الصيغ المطبوعة: يعوض، يُعوَّض
 
-- [Admin-principles-1439-1441:p048](../Admin-principles-1439-1441/Principles/p048.md)
-- [Admin-principles-1439-1441:p084](../Admin-principles-1439-1441/Principles/p084.md)
-- [Admin-principles-1442:p031](../Admin-principles-1442/Principles/p031.md)
-- [Admin-principles-1442:p073](../Admin-principles-1442/Principles/p073.md)
-- [Admin-principles-1442:p090](../Admin-principles-1442/Principles/p090.md)
-- [Admin-principles-1444-v6:p135](../Admin-principles-1444-v6/Principles/p135.md)
+- Admin-principles-1439-1441: p048 p084
+- Admin-principles-1442: p031 p073 p090
+- Admin-principles-1444-v6: p135
 
 ## يقع
 
 الصيغ المطبوعة: يقع
 
-- [Admin-principles-1442:p182](../Admin-principles-1442/Principles/p182.md)
-- [Admin-principles-1442:p227](../Admin-principles-1442/Principles/p227.md)
+- Admin-principles-1442: p182 p227
 
 ## يكفي
 
 الصيغ المطبوعة: يكفي
 
-- [Admin-principles-1443-v6:p107](../Admin-principles-1443-v6/Principles/p107.md)
-- [Admin-principles-1443-v6:p318](../Admin-principles-1443-v6/Principles/p318.md)
+- Admin-principles-1443-v6: p107 p318
 
 ## يكن
 
 الصيغ المطبوعة: يكن
 
-- [Admin-principles-1443-v6:p307](../Admin-principles-1443-v6/Principles/p307.md)
+- Admin-principles-1443-v6: p307
 
 ## يلزم
 
 الصيغ المطبوعة: يلزم
 
-- [Admin-principles-1442:p087](../Admin-principles-1442/Principles/p087.md)
-- [Admin-principles-1443-v6:p098](../Admin-principles-1443-v6/Principles/p098.md)
-- [Admin-principles-1443-v6:p363](../Admin-principles-1443-v6/Principles/p363.md)
-- [Admin-principles-1444-v6:p181](../Admin-principles-1444-v6/Principles/p181.md)
-- [Admin-principles-1444-v6:p324](../Admin-principles-1444-v6/Principles/p324.md)
-- [Admin-principles-1444-v6:p350](../Admin-principles-1444-v6/Principles/p350.md)
-- [Admin-principles-1444-v6:p365](../Admin-principles-1444-v6/Principles/p365.md)
-- [Admin-principles-1444-v6:p387](../Admin-principles-1444-v6/Principles/p387.md)
+- Admin-principles-1442: p087
+- Admin-principles-1443-v6: p098 p363
+- Admin-principles-1444-v6: p181 p324 p350 p365 p387
 
 ## يمكن
 
 الصيغ المطبوعة: يمكن
 
-- [Admin-principles-1439-1441:p012](../Admin-principles-1439-1441/Principles/p012.md)
+- Admin-principles-1439-1441: p012
 
 ## ينطبق
 
 الصيغ المطبوعة: ينطبق
 
-- [Admin-principles-1442:p015](../Admin-principles-1442/Principles/p015.md)
-- [Admin-principles-1442:p038](../Admin-principles-1442/Principles/p038.md)
-- [Admin-principles-1442:p130](../Admin-principles-1442/Principles/p130.md)
-- [Admin-principles-1443-v6:p290](../Admin-principles-1443-v6/Principles/p290.md)
+- Admin-principles-1442: p015 p038 p130
+- Admin-principles-1443-v6: p290
 
 ## يوجب
 
 الصيغ المطبوعة: يُوجب
 
-- [Admin-principles-1439-1441:p087](../Admin-principles-1439-1441/Principles/p087.md)
+- Admin-principles-1439-1441: p087
 
 ## يوم
 
 الصيغ المطبوعة: يوم
 
-- [Admin-principles-1439-1441:p041](../Admin-principles-1439-1441/Principles/p041.md)
+- Admin-principles-1439-1441: p041
 
 </div>

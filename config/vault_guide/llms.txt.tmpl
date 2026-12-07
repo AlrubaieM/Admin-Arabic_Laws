@@ -1,5 +1,29 @@
 # Saudi-Principles
 
-> The principles of the Supreme Administrative Court of Saudi Arabia as printed in the index volumes that the Board of Grievances publishes: a read-only vault of Arabic Markdown files.
+> The principles of the Supreme Administrative Court of Saudi Arabia as printed in the index volumes that the Board of Grievances publishes: a read-only vault of Arabic Markdown files ({{volume_count}} volumes, {{file_count}} principle and decision files).
 
 Read [AGENTS.md](AGENTS.md) first. It is the one rule file of this vault: how to find, read, quote and cite a principle.
+
+## Rules
+
+- [AGENTS.md](AGENTS.md): finding, reading, quoting and citing; quick start at the top
+- [ANALYSIS.md](ANALYSIS.md): answering a legal question from the vault
+- [DATA.md](DATA.md): the SQL and JSON copies, search recipes, field glossary
+
+## Navigation
+
+- [index.md](index.md): the volume registry
+- [topics.md](topics.md): the topic catalog across volumes
+- [words.md](words.md): the index keyword catalog
+
+## Data copies
+
+- [principles.jsonl](principles.jsonl): one record per principle file ([schema](principles.schema.json))
+- [principles-sections.jsonl](principles-sections.jsonl): one record per section, for retrieval ([schema](principles-sections.schema.json))
+- [topics.jsonl](topics.jsonl), [instruments.jsonl](instruments.jsonl), [rulings.jsonl](rulings.jsonl): the indexes as records
+- [manifest.json](manifest.json): sizes, sha256 and the Markdown digests of the copies
+
+## Optional
+
+- [llms-full.txt](llms-full.txt): the whole text in one file, for upload platforms
+- [README.md](README.md): a short guide in Arabic

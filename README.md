@@ -2,52 +2,46 @@
 
 A memory vault of the judicial principles decided by the Saudi Supreme Administrative Court, as published by the Board of Grievances («مجموعة المبادئ التي قررتها المحكمة الإدارية العليا»), built from the published PDF files by a reproducible pipeline.
 
+**AI readers: start at [Saudi-Principles/AGENTS.md](Saudi-Principles/AGENTS.md)** (or `Saudi-Principles/llms.txt`). It holds the rules for finding, quoting and citing; `ANALYSIS.md` the rules for answering a legal question, and `DATA.md` the SQL and JSON copies. Coding agents working on this repository follow `CLAUDE.md` (project rules 1-5).
+
 ## Layout
 
-- `Saudi-Principles/` — the vault: `README.md` (reader guide), `index.md` (registry of volumes), and one folder per volume (`Admin-principles-1443-v6/`) holding `index.md` (the volume's principles with their keywords and the IDs P/G/GI), `volume-details.md` (cover and cataloging data), `Principles/pNNN.md` (one file per principle number) and, when the volume prints them, `rulings-index.md` and `instruments-index.md` (its rulings and decisions index and its «مستند الحكم» index, as verbatim tables). The vault is a pure function of the sources and the configuration; nothing about the machine that built it is written there.
-- `Input/` — the untouched source PDFs, in the user's own folders (one folder per kind of source, e.g. `Input/مجموعة مبادئ وقرارات المحكمة الادارية العليا/مجموعة أعوام 1443/`). A volume configuration names each file by `path` (relative to `Input/`); without `path` the file is read from `Input/<volume_id>/`.
-- `config/volumes/<volume_id>.yaml` — the volume's identity, source files with SHA-256, page-class declarations, the cataloging block as printed, reader calibration (glyph repairs), recorded source anomalies and decisions.
-- `scripts/` — the pipeline: `pipeline.py` (build, verify, crosscheck, calibrate, ocr-confirm), `pdf_source.py` (glyph-geometry reader), `vault_index.py` (index parser), `vault_model.py` (facets, relations, identifiers), `vault_emit.py` (files), `vault_verify.py` (checks), `review_crop.py` (500 dpi crops of a source line for visual review).
-- `tests/` — unit tests (`test_units.py`: reader heuristics, parser rules, the verifier's negative paths, the held-principle path) and the sample build test (`test_pipeline.py`), with `tests/fixtures/<volume_id>.expected.yaml` and the frozen sample copies under `tests/fixtures/samples/` (`samples.yaml`, `configs/`, `expected/`).
-- `work/` — internal records (`records/`), review queue (`review/<volume_id>.yaml`, `review/visual-<volume_id>.yaml`), anomalies, ledger (`ledger/<volume_id>.yaml`, `ledger/manifest.yaml`), calibration inventory (`calibration/<volume_id>/glyphs.yaml`) and reports (`reports/<volume_id>-build-r<run>.md`, `-verify.md`, `-crosscheck-r<run>.md`, `-changes-r<run>.md`, `-final-report.md`). Staging, recovery copies, crops and page renders are ignored by git.
-- `prompts/principles-vault-master-task-v1.md` — the master task prompt the pipeline implements; `prompts/archive/law-vault-master-task-v14.md` — the earlier prompt for compiled laws.
-- `samples/Indexes-1443-v6.pdf` — the reviewed sample (byte-identical to the Input copy), read by the tests.
+- `Saudi-Principles/` — the vault, read-only and generated (project rule 5):
+  - `AGENTS.md`, `ANALYSIS.md`, `DATA.md` (reader rules), `llms.txt`, `CLAUDE.md`, `GEMINI.md` (pointers), `README.md` (Arabic guide);
+  - `index.md` (volume registry), `topics.md` (topic catalog), `words.md` and `words/` (index keyword index), `text-words.md` and `text-words/` (word index of the principle text);
+  - one folder per volume (`Admin-principles-1443-v6/`): `index.md` and its parts, `topics/`, `Principles/pNNN.md` and `dNNN.md`, `rulings-index.md`, `instruments-index.md`, `volume-details.md`;
+  - data copies: `principles.sqlite` (FTS5 search, views, guide and columns tables), `principles.jsonl` and `principles-sections.jsonl` with their schemas, `topics.jsonl`, `instruments.jsonl`, `rulings.jsonl`, `llms-full.txt` (upload text), `manifest.json` (sizes, sha256, source PDF hashes, vault version).
+- `Input/` — the untouched source PDFs, in the user's own folders. A volume configuration names each file by `path` (relative to `Input/`).
+- `config/volumes/<volume_id>.yaml` — the volume's identity, source files with SHA-256, page classes, cataloging block, reader calibration (glyph repairs), recorded source anomalies and decisions. `config/wording/<volume_id>.yaml` — the wording lock: the sha256 of each published principle's quoted text. `config/vault_guide/` — the templates of the reader rules.
+- `scripts/` — the pipeline: `pipeline.py` (build, verify, verify --quick, crosscheck, calibrate, ocr-confirm, lock, all, final-report), `vault_produce.py` (the producer: preflight to final report), `pdf_source.py` (glyph-geometry reader), `vault_index.py` (index parser), `vault_model.py` (facets, relations, identifiers), `vault_emit.py` (files), `vault_verify.py` (checks), `vault_sqlite.py` and `vault_exports.py` (data copies), `vault_fields.py` (the field dictionary), `vault_eval.py` (evaluation set of lookups), `check.py` (tests, ruff, ty and the vault checks), `ocr_sheet.py`, `review_crop.py`, `render_usage_pdf.py`, `hooks/pre-commit` (optional fast gate).
+- `tests/` — unit tests (`test_units.py`), the sample build tests (`test_pipeline.py`), the producer tests (`test_produce.py`); `tests/fixtures/<volume_id>.expected.yaml` (regression values of the real volumes) and the frozen sample copies under `tests/fixtures/samples/`.
+- `work/` — ledger (`ledger/`), review queue and OCR records (`review/`), anomalies, calibration inventory, and reports (`reports/<volume_id>-final-report.md`, `final-report.md`, `-verify.md`, `-changes-r<run>.md`). The records and the run-numbered build and cross-check reports are re-derivable and not tracked.
+- `principles-vault-spec.md` — the one specification the pipeline implements (base design plus dated revisions); `prompts/archive/law-vault-master-task-v14.md` — the earlier prompt for compiled laws, kept for reference (law texts belong to a separate project).
+- `CITATION.cff` — how to cite the vault; `LICENSE` covers the code, not the printed text.
 
 ## Running the pipeline
 
-Step-by-step instructions with command examples: `USAGE.md` (also `USAGE.pdf`, regenerated with `scripts/render_usage_pdf.py`).
+Step-by-step instructions with command examples: `USAGE.md` (also `USAGE.pdf`, regenerated with `scripts/render_usage_pdf.py`). Every command runs through uv with the project `.venv` (spec section 3); set `PRINCIPLES_VAULT_TESSERACT` and `PRINCIPLES_VAULT_PDFTOTEXT` first.
 
-Create the project environment once (existing Python and uv; the prompt's section 3):
+The whole vault from the input PDFs, checked (preflight, build, OCR confirmation where needed, verify, cross-check, final report):
 
-```bash
-uv venv --system-site-packages --no-managed-python --no-python-downloads --python <python3> .venv
+```powershell
+uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe python -B scripts\pipeline.py all --all
 ```
 
-```bash
-uv pip install --no-deps --python .venv/bin/python pymupdf hijridate
+A build stops before replacing anything when it would change a published quoted text; after reviewing the change, accept it with `build --all --accept-wording`. The fast gate, in seconds and without the PDFs:
+
+```powershell
+uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe python -B scripts\pipeline.py verify --quick --all
 ```
 
-Build, verify and cross-check a volume:
+Tests, ruff, ty and the vault checks:
 
-```bash
-uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv/bin/python scripts/pipeline.py build --volume Admin-principles-1443-v6
+```powershell
+uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe python -B scripts\check.py --vault
 ```
 
-```bash
-uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv/bin/python scripts/pipeline.py verify --volume Admin-principles-1443-v6
-```
-
-```bash
-uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv/bin/python scripts/pipeline.py crosscheck --volume Admin-principles-1443-v6
-```
-
-Run the tests:
-
-```bash
-uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv/bin/python -m unittest discover -s tests -v
-```
-
-On Windows use the PowerShell templates of the prompt's section 3 with `.venv\Scripts\python.exe`. `ocr-confirm` needs Tesseract with Arabic data (`PRINCIPLES_VAULT_TESSERACT` or PATH); `crosscheck` needs Poppler's `pdftotext` (`PRINCIPLES_VAULT_PDFTOTEXT` or PATH). `pymupdf` and `hijridate` are required; `pdfplumber` is not used.
+`ocr-confirm` needs Tesseract with Arabic data; `crosscheck` needs Poppler's `pdftotext` (xpdf is refused). The pinned packages are in `pyproject.toml` (`pymupdf`, `pyyaml`, `fonttools`, `hijridate`, `jsonschema`); the producer's preflight stops on a different version.
 
 ## What the reader handles
 

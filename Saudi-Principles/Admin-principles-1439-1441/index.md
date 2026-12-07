@@ -20,6 +20,8 @@ parts:
   first_page: "GI0078"
   last_page: "GI0088"
   row_count: 76
+- file: "index-05.md"
+  row_count: 0
 ---
 
 <div dir="rtl">
@@ -72,5 +74,6 @@ parts:
 | [index-02.md](index-02.md) | GI0030–GI0052 | 197 |
 | [index-03.md](index-03.md) | GI0053–GI0077 | 170 |
 | [index-04.md](index-04.md) | GI0078–GI0088 | 76 |
+| [index-05.md](index-05.md) | ملاحظات على نص المصدر | 0 |
 
 </div>

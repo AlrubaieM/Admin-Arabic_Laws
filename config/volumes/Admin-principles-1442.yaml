@@ -79,7 +79,19 @@ ruling_reference_components: null  # meaning of (prefix letter / number / year) 
 
 body_sections: {}  # established on the first principle file (Appendix B); none supplied yet
 
-source_anomalies: []
+source_anomalies:
+  - principle: "60"
+    location: "page[84]:r4:c0:L5"
+    observed: "rulings index row 61: «1086 لعام 1441هـ» page 341"
+    suspected_reading: "section 2 of principle 60 (page 341, (أ/1086/1441)) may be the printed principle 61, which has no entry of its own"
+    reason: "the volume has no number 61; the rulings index prints row 61 (1086 لعام 1441هـ, page 341), and the detailed index prints that ruling and page as the second section of principle 60 (index cross-check page_only_join, page_of_other_number; revision 07/12/2026 (5)); kept as printed"
+    note_ar: "لم يطبع الفهرس التفصيلي مبدأً برقم (61)، وطبع فهرس الأحكام في الصف 61 القرار 1086 لعام 1441هـ على الصفحة 341، وهي الصفحة التي طُبع عليها القسم الثاني من المبدأ رقم (60) بالمرجع (أ/1086/1441)؛ أُثبت كما طُبع."
+  - principle: "123"
+    location: "page[76]:r4:c1:L0"
+    observed: "653"
+    suspected_reading: "657"
+    reason: "sections 2-4 of principle 123 print page 653 with the principle's own ruling (ب/ج/د 2723/1441); the rulings index prints row 122 (2173 لعام 1441هـ) on page 653 and row 123 (2723 لعام 1441هـ) on page 657 (index cross-check page_of_other_number; revision 07/12/2026 (5)); kept as printed"
+    note_ar: "طبع الفهرس للأقسام 2 إلى 4 من المبدأ رقم (123) الصفحة 653 مع مرجع قراره (2723/1441)، بينما طبع فهرس الأحكام الصفحة 653 للمبدأ رقم (122) والصفحة 657 للمبدأ رقم (123)؛ أُثبتت الصفحة كما طُبعت."
 
 decisions:
   "06d76ad71f5d":

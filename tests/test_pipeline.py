@@ -65,6 +65,51 @@ class SampleBuildTest(unittest.TestCase):
         items = review["items"] if isinstance(review, dict) else review
         self.assertTrue(any(i["issue_type"] == "glyph" and "cataloging line" in i["note"] for i in items))
 
+    def test_wording_lock_stops_unreviewed_text_changes(self) -> None:
+        """Revision 07/12/2026 (1): the first build records the wording lock; a later build whose quoted text differs
+        from it (here: a tampered lock) replaces nothing until --accept-wording; a published volume without a lock
+        is refused too."""
+        sample = next(s for s in load_samples() if s["volume_id"] == "Admin-principles-1443-v6")
+        project = self._prepare([sample], "lock")
+        vid = sample["volume_id"]
+        self.assertEqual(pipeline.cmd_build(project, [vid]), 0)
+        lock_path = pipeline.wording_lock_path(project, vid)
+        lock = em.load_yaml(lock_path.read_text(encoding="utf-8"))
+        self.assertTrue(lock["principles"])
+        first = next(iter(lock["principles"]))
+        tampered = dict(lock, principles={**lock["principles"], first: "0" * 64})
+        pipeline.write_yaml(lock_path, tampered)
+        with self.assertRaises(SystemExit) as ctx:
+            pipeline.cmd_build(project, [vid])
+        self.assertIn("would change published quoted text", str(ctx.exception))
+        self.assertIn(first, str(ctx.exception))
+        self.assertEqual(pipeline.cmd_build(project, [vid], accept_wording=True), 0)
+        self.assertEqual(em.load_yaml(lock_path.read_text(encoding="utf-8"))["principles"], lock["principles"])
+        lock_path.unlink()
+        with self.assertRaises(SystemExit) as ctx:
+            pipeline.cmd_build(project, [vid])
+        self.assertIn("no wording lock", str(ctx.exception))
+
+    def test_verify_quick_finds_a_hand_edit(self) -> None:
+        """Revision 07/12/2026 (3): verify --quick passes on a fresh build and fails after a hand edit (rule 5)."""
+        sample = next(s for s in load_samples() if s["volume_id"] == "Admin-principles-1443-v6")
+        project = self._prepare([sample], "quick")
+        vid = sample["volume_id"]
+        self.assertEqual(pipeline.cmd_build(project, [vid]), 0)
+        self.assertEqual(vv.cmd_verify_quick(project, [vid]), 0)
+        target = sorted((project.vault / vid / "Principles").glob("p*.md"))[0]
+        target.write_text(target.read_text(encoding="utf-8").replace("</div>", "نص مضاف\n\n</div>"), encoding="utf-8", newline="\n")
+        self.assertEqual(vv.cmd_verify_quick(project, [vid]), 1)
+
+    def test_quoted_text_digest_ignores_frontmatter_only(self) -> None:
+        a = '---\ncitation_ar: "x"\n---\n\n<div dir="rtl">\n\n# عنوان\n\nنص \\- المبدأ\n\n</div>\n'
+        b = a.replace('"x"', '"y"')
+        c = a.replace("نص", "نصّ")
+        da, db, dc = (pipeline.quoted_text_digests("V", {"Principles/p001.md": t, "index.md": t}) for t in (a, b, c))
+        self.assertEqual(list(da), ["V:p001"])
+        self.assertEqual(da, db)
+        self.assertNotEqual(da, dc)
+
     def test_build_and_verify_each_sample(self) -> None:
         samples = load_samples()
         project = self._prepare(samples, "all")

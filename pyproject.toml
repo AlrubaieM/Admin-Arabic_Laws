@@ -29,7 +29,7 @@ python-preference = "only-system"
 line-length = 160
 target-version = "py312"
 src = ["scripts", "tests"]
-extend-exclude = ["Saudi-Principles", "work", "Input", "samples"]
+extend-exclude = ["Saudi-Principles", "work", "Input"]
 
 [tool.ruff.lint]
 # the rules the code has been kept clean against

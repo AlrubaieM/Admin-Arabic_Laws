@@ -87,7 +87,8 @@ def normalize_text(text: str) -> str:
 
 
 _ARABIC_LETTER = "[\u0621-\u063a\u0641-\u064a]"
-_TATWEEL_RUN = re.compile(rf"(?<={_ARABIC_LETTER})\u0640+(?={_ARABIC_LETTER})")
+# a run between two letters of one word; a mark (tashkeel) may stand between the first letter and the run (\u00ab\u062b\u064e\u0640\u0645\u00bb)
+_TATWEEL_RUN = re.compile(rf"(?<=[\u0621-\u063a\u0641-\u064a\u064b-\u065f\u0670])\u0640+(?={_ARABIC_LETTER})")
 # the Hijri abbreviation «هـ» (also a ruling-reference prefix «هـ/»): an «ه» that starts its token, then a kashida run
 _ABBREVIATION_KASHIDA = re.compile(r"(?:(?<=[\s/(0-9])|^)\u0647\u0640{2,}")
 
@@ -110,7 +111,9 @@ def strip_decorative_tatweel(text: str) -> tuple[str, int]:
     def repl(m):
         nonlocal removed
         start = m.start()
-        if text[start - 1] == "\u0647" and (start - 1 == 0 or text[start - 2] in " /0123456789"):
+        # revision 07/12/2026 (6): an \u00ab\u0647\u00bb right after a digit, a slash or a parenthesis keeps its kashida (the Hijri
+        # abbreviation glued to a number, a reference prefix); an \u00ab\u0647\u00bb after a space or inside a word does not (\u00ab\u0647\u0640\u0648\u00bb)
+        if text[start - 1] == "\u0647" and start >= 2 and text[start - 2] in "/(0123456789":
             return m.group(0)
         removed += 1
         return ""

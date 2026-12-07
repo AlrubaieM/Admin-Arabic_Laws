@@ -1,0 +1,9 @@
+#!/bin/sh
+# Optional local git hook (revision 07/12/2026 (3)): refuse a commit whose Saudi-Principles/ differs from what the
+# pipeline published (a hand edit, project rule 5) or from the wording locks. Takes seconds; needs no PDF tools.
+# Install once, from the repo root:  git config core.hooksPath scripts/hooks
+if git diff --cached --name-only | grep -q -e '^Saudi-Principles/' -e '^config/wording/' -e '^work/ledger/'; then
+  exec uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv/Scripts/python.exe \
+    python -B scripts/pipeline.py verify --quick --all
+fi
+exit 0

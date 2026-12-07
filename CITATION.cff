@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "To cite a principle, copy its citation_ar or citation_en from the vault. To cite this extraction pipeline and vault, use this file."
+title: "Saudi-Principles: a verbatim Markdown vault of the principles of the Supreme Administrative Court of Saudi Arabia"
+type: dataset
+abstract: "Unofficial verbatim extraction of the principle index volumes published by the Board of Grievances (ديوان المظالم), converted by a uv Python pipeline into a read-only Markdown vault with SQL and JSON copies for AI readers. The printed text belongs to its publisher; the license covers the code."
+authors:
+  - name: "AlrubaieM"
+repository-code: "https://github.com/AlrubaieM/Admin-Arabic_Laws"
+license: MIT
+keywords:
+  - Saudi administrative law
+  - Board of Grievances
+  - legal principles
+  - Arabic

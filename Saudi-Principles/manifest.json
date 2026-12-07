@@ -1,8 +1,10 @@
 {
   "vault": "Saudi-Principles",
-  "export_version": 1,
-  "sqlite_schema_version": 2,
-  "notes": "The Markdown files of the vault (Saudi-Principles/) are the authority; principles.jsonl and principles.sqlite are copies of the same records for programs and AI tools. principles.jsonl holds one JSON object per line, one per principle or decision file, in principle_id order, described by principles.schema.json. Text values are the printed text with the Markdown backslash escapes removed. Quote and cite from the Markdown file named by path, or copy citation_ar / citation_en exactly. volumes[].markdown_sha256 is the digest of the volume's published Markdown the exports were built from (as volumes.markdown_sha256 of principles.sqlite): sha256 over the volume's .md files in sorted order of their paths relative to the volume folder, feeding for each its UTF-8 path and then the 32-byte sha256 of its UTF-8 text; a different digest means a stale copy. files[] gives the bytes and sha256 of each data file, so a damaged file can be told.",
+  "export_version": 2,
+  "sqlite_schema_version": 3,
+  "spec_revision": "07/12/2026",
+  "vault_version": "5e642ccd110f7df2",
+  "notes": "The Markdown files of the vault (Saudi-Principles/) are the authority; principles.jsonl and principles.sqlite are copies of the same records for programs and AI tools. principles.jsonl holds one JSON object per line, one per principle or decision file, in principle_id order, described by principles.schema.json. Text values are the printed text with the Markdown backslash escapes removed. The Markdown file named by path is the authority: quote from it when you can open it; otherwise quote only the verbatim fields (title_ar, paragraphs, reference_line, text), never lookup_text, and copy citation_ar / citation_en (or a section's section_citation_ar / section_citation_en) exactly. principles-sections.jsonl holds one record per section with its own page and citation; topics.jsonl, instruments.jsonl and rulings.jsonl copy the volume indexes; llms-full.txt is the whole text for upload platforms, one block per principle. volumes[].markdown_sha256 is the digest of the volume's published Markdown the exports were built from (as volumes.markdown_sha256 of principles.sqlite): sha256 over the volume's .md files in sorted order of their paths relative to the volume folder, feeding for each its UTF-8 path and then the 32-byte sha256 of its UTF-8 text; a different digest means a stale copy. files[] gives the bytes and sha256 of each data file, so a damaged file can be told.",
   "volumes": [
     {
       "volume_id": "Admin-principles-1439-1441",
@@ -13,7 +15,14 @@
       "volume_number": null,
       "file_count": 160,
       "decision_count": 1,
-      "markdown_sha256": "ea3be010d18a34d0debbb4192b1d238675dbf1a93b1699063e8223b962399b24"
+      "markdown_sha256": "6d27cd278281423d3fe6c267b09bf75be8451801a1db6c71a1cbcde7f89f5d2d",
+      "source_files": [
+        {
+          "file": "Indexes-مجموعة مبادئ و قرارات المحكمة الادارية العليا أعوام 1439-1440-1441.pdf",
+          "sha256": "f99644ee4cbed76ce381dabdc07bfe0f1b4759a7748bb9d22673827b9cc86082",
+          "kind": "index"
+        }
+      ]
     },
     {
       "volume_id": "Admin-principles-1442",
@@ -24,7 +33,14 @@
       "volume_number": null,
       "file_count": 240,
       "decision_count": 1,
-      "markdown_sha256": "7de766a6934397aaafe173bf77f7e34da84e38fc9bf32a946ef9a73a01d0a062"
+      "markdown_sha256": "a5740ee75302d14beea298d31035a867f9ab3a2a6b0905f2503c2ce84216f536",
+      "source_files": [
+        {
+          "file": "Indexes-مجموعة مبادئ و قرارات المحكمة الادارية العليا أعوام 1442.pdf",
+          "sha256": "f3fecc9c4d43e611907f2ecec82f44c8d381516a1a5b24cd765064907ae813f1",
+          "kind": "index"
+        }
+      ]
     },
     {
       "volume_id": "Admin-principles-1443-v6",
@@ -35,7 +51,14 @@
       "volume_number": "6",
       "file_count": 444,
       "decision_count": 0,
-      "markdown_sha256": "c76bba95f647e1483c50f346bd6c14fc86324436a5fcba3549b66720918bd5ed"
+      "markdown_sha256": "d7afa60f0057aaabea325988566605aeb192e25631fa660948aad37d1c8c6466",
+      "source_files": [
+        {
+          "file": "Indexes-مجموعة مبادئ و قرارات المحكمة الادارية العليا أعوام 1443.pdf",
+          "sha256": "4fc4f81701e03da09531e2304addcdc162eb85e629151799c331f6f1dd167dbd",
+          "kind": "index"
+        }
+      ]
     },
     {
       "volume_id": "Admin-principles-1444-v6",
@@ -46,26 +69,70 @@
       "volume_number": "6",
       "file_count": 395,
       "decision_count": 0,
-      "markdown_sha256": "9be65a09001a1fd2c8617b6024ad0cad4196b0399ef546b8c4672a840f9dd720"
+      "markdown_sha256": "9cc1451ce0750d07b6cfaa80f4d2dcadf8724d6fec7127a517cb6e6502b0d611",
+      "source_files": [
+        {
+          "file": "Indexes-مجموعة مبادئ و قرارات المحكمة الادارية العليا أعوام 1444.pdf",
+          "sha256": "3ca8e7269d12418bae3334be3b23ee71eecddd2ea2642835b2286d7ca05a128b",
+          "kind": "index"
+        }
+      ]
     }
   ],
   "files": [
     {
+      "path": "instruments.jsonl",
+      "bytes": 303614,
+      "sha256": "5b1283222c0271c2672401ec62acac332095bf70632b9b24e1cfda402bb8131a",
+      "records": 358
+    },
+    {
+      "path": "llms-full.txt",
+      "bytes": 3460274,
+      "sha256": "fe1df5e6524cd08f270aa04106312e3b341d3dddf3a8bce26164a744c9ab34f3",
+      "characters": 2284232,
+      "words": 332867
+    },
+    {
+      "path": "principles-sections.jsonl",
+      "bytes": 10984082,
+      "sha256": "c72025d4829974d8f1f30915c716e50e9d4d0417c349223e1e59d25332479be1",
+      "records": 3375,
+      "schema": "principles-sections.schema.json"
+    },
+    {
+      "path": "principles-sections.schema.json",
+      "bytes": 7039,
+      "sha256": "f9b940fb54ec0747164dd13faf84c51a7bc48cddd7ee1e4b2dc49e575e6a631e"
+    },
+    {
       "path": "principles.jsonl",
-      "bytes": 5670024,
-      "sha256": "605408747f85a17b7a05082a0ac475cef18125d6e22a18898e8059b6d92970b8",
+      "bytes": 9258076,
+      "sha256": "6d49ca69fc11a43d7204a5725e6862205944fe71a8a53a8c446054c6af280c2c",
       "records": 1239,
       "schema": "principles.schema.json"
     },
     {
       "path": "principles.schema.json",
-      "bytes": 7529,
-      "sha256": "908c2f7159fd03156ff2f5fb72d3171a8b9bcf36c1e8de206bef01fb38fe4869"
+      "bytes": 14508,
+      "sha256": "3873fc40b6f0cfed5ed5bf3c9a21d763c4909aa4c03384d6c4acd447e677aac6"
     },
     {
       "path": "principles.sqlite",
-      "bytes": 6823936,
-      "sha256": "77f0ad2947e1d21974e89f822f111b854accceb9d8db06b395bbef7d732f0279"
+      "bytes": 12730368,
+      "sha256": "06f212cf23503919e1b4aa3529c3d40b14809fefd14533e9efc947c2e966a8c7"
+    },
+    {
+      "path": "rulings.jsonl",
+      "bytes": 522521,
+      "sha256": "f91506229878c43e7ea71a936a4e2972636e922686095ba4d462f37fb7ba9f14",
+      "records": 1240
+    },
+    {
+      "path": "topics.jsonl",
+      "bytes": 89098,
+      "sha256": "abfa7010acb425cbe1a202bd007c439dff490e7bc5bd387189649304ce159c5c",
+      "records": 134
     }
   ]
 }

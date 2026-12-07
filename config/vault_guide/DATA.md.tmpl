@@ -1,0 +1,61 @@
+# Saudi-Principles: the data copies
+
+Read `AGENTS.md` first: its rules on quoting and citing hold here too. The Markdown files of the vault are the authority. The data copies below hold the same records for readers with an SQL tool, for programs, and for platforms that take uploaded files or a retrieval index. Every build checks each copy against the Markdown; `manifest.json` gives the size, sha256 and record count of each, and the digest of the Markdown it was built from (a different digest means a stale copy: the files win).
+
+## Readers without file access
+
+- If you cannot open the Markdown files (an upload, a retrieval index), quote only the verbatim fields: `title_ar`, `paragraphs`, `reference_line` and `text` of the JSON lines files; `title_ar`, `body` and `reference_line` of `principles.sqlite`; the lines between headers of `llms-full.txt`. Each equals the Markdown text with the backslash escapes removed.
+- Never quote a search form: `lookup_text`, `title_lookup`, `subtopic_lookup`, `body_lookup`, the `listings_fts_forms` table or a `snippet()`. They have the marks removed.
+- Copy the citation from the same record: `citation_ar` / `citation_en` for the file, `section_citation_ar` / `section_citation_en` for one section. Give the `principle_id` and `path`, so a person can open the file.
+- A platform's retrieval may not return every match: say which words you searched.
+
+## principles.sqlite
+
+- Open it read-only: in Python `sqlite3.connect('file:principles.sqlite?mode=ro', uri=True)`, with the command-line tool `sqlite3 -readonly principles.sqlite`. It needs SQLite 3.38 or later with FTS5. The tables `guide` and `columns` repeat these rules and describe every column.
+- Tables: {{sql_tables}}. Views: {{sql_views}}.
+- JSON columns (`json_each` reads them): `principles.index_letter`, `principles.page_id`, `principles.index_page_id`, `ruling_index.cells`, `instruments.cells`, `instruments.principle_ids`, `listings.own_references`, `meta.volumes`. `listings.page_id` and `listings.index_page_id` are plain ids; `listings.page_id` is NULL where the printed row has no page. A query that compares a JSON column with a plain id returns no row, with no error: use the views.
+- Text columns hold the printed text with the Markdown backslash escapes removed (the file's `\-` is `-` here). `volumes.markdown_sha256` is the digest of the Markdown the copy was built from; `meta.notes` repeats these notes; `anomalies.principle_id` can name a held number with no file. Reduce the `MATCH` string to the lookup form first: a mark or tatweel in it matches nothing, with no error.
+- `listing_key` (`principle_id#facet`) is the stable key of a listing; `listing_id` and `rowid` are valid within one build only.
+- `listings_fts` indexes the lookup forms (tashkeel and tatweel removed) of a listing's title, sub-topic and text, with `listings` as content, so `snippet()` and `highlight()` work. `listings_fts_forms` indexes every word folded (أ إ آ ٱ as ا, ؤ ئ as ء) and without each leading proclitic (ال، و، ف، ب، ك، ل، لل and their combinations), so one bare word finds its printed forms.
+- Search rules: put every term in double quotes; write `AND`, `OR`, `NOT` and `NEAR` in capitals; `*` after a quoted term matches suffixes; a column filter such as `{title subtopic} :` limits the search to the keyword columns. Ruling references are numbers, not words: search them with `LIKE` on `listings.reference_line` or `ruling_refs.ref_ar`.
+
+Any word of the text, with its proclitics, suffixes and hamza variants (write the word folded and bare: «تعويض», not «بالتعويض»):
+
+```sql
+SELECT c.listing_key, c.section_citation_ar, c.listing_kind
+FROM listings_fts_forms AS f
+JOIN listings AS l ON l.listing_id = f.rowid
+JOIN listing_context AS c ON c.listing_key = l.listing_key
+WHERE listings_fts_forms MATCH '"تعويض"*'
+ORDER BY c.principle_id, c.facet;
+```
+
+The exact printed word, with an excerpt (the excerpt is a search form: quote `body` instead):
+
+```sql
+SELECT l.listing_key, snippet(listings_fts, 2, '[', ']', '…', 12) AS excerpt
+FROM listings_fts JOIN listings AS l ON l.listing_id = listings_fts.rowid
+WHERE listings_fts MATCH '"التعويض"';
+```
+
+The laws a principle relies on:
+
+```sql
+SELECT ip.page, ip.basis, ip.cells
+FROM instrument_principles AS ip
+WHERE ip.principle_id = '<volume_id>:p001'
+ORDER BY ip.row_seq, ip.page;
+```
+
+## JSON lines files
+
+- `principles.jsonl`: one object per principle or decision file, in `principle_id` order, described by `principles.schema.json`; every key present (`null` or `[]` when empty). `listings` holds the file's sections in order, `facet` being n of the n-th section.
+- `principles-sections.jsonl`: one object per section, the unit for a retrieval index: `chunk_id`, its own page, `listing_kind`, `title_basis`, topic and sub-topic, `text` (heading, paragraphs and reference line, verbatim), `text_sha256` (equal digests are the same printed text under several numbers: keep every `principle_id`), `own_references`, the section and file citations, and the anomaly notes of the number.
+- `topics.jsonl`, `instruments.jsonl`, `rulings.jsonl`: the topic catalog, the instruments index rows with their linked pages, and the rulings-index rows joined to a file, for every volume.
+- `llms-full.txt`: the whole text for upload platforms, one block per principle (its citation once), then each section with its page, kind and section citation. Lines starting with `=== ` and `--- ` and the labelled lines (`cite:`, `section cite:`, `note:`) are generated; quote only the text lines.
+
+## Field glossary
+
+| Field | Meaning |
+| --- | --- |
+{{field_glossary}}

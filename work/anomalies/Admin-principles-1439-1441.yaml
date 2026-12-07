@@ -1,2 +1,14 @@
 volume_id: "Admin-principles-1439-1441"
-items: []
+items:
+- principle: "106"
+  location: "page[48]:r4:c0:L6"
+  observed: "(أ/211/1439) (ب/211/1439)"
+  suspected_reading: "211/1440"
+  reason: "the principle's references print the year 1439, while its rulings-index row (number 106, page 573) prints «211 لعام 1440هـ» (index cross-check own_ruling_differs; revision 07/12/2026 (5)); kept as printed"
+  note_ar: "طُبع مرجع المبدأ (أ/211/1439) و(ب/211/1439)، بينما طبع فهرس الأحكام للمبدأ نفسه القرار 211 لعام 1440هـ؛ أُثبت كلٌّ منهما كما طُبع."
+- principle: "113"
+  location: "page[10]:r4:c0:L1"
+  observed: "بفرع الج  هة"
+  suspected_reading: "بفرع الجهة"
+  reason: "the printed line has a wide gap inside the word «الجهة» (crop of page 10 checked on 27/11/2026); the published text keeps the printed spacing"
+  note_ar: "طُبعت كلمة «الجهة» في القسم الثاني من المبدأ رقم (113) مفصولةً بفراغ «الج  هة»؛ أُثبتت كما طُبعت."

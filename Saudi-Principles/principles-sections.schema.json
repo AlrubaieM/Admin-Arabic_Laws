@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:saudi-principles:principles-sections.schema.json:2",
+  "title": "One section (# or ## listing) of a principle file of the Saudi-Principles vault (one line of principles-sections.jsonl)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "chunk_id",
+    "listing_key",
+    "principle_id",
+    "facet",
+    "volume_id",
+    "year_hijri",
+    "kind",
+    "number",
+    "path",
+    "listing_kind",
+    "title_basis",
+    "letter",
+    "topic_id",
+    "topic_title_ar",
+    "subtopic",
+    "title_ar",
+    "page_label",
+    "page_id",
+    "index_page_id",
+    "paragraphs",
+    "reference_line",
+    "text",
+    "text_sha256",
+    "lookup_text",
+    "own_references",
+    "section_citation_ar",
+    "section_citation_en",
+    "citation_ar",
+    "citation_en",
+    "shared_with",
+    "source_anomalies",
+    "anomalies",
+    "alternate_wordings"
+  ],
+  "properties": {
+    "chunk_id": {
+      "description": "a key-safe id of the section: <volume_id>_<pNNN or dNNN>_fNN",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+_[pd][0-9]{3,}(-dup[0-9]+)?_f[0-9]{2,}$"
+    },
+    "listing_key": {
+      "description": "principle_id#facet: the stable key of the listing across builds",
+      "type": "string",
+      "pattern": "#[0-9]+$"
+    },
+    "principle_id": {
+      "description": "the file's id: <volume_id>:pNNN for a principle, <volume_id>:dNNN for a decision; permanent, never reused",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+:[pd][0-9]{3,}(-dup[0-9]+)?$"
+    },
+    "facet": {
+      "description": "n of the file's n-th # or ## section (the «صيغة أخرى» sections aside); the n-th index row linking the file",
+      "type": "integer",
+      "minimum": 1
+    },
+    "volume_id": {
+      "description": "the volume's id, also its folder name, such as Admin-principles-1443-v6",
+      "type": "string"
+    },
+    "year_hijri": {
+      "description": "the printed Hijri year or year range of the volume, such as 1443 or 1439-1440-1441",
+      "type": "string"
+    },
+    "kind": {
+      "description": "principle or decision",
+      "enum": [
+        "principle",
+        "decision"
+      ]
+    },
+    "number": {
+      "description": "the printed number as an integer",
+      "type": "integer",
+      "minimum": 0
+    },
+    "path": {
+      "description": "the Markdown file, relative to the vault root: the authority to quote from",
+      "type": "string"
+    },
+    "listing_kind": {
+      "description": "statement, or see_also when the section holds only the index's «راجع» pointer (no principle text)",
+      "enum": [
+        "statement",
+        "see_also"
+      ]
+    },
+    "title_basis": {
+      "description": "how the heading was taken: bullet_title (printed title), subtopic_line (the sub-topic line; no title printed) or none",
+      "enum": [
+        "bullet_title",
+        "subtopic_line",
+        "none"
+      ]
+    },
+    "letter": {
+      "description": "the printed index letter of the listing",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "topic_id": {
+      "description": "<volume_id>:L-<letter slug>-NN, the NN-th printed topic of that letter in the volume; per volume",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "topic_title_ar": {
+      "description": "the printed topic heading of the listing",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "subtopic": {
+      "description": "the printed sub-topic line the listing stands under, without its ordinal label",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "title_ar": {
+      "description": "the file's # heading (principle_title_ar), or a section's heading in listings; quote it",
+      "type": "string"
+    },
+    "page_label": {
+      "description": "the printed page of the listing, as printed",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "page_id": {
+      "description": "G and the printed page (G0697); in principles a JSON list, in listings one id or NULL when no page is printed",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "index_page_id": {
+      "description": "GI and the physical page of the index PDF (GI0016); in principles a JSON list, in listings one id",
+      "type": "string"
+    },
+    "paragraphs": {
+      "description": "the section's text, verbatim, one printed paragraph per item; quote it",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reference_line": {
+      "description": "the section's reference line, verbatim (a shared row prints all its references)",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "text": {
+      "description": "the section's heading, text and reference line, verbatim, one per line; quote from it",
+      "type": "string"
+    },
+    "text_sha256": {
+      "description": "sha256 of text: equal values are the same printed text under several numbers",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "lookup_text": {
+      "description": "search form of the section's heading and text (tashkeel and tatweel removed); never quote it",
+      "type": "string"
+    },
+    "own_references": {
+      "description": "JSON list of the principle's own references that this section's reference line prints",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "section_citation_ar": {
+      "description": "the citation of this section: the section's page and own references, ending with « — » and the principle_id",
+      "type": "string",
+      "pattern": " — [^ ]+:[pd][0-9]{3,}(-dup[0-9]+)?$"
+    },
+    "section_citation_en": {
+      "description": "the same section citation in English",
+      "type": "string",
+      "pattern": " — [^ ]+:[pd][0-9]{3,}(-dup[0-9]+)?$"
+    },
+    "citation_ar": {
+      "description": "the citation of the whole file to copy exactly; it ends with « — » and the principle_id",
+      "type": "string",
+      "pattern": " — [^ ]+:[pd][0-9]{3,}(-dup[0-9]+)?$"
+    },
+    "citation_en": {
+      "description": "the same citation in English",
+      "type": "string",
+      "pattern": " — [^ ]+:[pd][0-9]{3,}(-dup[0-9]+)?$"
+    },
+    "shared_with": {
+      "description": "the principle_ids printed in the same index rows",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "source_anomalies": {
+      "description": "true when the volume records a source anomaly for this number; read anomalies and give the note with the citation",
+      "type": "boolean"
+    },
+    "anomalies": {
+      "description": "the recorded source-anomaly notes for this number, in Arabic",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "alternate_wordings": {
+      "description": "other wordings of the number found in another supplied source file (none in this build)",
+      "type": "array",
+      "maxItems": 0
+    }
+  }
+}

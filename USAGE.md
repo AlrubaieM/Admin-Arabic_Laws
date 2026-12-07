@@ -66,7 +66,13 @@ Each year folder is its own volume. The configured volumes are:
 
 ## 4. Build the vault (the usual run)
 
-Build every configured volume:
+The whole vault in one command, from the input PDFs to a checked vault: a preflight (each input's SHA-256, the pinned package versions, Poppler `pdftotext` and Tesseract with Arabic), the build, the OCR confirmation of each volume whose OCR record is not current, a second build, verify, cross-check and the final report (`work\reports\final-report.md` and one per volume):
+
+```powershell
+uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe python -B scripts\pipeline.py all --all
+```
+
+The steps one by one follow. Build every configured volume:
 
 ```powershell
 uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe scripts\pipeline.py build --all
@@ -86,7 +92,23 @@ Admin-principles-1443-v6: 444 principle files, 1110 facets, 0 held, 448 files, r
 
 The build writes to `work/staging/` first, checks every file, and only then replaces the volume in `Saudi-Principles/`. If a check fails, nothing is replaced and the message names the file. A full `build --all` takes about 10 minutes.
 
+The wording lock (`config\wording\<volume_id>.yaml`) holds the sha256 of each published principle's quoted text. A build that would change, add or remove a quoted text stops before replacing anything and names the principles. Review the change, then accept it; the changes report `work\reports\<volume_id>-changes-r<run>.md` shows the diff:
+
+```powershell
+uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe python -B scripts\pipeline.py build --all --accept-wording
+```
+
+`pipeline.py lock --all` records the locks and the regression fixtures (`tests\fixtures\<volume_id>.expected.yaml`) from the published vault without changing it.
+
 ## 5. Check the result
+
+The fast gate, in seconds and without the PDFs: every vault file equals what the pipeline published (no hand edit), `manifest.json` matches the data files, every quoted text equals its lock, and nothing else is in the vault:
+
+```powershell
+uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe python -B scripts\pipeline.py verify --quick --all
+```
+
+To run it before every commit that touches the vault: `git config core.hooksPath scripts/hooks`.
 
 Verify a volume (two builds must be identical, every source line must reach the vault, wording must equal the source, links must work, OCR must be settled):
 
@@ -172,25 +194,40 @@ The tests alone:
 uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Every check in one command: the tests, ruff and ty (through `uvx`, in their own tool environment, so `.venv` is not changed; both must be clean), then with `--vault` verify and crosscheck of all volumes, and with `--build` a `build --all` first. It stops at the first failure, and only a run with `--vault` or `--build` ends with «all checks passed»:
+Every check in one command: the tests, ruff and ty (through `uvx`, in their own tool environment, so `.venv` is not changed; both must be clean), then with `--vault` the fast gate, verify and crosscheck of all volumes and the evaluation set, and with `--build` a `build --all` first. It stops at the first failure, and only a run with `--vault` or `--build` ends with «all checks passed»:
 
 ```powershell
 uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe scripts\check.py --build
+```
+
+The evaluation set: lookup questions derived from the vault's records (by number, decision, ruling reference, a number with no file, a page inside a ruling, keyword, any word of the text, a «راجع» pointer, a source anomaly, a law), checked against the file routes and the SQL copy, and a scorer for an AI's answers:
+
+```powershell
+uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe python -B scripts\vault_eval.py build
+```
+
+```powershell
+uv run --no-project --no-managed-python --no-python-downloads --no-sync --python .venv\Scripts\python.exe python -B scripts\vault_eval.py score --answers answers.jsonl
 ```
 
 ## 9. What the vault contains
 
 ```text
 Saudi-Principles\
-  AGENTS.md                        the guide for an AI reader (CLAUDE.md, GEMINI.md and llms.txt point to it)
+  AGENTS.md                        the rules for an AI reader, quick start first (CLAUDE.md, GEMINI.md and llms.txt point to it)
+  ANALYSIS.md                      the rules for answering a legal question from the vault
+  DATA.md                          the SQL and JSON copies: tables, search recipes, field glossary
   index.md                         registry of the volumes
-  README.md                        short reader guide
+  README.md                        short reader guide (Arabic)
   topics.md                        catalog of every topic file
-  words.md, words\<letter>.md      word index: every word of the index entries -> its principle_ids
-  principles.sqlite                optional SQL copy of the same records (SQLite, FTS5 table listings_fts)
-  principles.jsonl                 JSON copy of the same records: one line per principle file
-  principles.schema.json           JSON Schema of one line of principles.jsonl
-  manifest.json                    volumes and Markdown digests the copies were built from; size and sha256 of each data file
+  words.md, words\<letter>.md      keyword index: every word of the index entries -> its principle_ids
+  text-words.md, text-words\       text word index: every word of the principle files' text -> its principle_ids
+  principles.sqlite                SQL copy (FTS5 tables listings_fts and listings_fts_forms, views, guide and columns tables)
+  principles.jsonl                 JSON copy: one line per principle file (schema principles.schema.json)
+  principles-sections.jsonl        one line per section with its page and section citation (schema principles-sections.schema.json)
+  topics.jsonl, instruments.jsonl, rulings.jsonl   the volume indexes as records
+  llms-full.txt                    the whole text in one file, for upload platforms
+  manifest.json                    volumes, Markdown digests, source PDF hashes, vault version; size and sha256 of each data file
   <volume_id>\
     index.md                       the volume's principles by letter and topic, with the IDs P / G / GI
     volume-details.md              cover or half-title lines, cataloging block, source file
@@ -200,7 +237,7 @@ Saudi-Principles\
     Principles\pNNN.md             one file per principle number (dNNN.md for a decision)
 ```
 
-No Markdown file is over 30,000 bytes: a larger `index.md`, `rulings-index.md`, `instruments-index.md`, topic or word file is published as parts `<name>-NN.md`, which its base file lists. The Markdown is the authority; `principles.sqlite` is checked against it on every build and verify, and `principles.jsonl`, `principles.schema.json` and `manifest.json` against `principles.sqlite`. Nothing else may sit in `Saudi-Principles/`: build and verify fail on an unknown file or folder.
+No Markdown file is over 30,000 bytes: a larger `index.md`, `rulings-index.md`, `instruments-index.md`, topic or word file is published as parts `<name>-NN.md`, which its base file lists. The Markdown is the authority; `principles.sqlite` is checked against it on every build and verify, and the JSON copies, `llms-full.txt` and `manifest.json` against `principles.sqlite`. Nothing else may sit in `Saudi-Principles/`: build and verify fail on an unknown file or folder.
 
 `rulings-index.md` holds «فهرس الأحكام» (in 1443: «فهرس القضايا والأحكام») and `instruments-index.md` holds «فهرس مستند الحكم». A decision «قرار (N)» listed in the index has its own file `dNNN.md`.
 
@@ -216,4 +253,4 @@ Cite a principle by its `principle_id`, for example `Admin-principles-1443-v6:p3
 | verify fails only on `OCR confirmation` | Make the review sheet (step 6) and apply the decisions. |
 | `OCR confirmation blocked: tesseract not found` | Set `PRINCIPLES_VAULT_TESSERACT` (step 2). |
 
-The master task prompt that defines all rules is `principles-vault-master-task-v1-rev03.md` (identical copy in `prompts/`); its revision of 06/11/2026 records the behaviour described here.
+The master task prompt that defines all rules is `principles-vault-spec.md` (identical copy in `prompts/`); its revision of 06/11/2026 records the behaviour described here.

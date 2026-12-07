@@ -1,6 +1,6 @@
 # Project rules (Admin-Pr principles vault)
 
-These rules hold for every task in this project. They come from the user's decisions, with the date of each. The master task prompt (`principles-vault-master-task-v1-rev03.md`) remains the specification.
+These rules hold for every task in this project. They come from the user's decisions, with the date of each. The master task prompt (`principles-vault-spec.md`) remains the specification.
 
 1. **Best accurate result, automatically** (user rule, 06/11/2026). The pipeline always keeps the best, most accurate and exact extraction or conversion result by itself.
    - When independent evidence settles which reading is right, the scripts choose it and record the basis in `work/`. Examples are a second reader that confirms the text layer, or glyph outlines identical to a verified font.
